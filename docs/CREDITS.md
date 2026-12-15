@@ -40,6 +40,7 @@
 
 どちらも予約フォント名（Reserved Font Name）はない。ゲームで使う文字だけを残したサブセット（`Tools/Fonts/subset_fonts.py` で作成。名前とライセンスの情報は残す）は OFL の「改変版」にあたり、同じ OFL で配布する。
 UI の文字列を変えたら `python3 Tools/Fonts/subset_fonts.py` を実行し直す（足りない文字は EditMode テスト `JapaneseFontTests` が見つける）。
+ブラウザ版の読み込み画面（WebGL テンプレート）も同じ 2 書体を使う。`Assets/WebGLTemplates/BuppaFes/TemplateData/fonts/*-Template.woff` は、ページ自身の文字（`index.html` の読み込み画面・案内・エラー文）だけに絞った同じ OFL のサブセットで、同じスクリプトが作る。ライセンス全文はビルドの `Licenses/` に同梱される。
 ビルドには `BuildScript` が両方のライセンス文を同梱する。
 
 ## エンジン・パッケージ

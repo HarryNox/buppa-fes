@@ -74,6 +74,16 @@ tako queue $U -batchmode -quit -projectPath $P -logFile Logs/mac.log -executeMet
 4. 性能に触れた変更では、敵 100 体以上の fps を実測する（ゲーム中に F3 で FPS 表示）
 5. diff を読み直し、デバッグの残骸がないこと
 
+## ブラウザ版（WebGL）を確かめる
+
+- `BuildScript.BuildWebGL` は WebGL の設定をコードで固定する：ページは `Assets/WebGLTemplates/BuppaFes`（タイトル・読み込み画面・全画面ボタン・16:9 で余白なく収める配置）、gzip 圧縮＋Decompression Fallback（`Content-Encoding` を付けられない GitHub Pages でも起動する）、WebGL 2 のみ、品質レベルはデスクトップと同じ「PC」。
+- 品質レベルを「Mobile」に戻さない。Mobile の URP 設定ではシェーダーのバリアントが変わり、WebGL では照明付きの描画が `GL_INVALID_OPERATION`（影用サンプラーに色テクスチャ）で拒否されて物が消える。
+- ローカル配信：`python3 Tools/WebGL/serve.py`（GitHub Pages 相当）、`--gzip` で `Content-Encoding: gzip` 付き（itch.io など設定済みのホスト相当）。`http://127.0.0.1:8000/`。
+- URL に `?fps` でブラウザ側のフレームレート表示、`?bench` で計測用の `WebBench`（`unityInstance.SendMessage("WebBench", "Horde", "150")` で敵 150 体を維持、`"Quality", "Low"` で画質切り替え。状態と fps をコンソールに出す）。どちらも付けなければ何も出ない。
+- デスクトップのビルドは `-bench` で同じ計測ができる（自動で開始・敵を維持・`-bench-shot` で HUD 込みの画像を保存・`-bench-quit-after` で終了。画面がロック中でも撮れる）。
+- ページは `alert()` を出さない。ポインターロックの拒否（Esc 直後の再クリックなど）は無視し、それ以外の実行時エラーは上部の小さな通知にする。音がクリックまで止められるブラウザでは「クリックして入場」を 1 回挟む。
+- Esc でブラウザがマウスを放すと、`Cursor.lockState` は Locked のまま変わらない。`CursorLock` は WebGL ではページに実際の状態を問い合わせる（`CursorLock.jslib`）。
+
 ## Git
 
 - `main` に直接コミットしてよい（段階ごとに区切ってコミット）
