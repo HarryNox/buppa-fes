@@ -306,7 +306,7 @@ namespace BuppaFes.Editor
             RenderSettings.ambientMode = AmbientMode.Trilight;
             // Night sky above, the warm glow of the festival all around at eye level.
             RenderSettings.ambientSkyColor = new Color(0.3f, 0.24f, 0.36f);
-            RenderSettings.ambientEquatorColor = new Color(0.48f, 0.33f, 0.38f);
+            RenderSettings.ambientEquatorColor = new Color(0.72f, 0.52f, 0.5f); // robots and stall fronts face the player: keep them bright
             RenderSettings.ambientGroundColor = new Color(0.26f, 0.16f, 0.13f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;

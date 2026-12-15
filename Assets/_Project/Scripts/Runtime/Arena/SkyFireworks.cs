@@ -70,7 +70,12 @@ namespace BuppaFes.Arena
         void Update()
         {
             // Hold still while paused; keep going through hit-stop and slow-mo.
-            if (Game.Instance != null && Game.Instance.State == GameState.Paused) return;
+            bool paused = Game.Instance != null && Game.Instance.State == GameState.Paused;
+            if (paused != _ps.isPaused)
+            {
+                if (paused) _ps.Pause(); else _ps.Play();
+            }
+            if (paused) return;
             float dt = Time.unscaledDeltaTime;
 
             if (_rising)
