@@ -1,0 +1,1351 @@
+[
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Boss.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 6882,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Arm_L",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -2.15,
+     3.35,
+     1.3
+    ],
+    "tris": 136
+   },
+   {
+    "name": "Arm_R",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     2.15,
+     3.35,
+     1.3
+    ],
+    "tris": 136
+   },
+   {
+    "name": "Base",
+    "type": "Mesh",
+    "parent": "Enemy_Boss",
+    "pivot_unity": [
+     -0.0,
+     1.3,
+     0.0
+    ],
+    "tris": 408
+   },
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Base",
+    "pivot_unity": [
+     -0.0,
+     1.55,
+     0.0
+    ],
+    "tris": 3658
+   },
+   {
+    "name": "Enemy_Boss",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Forearm_L",
+    "type": "Mesh",
+    "parent": "Arm_L",
+    "pivot_unity": [
+     -2.85,
+     2.55,
+     2.2
+    ],
+    "tris": 484
+   },
+   {
+    "name": "Forearm_R",
+    "type": "Mesh",
+    "parent": "Arm_R",
+    "pivot_unity": [
+     2.85,
+     2.55,
+     2.2
+    ],
+    "tris": 316
+   },
+   {
+    "name": "Head",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     5.269,
+     1.333
+    ],
+    "tris": 534
+   },
+   {
+    "name": "Jaw",
+    "type": "Mesh",
+    "parent": "Head",
+    "pivot_unity": [
+     -0.0,
+     5.0684,
+     2.218
+    ],
+    "tris": 90
+   },
+   {
+    "name": "Wheel_FL",
+    "type": "Mesh",
+    "parent": "Base",
+    "pivot_unity": [
+     -2.28,
+     1.0,
+     1.9
+    ],
+    "tris": 280
+   },
+   {
+    "name": "Wheel_FR",
+    "type": "Mesh",
+    "parent": "Base",
+    "pivot_unity": [
+     2.28,
+     1.0,
+     1.9
+    ],
+    "tris": 280
+   },
+   {
+    "name": "Wheel_RL",
+    "type": "Mesh",
+    "parent": "Base",
+    "pivot_unity": [
+     -2.28,
+     1.0,
+     -1.9
+    ],
+    "tris": 280
+   },
+   {
+    "name": "Wheel_RR",
+    "type": "Mesh",
+    "parent": "Base",
+    "pivot_unity": [
+     2.28,
+     1.0,
+     -1.9
+    ],
+    "tris": 280
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -3.9,
+    -0.0,
+    -2.99
+   ],
+   "max": [
+    3.46,
+    7.98,
+    4.34
+   ],
+   "size": [
+    7.36,
+    7.98,
+    7.33
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Boss_Debris.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 320,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Beam",
+    "type": "Mesh",
+    "parent": "Debris_Boss",
+    "pivot_unity": [
+     1.5,
+     2.5,
+     1.5
+    ],
+    "tris": 24
+   },
+   {
+    "name": "Debris_Boss",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "FanShard",
+    "type": "Mesh",
+    "parent": "Debris_Boss",
+    "pivot_unity": [
+     -2.8,
+     4.5,
+     2.8
+    ],
+    "tris": 28
+   },
+   {
+    "name": "Lantern",
+    "type": "Mesh",
+    "parent": "Debris_Boss",
+    "pivot_unity": [
+     1.0,
+     3.2,
+     -1.5
+    ],
+    "tris": 112
+   },
+   {
+    "name": "Ornament",
+    "type": "Mesh",
+    "parent": "Debris_Boss",
+    "pivot_unity": [
+     -0.0,
+     6.5,
+     0.5
+    ],
+    "tris": 112
+   },
+   {
+    "name": "RoofTile",
+    "type": "Mesh",
+    "parent": "Debris_Boss",
+    "pivot_unity": [
+     -1.4,
+     4.2,
+     1.0
+    ],
+    "tris": 12
+   },
+   {
+    "name": "Spoke",
+    "type": "Mesh",
+    "parent": "Debris_Boss",
+    "pivot_unity": [
+     2.3,
+     1.2,
+     -1.9
+    ],
+    "tris": 32
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -3.35,
+    0.817,
+    -2.235
+   ],
+   "max": [
+    2.45,
+    6.842,
+    2.845
+   ],
+   "size": [
+    5.8,
+    6.025,
+    5.08
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Dash.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 726,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Arm_L",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.21,
+     0.8953,
+     0.2732
+    ],
+    "tris": 44
+   },
+   {
+    "name": "Arm_R",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     0.21,
+     0.8953,
+     0.2732
+    ],
+    "tris": 44
+   },
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Enemy_Dash",
+    "pivot_unity": [
+     -0.0,
+     0.3,
+     0.0
+    ],
+    "tris": 284
+   },
+   {
+    "name": "Enemy_Dash",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Head",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     0.9641,
+     0.3715
+    ],
+    "tris": 214
+   },
+   {
+    "name": "Wheel",
+    "type": "Mesh",
+    "parent": "Enemy_Dash",
+    "pivot_unity": [
+     -0.0,
+     0.3,
+     0.0
+    ],
+    "tris": 140
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.366,
+    0.0,
+    -0.647
+   ],
+   "max": [
+    0.366,
+    1.283,
+    1.02
+   ],
+   "size": [
+    0.733,
+    1.283,
+    1.667
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Dash_Debris.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 184,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Debris_Dash",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Fender",
+    "type": "Mesh",
+    "parent": "Debris_Dash",
+    "pivot_unity": [
+     -0.0,
+     0.62,
+     -0.15
+    ],
+    "tris": 12
+   },
+   {
+    "name": "Gear",
+    "type": "Mesh",
+    "parent": "Debris_Dash",
+    "pivot_unity": [
+     -0.12,
+     0.8,
+     0.1
+    ],
+    "tris": 88
+   },
+   {
+    "name": "NoseTip",
+    "type": "Mesh",
+    "parent": "Debris_Dash",
+    "pivot_unity": [
+     -0.0,
+     1.05,
+     0.8
+    ],
+    "tris": 22
+   },
+   {
+    "name": "Rocket",
+    "type": "Mesh",
+    "parent": "Debris_Dash",
+    "pivot_unity": [
+     0.12,
+     0.95,
+     -0.05
+    ],
+    "tris": 34
+   },
+   {
+    "name": "TireChunk",
+    "type": "Mesh",
+    "parent": "Debris_Dash",
+    "pivot_unity": [
+     -0.0,
+     0.3,
+     -0.25
+    ],
+    "tris": 28
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.187,
+    0.207,
+    -0.4
+   ],
+   "max": [
+    0.18,
+    1.093,
+    1.02
+   ],
+   "size": [
+    0.367,
+    0.886,
+    1.42
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Deka.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 1828,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Arm_L",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.86,
+     1.62,
+     0.0
+    ],
+    "tris": 176
+   },
+   {
+    "name": "Arm_R",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     0.86,
+     1.62,
+     0.0
+    ],
+    "tris": 176
+   },
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Enemy_Deka",
+    "pivot_unity": [
+     -0.0,
+     0.8,
+     0.0
+    ],
+    "tris": 964
+   },
+   {
+    "name": "Enemy_Deka",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Head",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     2.04,
+     -0.0
+    ],
+    "tris": 304
+   },
+   {
+    "name": "Leg_L",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.4,
+     0.8,
+     0.0
+    ],
+    "tris": 104
+   },
+   {
+    "name": "Leg_R",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     0.4,
+     0.8,
+     0.0
+    ],
+    "tris": 104
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -1.177,
+    0.0,
+    -0.83
+   ],
+   "max": [
+    1.177,
+    2.66,
+    0.986
+   ],
+   "size": [
+    2.354,
+    2.66,
+    1.816
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Deka_Debris.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 268,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Bachi",
+    "type": "Mesh",
+    "parent": "Debris_Deka",
+    "pivot_unity": [
+     0.9,
+     1.2,
+     0.5
+    ],
+    "tris": 20
+   },
+   {
+    "name": "Debris_Deka",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "DrumheadShard",
+    "type": "Mesh",
+    "parent": "Debris_Deka",
+    "pivot_unity": [
+     -0.15,
+     1.45,
+     0.55
+    ],
+    "tris": 28
+   },
+   {
+    "name": "Gear",
+    "type": "Mesh",
+    "parent": "Debris_Deka",
+    "pivot_unity": [
+     -0.4,
+     0.9,
+     -0.2
+    ],
+    "tris": 112
+   },
+   {
+    "name": "Hoop",
+    "type": "Mesh",
+    "parent": "Debris_Deka",
+    "pivot_unity": [
+     -0.0,
+     2.2,
+     0.1
+    ],
+    "tris": 44
+   },
+   {
+    "name": "Rope",
+    "type": "Mesh",
+    "parent": "Debris_Deka",
+    "pivot_unity": [
+     -0.75,
+     1.2,
+     0.0
+    ],
+    "tris": 36
+   },
+   {
+    "name": "Stave",
+    "type": "Mesh",
+    "parent": "Debris_Deka",
+    "pivot_unity": [
+     0.6,
+     1.5,
+     0.0
+    ],
+    "tris": 28
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.792,
+    0.744,
+    -0.25
+   ],
+   "max": [
+    0.955,
+    2.225,
+    0.827
+   ],
+   "size": [
+    1.747,
+    1.481,
+    1.077
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Zako.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 572,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Arm_L",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.24,
+     0.68,
+     0.0
+    ],
+    "tris": 44
+   },
+   {
+    "name": "Arm_R",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     0.24,
+     0.68,
+     0.0
+    ],
+    "tris": 44
+   },
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Enemy_Zako",
+    "pivot_unity": [
+     -0.0,
+     0.4,
+     0.0
+    ],
+    "tris": 100
+   },
+   {
+    "name": "Enemy_Zako",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Head",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     0.76,
+     0.0
+    ],
+    "tris": 204
+   },
+   {
+    "name": "Key",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     0.56,
+     -0.21
+    ],
+    "tris": 48
+   },
+   {
+    "name": "Leg_L",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.12,
+     0.36,
+     0.0
+    ],
+    "tris": 44
+   },
+   {
+    "name": "Leg_R",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     0.12,
+     0.36,
+     0.0
+    ],
+    "tris": 44
+   },
+   {
+    "name": "Pinwheel",
+    "type": "Mesh",
+    "parent": "Arm_R",
+    "pivot_unity": [
+     0.3,
+     0.86,
+     0.12
+    ],
+    "tris": 44
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.356,
+    0.0,
+    -0.325
+   ],
+   "max": [
+    0.451,
+    1.22,
+    0.35
+   ],
+   "size": [
+    0.807,
+    1.22,
+    0.675
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Enemies/Enemy_Zako_Debris.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 204,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Debris_Zako",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Gear",
+    "type": "Mesh",
+    "parent": "Debris_Zako",
+    "pivot_unity": [
+     0.15,
+     0.6,
+     0.0
+    ],
+    "tris": 88
+   },
+   {
+    "name": "Key",
+    "type": "Mesh",
+    "parent": "Debris_Zako",
+    "pivot_unity": [
+     -0.0,
+     0.56,
+     -0.3
+    ],
+    "tris": 28
+   },
+   {
+    "name": "MaskShard",
+    "type": "Mesh",
+    "parent": "Debris_Zako",
+    "pivot_unity": [
+     -0.0,
+     1.0,
+     0.2
+    ],
+    "tris": 28
+   },
+   {
+    "name": "Panel",
+    "type": "Mesh",
+    "parent": "Debris_Zako",
+    "pivot_unity": [
+     -0.18,
+     0.55,
+     0.05
+    ],
+    "tris": 12
+   },
+   {
+    "name": "Spring",
+    "type": "Mesh",
+    "parent": "Debris_Zako",
+    "pivot_unity": [
+     0.05,
+     0.45,
+     -0.15
+    ],
+    "tris": 48
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.26,
+    0.382,
+    -0.312
+   ],
+   "max": [
+    0.217,
+    1.1,
+    0.235
+   ],
+   "size": [
+    0.477,
+    0.718,
+    0.547
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Weapons/Weapon_Hanabi.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 1122,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Weapon_Hanabi",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 886
+   },
+   {
+    "name": "Eject",
+    "type": "Null",
+    "parent": "Weapon_Hanabi",
+    "pivot_unity": [
+     0.08,
+     0.125,
+     -0.08
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Muzzle",
+    "type": "Null",
+    "parent": "Weapon_Hanabi",
+    "pivot_unity": [
+     -0.0,
+     0.125,
+     0.43
+    ],
+    "tris": 0
+   },
+   {
+    "name": "ShellDrum",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     -0.01,
+     0.2
+    ],
+    "tris": 236
+   },
+   {
+    "name": "Weapon_Hanabi",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.092,
+    -0.076,
+    -0.312
+   ],
+   "max": [
+    0.092,
+    0.244,
+    0.435
+   ],
+   "size": [
+    0.184,
+    0.32,
+    0.747
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Weapons/Weapon_Laser.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 964,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Weapon_Laser",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 592
+   },
+   {
+    "name": "Coils",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     0.1,
+     0.31
+    ],
+    "tris": 372
+   },
+   {
+    "name": "Eject",
+    "type": "Null",
+    "parent": "Weapon_Laser",
+    "pivot_unity": [
+     0.08,
+     0.1,
+     -0.015
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Muzzle",
+    "type": "Null",
+    "parent": "Weapon_Laser",
+    "pivot_unity": [
+     -0.0,
+     0.1,
+     0.49
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Weapon_Laser",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.141,
+    -0.21,
+    -0.18
+   ],
+   "max": [
+    0.141,
+    0.26,
+    0.485
+   ],
+   "size": [
+    0.281,
+    0.47,
+    0.665
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Weapons/Weapon_MachineGun.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 1110,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Barrels",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     0.1,
+     0.27
+    ],
+    "tris": 476
+   },
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Weapon_MachineGun",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 634
+   },
+   {
+    "name": "Eject",
+    "type": "Null",
+    "parent": "Weapon_MachineGun",
+    "pivot_unity": [
+     0.055,
+     0.12,
+     0.1
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Muzzle",
+    "type": "Null",
+    "parent": "Weapon_MachineGun",
+    "pivot_unity": [
+     -0.0,
+     0.1,
+     0.64
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Weapon_MachineGun",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.1,
+    -0.075,
+    -0.34
+   ],
+   "max": [
+    0.072,
+    0.245,
+    0.63
+   ],
+   "size": [
+    0.172,
+    0.32,
+    0.97
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Weapons/Weapon_Rocket.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 1098,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Weapon_Rocket",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 972
+   },
+   {
+    "name": "Eject",
+    "type": "Null",
+    "parent": "Weapon_Rocket",
+    "pivot_unity": [
+     0.09,
+     0.135,
+     -0.12
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Muzzle",
+    "type": "Null",
+    "parent": "Weapon_Rocket",
+    "pivot_unity": [
+     -0.0,
+     0.135,
+     0.46
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Rocket",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     0.135,
+     0.3
+    ],
+    "tris": 126
+   },
+   {
+    "name": "Weapon_Rocket",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.121,
+    -0.075,
+    -0.5
+   ],
+   "max": [
+    0.11,
+    0.285,
+    0.67
+   ],
+   "size": [
+    0.231,
+    0.36,
+    1.17
+   ]
+  },
+  "issues": []
+ },
+ {
+  "file": "Assets/_Project/Art/Weapons/Weapon_Shotgun.fbx",
+  "up_axis": 1,
+  "front_axis": 2,
+  "coord_axis": 0,
+  "unit_scale_factor": 100.0,
+  "tris": 1304,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "nodes": [
+   {
+    "name": "Body",
+    "type": "Mesh",
+    "parent": "Weapon_Shotgun",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 1080
+   },
+   {
+    "name": "Eject",
+    "type": "Null",
+    "parent": "Weapon_Shotgun",
+    "pivot_unity": [
+     0.055,
+     0.125,
+     0.06
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Muzzle",
+    "type": "Null",
+    "parent": "Weapon_Shotgun",
+    "pivot_unity": [
+     -0.0,
+     0.122,
+     0.74
+    ],
+    "tris": 0
+   },
+   {
+    "name": "Pump",
+    "type": "Mesh",
+    "parent": "Body",
+    "pivot_unity": [
+     -0.0,
+     0.07,
+     0.38
+    ],
+    "tris": 224
+   },
+   {
+    "name": "Weapon_Shotgun",
+    "type": "Null",
+    "parent": "-",
+    "pivot_unity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tris": 0
+   }
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.077,
+    -0.075,
+    -0.37
+   ],
+   "max": [
+    0.063,
+    0.18,
+    0.735
+   ],
+   "size": [
+    0.14,
+    0.255,
+    1.105
+   ]
+  },
+  "issues": []
+ }
+]

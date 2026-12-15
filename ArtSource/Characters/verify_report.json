@@ -1,0 +1,1249 @@
+[
+ {
+  "name": "Enemy_Boss",
+  "tris": 6882,
+  "limit": 15000,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 13,
+  "size": [
+   7.36,
+   7.98,
+   7.33
+  ],
+  "min": [
+   -3.9,
+   -0.0,
+   -2.99
+  ],
+  "max": [
+   3.46,
+   7.98,
+   4.34
+  ],
+  "nodes": {
+   "Forearm_L": {
+    "type": "MESH",
+    "parent": "Arm_L",
+    "pivot": [
+     -2.85,
+     2.55,
+     2.2
+    ],
+    "tris": 484
+   },
+   "Arm_L": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -2.15,
+     3.35,
+     1.3
+    ],
+    "tris": 136
+   },
+   "Forearm_R": {
+    "type": "MESH",
+    "parent": "Arm_R",
+    "pivot": [
+     2.85,
+     2.55,
+     2.2
+    ],
+    "tris": 316
+   },
+   "Arm_R": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     2.15,
+     3.35,
+     1.3
+    ],
+    "tris": 136
+   },
+   "Jaw": {
+    "type": "MESH",
+    "parent": "Head",
+    "pivot": [
+     -0.0,
+     5.068,
+     2.218
+    ],
+    "tris": 90
+   },
+   "Head": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     5.269,
+     1.333
+    ],
+    "tris": 534
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Base",
+    "pivot": [
+     -0.0,
+     1.55,
+     -0.0
+    ],
+    "tris": 3658
+   },
+   "Wheel_FL": {
+    "type": "MESH",
+    "parent": "Base",
+    "pivot": [
+     -2.28,
+     1.0,
+     1.9
+    ],
+    "tris": 280
+   },
+   "Wheel_FR": {
+    "type": "MESH",
+    "parent": "Base",
+    "pivot": [
+     2.28,
+     1.0,
+     1.9
+    ],
+    "tris": 280
+   },
+   "Wheel_RL": {
+    "type": "MESH",
+    "parent": "Base",
+    "pivot": [
+     -2.28,
+     1.0,
+     -1.9
+    ],
+    "tris": 280
+   },
+   "Wheel_RR": {
+    "type": "MESH",
+    "parent": "Base",
+    "pivot": [
+     2.28,
+     1.0,
+     -1.9
+    ],
+    "tris": 280
+   },
+   "Base": {
+    "type": "MESH",
+    "parent": "Enemy_Boss",
+    "pivot": [
+     -0.0,
+     1.3,
+     -0.0
+    ],
+    "tris": 408
+   },
+   "Enemy_Boss": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "front mark Head: z 1.23..3.35 (expect max > 2.30)"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Enemy_Boss_Debris",
+  "tris": 320,
+  "limit": null,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 7,
+  "size": [
+   5.8,
+   6.025,
+   5.08
+  ],
+  "min": [
+   -3.35,
+   0.817,
+   -2.235
+  ],
+  "max": [
+   2.45,
+   6.842,
+   2.845
+  ],
+  "nodes": {
+   "Beam": {
+    "type": "MESH",
+    "parent": "Debris_Boss",
+    "pivot": [
+     1.5,
+     2.5,
+     1.5
+    ],
+    "tris": 24
+   },
+   "FanShard": {
+    "type": "MESH",
+    "parent": "Debris_Boss",
+    "pivot": [
+     -2.8,
+     4.5,
+     2.8
+    ],
+    "tris": 28
+   },
+   "Lantern": {
+    "type": "MESH",
+    "parent": "Debris_Boss",
+    "pivot": [
+     1.0,
+     3.2,
+     -1.5
+    ],
+    "tris": 112
+   },
+   "Ornament": {
+    "type": "MESH",
+    "parent": "Debris_Boss",
+    "pivot": [
+     -0.0,
+     6.5,
+     0.5
+    ],
+    "tris": 112
+   },
+   "RoofTile": {
+    "type": "MESH",
+    "parent": "Debris_Boss",
+    "pivot": [
+     -1.4,
+     4.2,
+     1.0
+    ],
+    "tris": 12
+   },
+   "Spoke": {
+    "type": "MESH",
+    "parent": "Debris_Boss",
+    "pivot": [
+     2.3,
+     1.2,
+     -1.9
+    ],
+    "tris": 32
+   },
+   "Debris_Boss": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [],
+  "problems": []
+ },
+ {
+  "name": "Enemy_Dash",
+  "tris": 726,
+  "limit": 800,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 6,
+  "size": [
+   0.733,
+   1.283,
+   1.667
+  ],
+  "min": [
+   -0.366,
+   0.0,
+   -0.647
+  ],
+  "max": [
+   0.366,
+   1.283,
+   1.02
+  ],
+  "nodes": {
+   "Arm_L": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.21,
+     0.895,
+     0.273
+    ],
+    "tris": 44
+   },
+   "Arm_R": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     0.21,
+     0.895,
+     0.273
+    ],
+    "tris": 44
+   },
+   "Head": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     0.964,
+     0.371
+    ],
+    "tris": 214
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Enemy_Dash",
+    "pivot": [
+     -0.0,
+     0.3,
+     -0.0
+    ],
+    "tris": 284
+   },
+   "Wheel": {
+    "type": "MESH",
+    "parent": "Enemy_Dash",
+    "pivot": [
+     -0.0,
+     0.3,
+     -0.0
+    ],
+    "tris": 140
+   },
+   "Enemy_Dash": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "front mark Head: z -0.22..1.02 (expect max > 0.90)"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Enemy_Dash_Debris",
+  "tris": 184,
+  "limit": null,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 6,
+  "size": [
+   0.367,
+   0.886,
+   1.42
+  ],
+  "min": [
+   -0.187,
+   0.207,
+   -0.4
+  ],
+  "max": [
+   0.18,
+   1.093,
+   1.02
+  ],
+  "nodes": {
+   "Fender": {
+    "type": "MESH",
+    "parent": "Debris_Dash",
+    "pivot": [
+     -0.0,
+     0.62,
+     -0.15
+    ],
+    "tris": 12
+   },
+   "Gear": {
+    "type": "MESH",
+    "parent": "Debris_Dash",
+    "pivot": [
+     -0.12,
+     0.8,
+     0.1
+    ],
+    "tris": 88
+   },
+   "NoseTip": {
+    "type": "MESH",
+    "parent": "Debris_Dash",
+    "pivot": [
+     -0.0,
+     1.05,
+     0.8
+    ],
+    "tris": 22
+   },
+   "Rocket": {
+    "type": "MESH",
+    "parent": "Debris_Dash",
+    "pivot": [
+     0.12,
+     0.95,
+     -0.05
+    ],
+    "tris": 34
+   },
+   "TireChunk": {
+    "type": "MESH",
+    "parent": "Debris_Dash",
+    "pivot": [
+     -0.0,
+     0.3,
+     -0.25
+    ],
+    "tris": 28
+   },
+   "Debris_Dash": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [],
+  "problems": []
+ },
+ {
+  "name": "Enemy_Deka",
+  "tris": 1828,
+  "limit": 2000,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 7,
+  "size": [
+   2.354,
+   2.66,
+   1.816
+  ],
+  "min": [
+   -1.177,
+   -0.0,
+   -0.83
+  ],
+  "max": [
+   1.177,
+   2.66,
+   0.986
+  ],
+  "nodes": {
+   "Arm_L": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.86,
+     1.62,
+     -0.0
+    ],
+    "tris": 176
+   },
+   "Arm_R": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     0.86,
+     1.62,
+     -0.0
+    ],
+    "tris": 176
+   },
+   "Head": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     2.04,
+     -0.0
+    ],
+    "tris": 304
+   },
+   "Leg_L": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.4,
+     0.8,
+     -0.0
+    ],
+    "tris": 104
+   },
+   "Leg_R": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     0.4,
+     0.8,
+     -0.0
+    ],
+    "tris": 104
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Enemy_Deka",
+    "pivot": [
+     -0.0,
+     0.8,
+     -0.0
+    ],
+    "tris": 964
+   },
+   "Enemy_Deka": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "front mark Arm_R: z -0.19..0.99 (expect max > 0.70)"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Enemy_Deka_Debris",
+  "tris": 268,
+  "limit": null,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 7,
+  "size": [
+   1.747,
+   1.481,
+   1.077
+  ],
+  "min": [
+   -0.792,
+   0.744,
+   -0.25
+  ],
+  "max": [
+   0.955,
+   2.225,
+   0.827
+  ],
+  "nodes": {
+   "Bachi": {
+    "type": "MESH",
+    "parent": "Debris_Deka",
+    "pivot": [
+     0.9,
+     1.2,
+     0.5
+    ],
+    "tris": 20
+   },
+   "DrumheadShard": {
+    "type": "MESH",
+    "parent": "Debris_Deka",
+    "pivot": [
+     -0.15,
+     1.45,
+     0.55
+    ],
+    "tris": 28
+   },
+   "Gear": {
+    "type": "MESH",
+    "parent": "Debris_Deka",
+    "pivot": [
+     -0.4,
+     0.9,
+     -0.2
+    ],
+    "tris": 112
+   },
+   "Hoop": {
+    "type": "MESH",
+    "parent": "Debris_Deka",
+    "pivot": [
+     -0.0,
+     2.2,
+     0.1
+    ],
+    "tris": 44
+   },
+   "Rope": {
+    "type": "MESH",
+    "parent": "Debris_Deka",
+    "pivot": [
+     -0.75,
+     1.2,
+     -0.0
+    ],
+    "tris": 36
+   },
+   "Stave": {
+    "type": "MESH",
+    "parent": "Debris_Deka",
+    "pivot": [
+     0.6,
+     1.5,
+     -0.0
+    ],
+    "tris": 28
+   },
+   "Debris_Deka": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [],
+  "problems": []
+ },
+ {
+  "name": "Enemy_Zako",
+  "tris": 572,
+  "limit": 600,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 9,
+  "size": [
+   0.807,
+   1.22,
+   0.675
+  ],
+  "min": [
+   -0.356,
+   -0.0,
+   -0.325
+  ],
+  "max": [
+   0.451,
+   1.22,
+   0.35
+  ],
+  "nodes": {
+   "Arm_L": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.24,
+     0.68,
+     -0.0
+    ],
+    "tris": 44
+   },
+   "Pinwheel": {
+    "type": "MESH",
+    "parent": "Arm_R",
+    "pivot": [
+     0.3,
+     0.86,
+     0.12
+    ],
+    "tris": 44
+   },
+   "Arm_R": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     0.24,
+     0.68,
+     -0.0
+    ],
+    "tris": 44
+   },
+   "Head": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     0.76,
+     -0.0
+    ],
+    "tris": 204
+   },
+   "Key": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     0.56,
+     -0.21
+    ],
+    "tris": 48
+   },
+   "Leg_L": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.12,
+     0.36,
+     -0.0
+    ],
+    "tris": 44
+   },
+   "Leg_R": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     0.12,
+     0.36,
+     -0.0
+    ],
+    "tris": 44
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Enemy_Zako",
+    "pivot": [
+     -0.0,
+     0.4,
+     -0.0
+    ],
+    "tris": 100
+   },
+   "Enemy_Zako": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "front mark Head: z -0.27..0.35 (expect max > 0.30)"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Enemy_Zako_Debris",
+  "tris": 204,
+  "limit": null,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 6,
+  "size": [
+   0.477,
+   0.718,
+   0.547
+  ],
+  "min": [
+   -0.26,
+   0.382,
+   -0.313
+  ],
+  "max": [
+   0.217,
+   1.1,
+   0.235
+  ],
+  "nodes": {
+   "Gear": {
+    "type": "MESH",
+    "parent": "Debris_Zako",
+    "pivot": [
+     0.15,
+     0.6,
+     -0.0
+    ],
+    "tris": 88
+   },
+   "Key": {
+    "type": "MESH",
+    "parent": "Debris_Zako",
+    "pivot": [
+     -0.0,
+     0.56,
+     -0.3
+    ],
+    "tris": 28
+   },
+   "MaskShard": {
+    "type": "MESH",
+    "parent": "Debris_Zako",
+    "pivot": [
+     -0.0,
+     1.0,
+     0.2
+    ],
+    "tris": 28
+   },
+   "Panel": {
+    "type": "MESH",
+    "parent": "Debris_Zako",
+    "pivot": [
+     -0.18,
+     0.55,
+     0.05
+    ],
+    "tris": 12
+   },
+   "Spring": {
+    "type": "MESH",
+    "parent": "Debris_Zako",
+    "pivot": [
+     0.05,
+     0.45,
+     -0.15
+    ],
+    "tris": 48
+   },
+   "Debris_Zako": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [],
+  "problems": []
+ },
+ {
+  "name": "Weapon_Hanabi",
+  "tris": 1122,
+  "limit": 3000,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 5,
+  "size": [
+   0.184,
+   0.32,
+   0.747
+  ],
+  "min": [
+   -0.092,
+   -0.076,
+   -0.312
+  ],
+  "max": [
+   0.092,
+   0.244,
+   0.435
+  ],
+  "nodes": {
+   "ShellDrum": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     -0.01,
+     0.2
+    ],
+    "tris": 236
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Weapon_Hanabi",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 886
+   },
+   "Eject": {
+    "type": "EMPTY",
+    "parent": "Weapon_Hanabi",
+    "pivot": [
+     0.08,
+     0.125,
+     -0.08
+    ],
+    "tris": 0
+   },
+   "Muzzle": {
+    "type": "EMPTY",
+    "parent": "Weapon_Hanabi",
+    "pivot": [
+     -0.0,
+     0.125,
+     0.43
+    ],
+    "tris": 0
+   },
+   "Weapon_Hanabi": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "Muzzle=[-0.0, 0.125, 0.43]",
+   "Eject=[0.08, 0.125, -0.08]"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Weapon_Laser",
+  "tris": 964,
+  "limit": 3000,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 5,
+  "size": [
+   0.281,
+   0.47,
+   0.665
+  ],
+  "min": [
+   -0.141,
+   -0.21,
+   -0.18
+  ],
+  "max": [
+   0.141,
+   0.26,
+   0.485
+  ],
+  "nodes": {
+   "Coils": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     0.1,
+     0.31
+    ],
+    "tris": 372
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Weapon_Laser",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 592
+   },
+   "Eject": {
+    "type": "EMPTY",
+    "parent": "Weapon_Laser",
+    "pivot": [
+     0.08,
+     0.1,
+     -0.015
+    ],
+    "tris": 0
+   },
+   "Muzzle": {
+    "type": "EMPTY",
+    "parent": "Weapon_Laser",
+    "pivot": [
+     -0.0,
+     0.1,
+     0.49
+    ],
+    "tris": 0
+   },
+   "Weapon_Laser": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "Muzzle=[-0.0, 0.1, 0.49]",
+   "Eject=[0.08, 0.1, -0.015]"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Weapon_MachineGun",
+  "tris": 1110,
+  "limit": 3000,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 5,
+  "size": [
+   0.172,
+   0.32,
+   0.97
+  ],
+  "min": [
+   -0.1,
+   -0.075,
+   -0.34
+  ],
+  "max": [
+   0.072,
+   0.245,
+   0.63
+  ],
+  "nodes": {
+   "Barrels": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     0.1,
+     0.27
+    ],
+    "tris": 476
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Weapon_MachineGun",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 634
+   },
+   "Eject": {
+    "type": "EMPTY",
+    "parent": "Weapon_MachineGun",
+    "pivot": [
+     0.055,
+     0.12,
+     0.1
+    ],
+    "tris": 0
+   },
+   "Muzzle": {
+    "type": "EMPTY",
+    "parent": "Weapon_MachineGun",
+    "pivot": [
+     -0.0,
+     0.1,
+     0.64
+    ],
+    "tris": 0
+   },
+   "Weapon_MachineGun": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "Muzzle=[-0.0, 0.1, 0.64]",
+   "Eject=[0.055, 0.12, 0.1]"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Weapon_Rocket",
+  "tris": 1098,
+  "limit": 3000,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 5,
+  "size": [
+   0.231,
+   0.36,
+   1.17
+  ],
+  "min": [
+   -0.121,
+   -0.075,
+   -0.5
+  ],
+  "max": [
+   0.11,
+   0.285,
+   0.67
+  ],
+  "nodes": {
+   "Rocket": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     0.135,
+     0.3
+    ],
+    "tris": 126
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Weapon_Rocket",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 972
+   },
+   "Eject": {
+    "type": "EMPTY",
+    "parent": "Weapon_Rocket",
+    "pivot": [
+     0.09,
+     0.135,
+     -0.12
+    ],
+    "tris": 0
+   },
+   "Muzzle": {
+    "type": "EMPTY",
+    "parent": "Weapon_Rocket",
+    "pivot": [
+     -0.0,
+     0.135,
+     0.46
+    ],
+    "tris": 0
+   },
+   "Weapon_Rocket": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "Muzzle=[-0.0, 0.135, 0.46]",
+   "Eject=[0.09, 0.135, -0.12]"
+  ],
+  "problems": []
+ },
+ {
+  "name": "Weapon_Shotgun",
+  "tris": 1304,
+  "limit": 3000,
+  "materials": [
+   "M_BuppaPalette"
+  ],
+  "objects": 5,
+  "size": [
+   0.14,
+   0.255,
+   1.105
+  ],
+  "min": [
+   -0.077,
+   -0.075,
+   -0.37
+  ],
+  "max": [
+   0.063,
+   0.18,
+   0.735
+  ],
+  "nodes": {
+   "Pump": {
+    "type": "MESH",
+    "parent": "Body",
+    "pivot": [
+     -0.0,
+     0.07,
+     0.38
+    ],
+    "tris": 224
+   },
+   "Body": {
+    "type": "MESH",
+    "parent": "Weapon_Shotgun",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 1080
+   },
+   "Eject": {
+    "type": "EMPTY",
+    "parent": "Weapon_Shotgun",
+    "pivot": [
+     0.055,
+     0.125,
+     0.06
+    ],
+    "tris": 0
+   },
+   "Muzzle": {
+    "type": "EMPTY",
+    "parent": "Weapon_Shotgun",
+    "pivot": [
+     -0.0,
+     0.122,
+     0.74
+    ],
+    "tris": 0
+   },
+   "Weapon_Shotgun": {
+    "type": "EMPTY",
+    "parent": "-",
+    "pivot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tris": 0
+   }
+  },
+  "notes": [
+   "Muzzle=[-0.0, 0.122, 0.74]",
+   "Eject=[0.055, 0.125, 0.06]"
+  ],
+  "problems": []
+ }
+]

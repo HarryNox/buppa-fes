@@ -1,0 +1,671 @@
+{
+ "texture": "T_BuppaPalette.png",
+ "emission": "T_BuppaPalette_Emission.png",
+ "size": 256,
+ "grid": 8,
+ "variants": {
+  "Pink": {
+   "texture": "T_BuppaPalette_VarPink.png",
+   "override": {
+    "VAR_MAIN": "#FF4F9E",
+    "VAR_SUB": "#9B2CC8"
+   }
+  },
+  "Cyan": {
+   "texture": "T_BuppaPalette_VarCyan.png",
+   "override": {
+    "VAR_MAIN": "#22CDE8",
+    "VAR_SUB": "#2F5DE2"
+   }
+  },
+  "Lime": {
+   "texture": "T_BuppaPalette_VarLime.png",
+   "override": {
+    "VAR_MAIN": "#93E23A",
+    "VAR_SUB": "#1E9C66"
+   }
+  }
+ },
+ "colors": {
+  "RED": {
+   "row": 0,
+   "col": 0,
+   "hex": "#E8302C",
+   "glow": false,
+   "uv": [
+    0.0625,
+    0.9375
+   ]
+  },
+  "RED_DEEP": {
+   "row": 0,
+   "col": 1,
+   "hex": "#A3162B",
+   "glow": false,
+   "uv": [
+    0.1875,
+    0.9375
+   ]
+  },
+  "ORANGE": {
+   "row": 0,
+   "col": 2,
+   "hex": "#FF7A1A",
+   "glow": false,
+   "uv": [
+    0.3125,
+    0.9375
+   ]
+  },
+  "AMBER": {
+   "row": 0,
+   "col": 3,
+   "hex": "#FFAA2B",
+   "glow": false,
+   "uv": [
+    0.4375,
+    0.9375
+   ]
+  },
+  "YELLOW": {
+   "row": 0,
+   "col": 4,
+   "hex": "#FFD84D",
+   "glow": false,
+   "uv": [
+    0.5625,
+    0.9375
+   ]
+  },
+  "CREAM": {
+   "row": 0,
+   "col": 5,
+   "hex": "#FFF0D4",
+   "glow": false,
+   "uv": [
+    0.6875,
+    0.9375
+   ]
+  },
+  "WHITE": {
+   "row": 0,
+   "col": 6,
+   "hex": "#F6F6FA",
+   "glow": false,
+   "uv": [
+    0.8125,
+    0.9375
+   ]
+  },
+  "GOLD": {
+   "row": 0,
+   "col": 7,
+   "hex": "#E6AE2E",
+   "glow": false,
+   "uv": [
+    0.9375,
+    0.9375
+   ]
+  },
+  "PINK": {
+   "row": 1,
+   "col": 0,
+   "hex": "#FF3E8F",
+   "glow": false,
+   "uv": [
+    0.0625,
+    0.8125
+   ]
+  },
+  "PINK_LIGHT": {
+   "row": 1,
+   "col": 1,
+   "hex": "#FF94C2",
+   "glow": false,
+   "uv": [
+    0.1875,
+    0.8125
+   ]
+  },
+  "MAGENTA": {
+   "row": 1,
+   "col": 2,
+   "hex": "#C42A8F",
+   "glow": false,
+   "uv": [
+    0.3125,
+    0.8125
+   ]
+  },
+  "PURPLE": {
+   "row": 1,
+   "col": 3,
+   "hex": "#7A3BD1",
+   "glow": false,
+   "uv": [
+    0.4375,
+    0.8125
+   ]
+  },
+  "LAVENDER": {
+   "row": 1,
+   "col": 4,
+   "hex": "#B59BFF",
+   "glow": false,
+   "uv": [
+    0.5625,
+    0.8125
+   ]
+  },
+  "PEACH": {
+   "row": 1,
+   "col": 5,
+   "hex": "#FFC4A6",
+   "glow": false,
+   "uv": [
+    0.6875,
+    0.8125
+   ]
+  },
+  "CORAL": {
+   "row": 1,
+   "col": 6,
+   "hex": "#FF6457",
+   "glow": false,
+   "uv": [
+    0.8125,
+    0.8125
+   ]
+  },
+  "PLUM": {
+   "row": 1,
+   "col": 7,
+   "hex": "#5E1A44",
+   "glow": false,
+   "uv": [
+    0.9375,
+    0.8125
+   ]
+  },
+  "CYAN": {
+   "row": 2,
+   "col": 0,
+   "hex": "#22DDF0",
+   "glow": false,
+   "uv": [
+    0.0625,
+    0.6875
+   ]
+  },
+  "TEAL": {
+   "row": 2,
+   "col": 1,
+   "hex": "#13A1B4",
+   "glow": false,
+   "uv": [
+    0.1875,
+    0.6875
+   ]
+  },
+  "SKY": {
+   "row": 2,
+   "col": 2,
+   "hex": "#5AB6FF",
+   "glow": false,
+   "uv": [
+    0.3125,
+    0.6875
+   ]
+  },
+  "BLUE": {
+   "row": 2,
+   "col": 3,
+   "hex": "#2F5DE2",
+   "glow": false,
+   "uv": [
+    0.4375,
+    0.6875
+   ]
+  },
+  "NAVY": {
+   "row": 2,
+   "col": 4,
+   "hex": "#1F2A63",
+   "glow": false,
+   "uv": [
+    0.5625,
+    0.6875
+   ]
+  },
+  "INDIGO": {
+   "row": 2,
+   "col": 5,
+   "hex": "#2E2066",
+   "glow": false,
+   "uv": [
+    0.6875,
+    0.6875
+   ]
+  },
+  "MINT": {
+   "row": 2,
+   "col": 6,
+   "hex": "#7AF2CF",
+   "glow": false,
+   "uv": [
+    0.8125,
+    0.6875
+   ]
+  },
+  "ICE": {
+   "row": 2,
+   "col": 7,
+   "hex": "#D2F6FF",
+   "glow": false,
+   "uv": [
+    0.9375,
+    0.6875
+   ]
+  },
+  "LIME": {
+   "row": 3,
+   "col": 0,
+   "hex": "#A6EB3C",
+   "glow": false,
+   "uv": [
+    0.0625,
+    0.5625
+   ]
+  },
+  "GREEN": {
+   "row": 3,
+   "col": 1,
+   "hex": "#35B25A",
+   "glow": false,
+   "uv": [
+    0.1875,
+    0.5625
+   ]
+  },
+  "BAMBOO": {
+   "row": 3,
+   "col": 2,
+   "hex": "#86BE45",
+   "glow": false,
+   "uv": [
+    0.3125,
+    0.5625
+   ]
+  },
+  "BAMBOO_DARK": {
+   "row": 3,
+   "col": 3,
+   "hex": "#4C862C",
+   "glow": false,
+   "uv": [
+    0.4375,
+    0.5625
+   ]
+  },
+  "STRAW": {
+   "row": 3,
+   "col": 4,
+   "hex": "#E8C878",
+   "glow": false,
+   "uv": [
+    0.5625,
+    0.5625
+   ]
+  },
+  "WOOD_LIGHT": {
+   "row": 3,
+   "col": 5,
+   "hex": "#CF8E50",
+   "glow": false,
+   "uv": [
+    0.6875,
+    0.5625
+   ]
+  },
+  "WOOD": {
+   "row": 3,
+   "col": 6,
+   "hex": "#8C5230",
+   "glow": false,
+   "uv": [
+    0.8125,
+    0.5625
+   ]
+  },
+  "WOOD_DARK": {
+   "row": 3,
+   "col": 7,
+   "hex": "#4D2A1C",
+   "glow": false,
+   "uv": [
+    0.9375,
+    0.5625
+   ]
+  },
+  "INK": {
+   "row": 4,
+   "col": 0,
+   "hex": "#16161F",
+   "glow": false,
+   "uv": [
+    0.0625,
+    0.4375
+   ]
+  },
+  "CHARCOAL": {
+   "row": 4,
+   "col": 1,
+   "hex": "#272A3A",
+   "glow": false,
+   "uv": [
+    0.1875,
+    0.4375
+   ]
+  },
+  "SLATE": {
+   "row": 4,
+   "col": 2,
+   "hex": "#41465C",
+   "glow": false,
+   "uv": [
+    0.3125,
+    0.4375
+   ]
+  },
+  "STEEL": {
+   "row": 4,
+   "col": 3,
+   "hex": "#6F7692",
+   "glow": false,
+   "uv": [
+    0.4375,
+    0.4375
+   ]
+  },
+  "SILVER": {
+   "row": 4,
+   "col": 4,
+   "hex": "#B2B8CC",
+   "glow": false,
+   "uv": [
+    0.5625,
+    0.4375
+   ]
+  },
+  "PAPER": {
+   "row": 4,
+   "col": 5,
+   "hex": "#ECE6D6",
+   "glow": false,
+   "uv": [
+    0.6875,
+    0.4375
+   ]
+  },
+  "BRASS": {
+   "row": 4,
+   "col": 6,
+   "hex": "#CC9C3A",
+   "glow": false,
+   "uv": [
+    0.8125,
+    0.4375
+   ]
+  },
+  "COPPER": {
+   "row": 4,
+   "col": 7,
+   "hex": "#B8663A",
+   "glow": false,
+   "uv": [
+    0.9375,
+    0.4375
+   ]
+  },
+  "GLOW_LANTERN": {
+   "row": 5,
+   "col": 0,
+   "hex": "#FF6428",
+   "glow": true,
+   "uv": [
+    0.0625,
+    0.3125
+   ]
+  },
+  "GLOW_AMBER": {
+   "row": 5,
+   "col": 1,
+   "hex": "#FFB443",
+   "glow": true,
+   "uv": [
+    0.1875,
+    0.3125
+   ]
+  },
+  "GLOW_PINK": {
+   "row": 5,
+   "col": 2,
+   "hex": "#FF4AA2",
+   "glow": true,
+   "uv": [
+    0.3125,
+    0.3125
+   ]
+  },
+  "GLOW_CYAN": {
+   "row": 5,
+   "col": 3,
+   "hex": "#3AF2FF",
+   "glow": true,
+   "uv": [
+    0.4375,
+    0.3125
+   ]
+  },
+  "GLOW_WHITE": {
+   "row": 5,
+   "col": 4,
+   "hex": "#FFF4DC",
+   "glow": true,
+   "uv": [
+    0.5625,
+    0.3125
+   ]
+  },
+  "GLOW_LIME": {
+   "row": 5,
+   "col": 5,
+   "hex": "#B8FF4A",
+   "glow": true,
+   "uv": [
+    0.6875,
+    0.3125
+   ]
+  },
+  "GLOW_PURPLE": {
+   "row": 5,
+   "col": 6,
+   "hex": "#B67BFF",
+   "glow": true,
+   "uv": [
+    0.8125,
+    0.3125
+   ]
+  },
+  "GLOW_RED": {
+   "row": 5,
+   "col": 7,
+   "hex": "#FF2E3A",
+   "glow": true,
+   "uv": [
+    0.9375,
+    0.3125
+   ]
+  },
+  "GLOW_YELLOW": {
+   "row": 6,
+   "col": 0,
+   "hex": "#FFE45A",
+   "glow": true,
+   "uv": [
+    0.0625,
+    0.1875
+   ]
+  },
+  "GLOW_BLUE": {
+   "row": 6,
+   "col": 1,
+   "hex": "#4F8EFF",
+   "glow": true,
+   "uv": [
+    0.1875,
+    0.1875
+   ]
+  },
+  "GLOW_MINT": {
+   "row": 6,
+   "col": 2,
+   "hex": "#5CFFD2",
+   "glow": true,
+   "uv": [
+    0.3125,
+    0.1875
+   ]
+  },
+  "GLOW_GOLD": {
+   "row": 6,
+   "col": 3,
+   "hex": "#FFC83A",
+   "glow": true,
+   "uv": [
+    0.4375,
+    0.1875
+   ]
+  },
+  "GLOW_MAGENTA": {
+   "row": 6,
+   "col": 4,
+   "hex": "#F03CFF",
+   "glow": true,
+   "uv": [
+    0.5625,
+    0.1875
+   ]
+  },
+  "GLOW_ORANGE": {
+   "row": 6,
+   "col": 5,
+   "hex": "#FF8A1E",
+   "glow": true,
+   "uv": [
+    0.6875,
+    0.1875
+   ]
+  },
+  "GLOW_ICE": {
+   "row": 6,
+   "col": 6,
+   "hex": "#B8F4FF",
+   "glow": true,
+   "uv": [
+    0.8125,
+    0.1875
+   ]
+  },
+  "GLOW_HOT": {
+   "row": 6,
+   "col": 7,
+   "hex": "#FFFFFF",
+   "glow": true,
+   "uv": [
+    0.9375,
+    0.1875
+   ]
+  },
+  "VAR_MAIN": {
+   "row": 7,
+   "col": 0,
+   "hex": "#FF7A1A",
+   "glow": false,
+   "uv": [
+    0.0625,
+    0.0625
+   ]
+  },
+  "VAR_SUB": {
+   "row": 7,
+   "col": 1,
+   "hex": "#E8302C",
+   "glow": false,
+   "uv": [
+    0.1875,
+    0.0625
+   ]
+  },
+  "SAND": {
+   "row": 7,
+   "col": 2,
+   "hex": "#D9C29A",
+   "glow": false,
+   "uv": [
+    0.3125,
+    0.0625
+   ]
+  },
+  "OLIVE": {
+   "row": 7,
+   "col": 3,
+   "hex": "#8C8A3A",
+   "glow": false,
+   "uv": [
+    0.4375,
+    0.0625
+   ]
+  },
+  "DUSK": {
+   "row": 7,
+   "col": 4,
+   "hex": "#3A2C55",
+   "glow": false,
+   "uv": [
+    0.5625,
+    0.0625
+   ]
+  },
+  "BERRY": {
+   "row": 7,
+   "col": 5,
+   "hex": "#8E1F5E",
+   "glow": false,
+   "uv": [
+    0.6875,
+    0.0625
+   ]
+  },
+  "SEA": {
+   "row": 7,
+   "col": 6,
+   "hex": "#1E6F8C",
+   "glow": false,
+   "uv": [
+    0.8125,
+    0.0625
+   ]
+  },
+  "BLACK": {
+   "row": 7,
+   "col": 7,
+   "hex": "#0B0B10",
+   "glow": false,
+   "uv": [
+    0.9375,
+    0.0625
+   ]
+  }
+ }
+}
