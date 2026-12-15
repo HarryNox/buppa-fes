@@ -24,14 +24,8 @@ namespace BuppaFes.Editor
 
         public sealed class Palette
         {
-            public Texture2D SoftDot, Star, GroundTexture, Vignette;
+            public Texture2D SoftDot, Star, Vignette;
             public Sprite WhiteSprite, VignetteSprite;
-
-            public Material Ground, OuterGround, Fence, FenceCap, Pole, Lantern, LanternCap;
-            public Material[] Bulbs;
-            public Material StallBody;
-            public Material[] StallRoofs;
-            public Material StallSign;
 
             public Material[][] RobotVariants;
             public Color[] RobotColors;
@@ -93,8 +87,6 @@ namespace BuppaFes.Editor
                 return c;
             }, TextureImporterType.Default, mips: true);
 
-            p.GroundTexture = SaveTexture("T_PlazaGround", 2048, Supersample(GroundPixel, 2048), TextureImporterType.Default, mips: true, wrap: TextureWrapMode.Clamp, alpha: false);
-
             p.Vignette = SaveTexture("T_DamageVignette", 256, (u, v) =>
             {
                 Vector2 d = new Vector2(u - 0.5f, v - 0.5f) * 2f;
@@ -112,71 +104,6 @@ namespace BuppaFes.Editor
         {
             float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0));
             return t * t * (3f - 2f * t);
-        }
-
-        /// <summary>2x2 supersampling so hard-edged procedural patterns don't alias.</summary>
-        static Func<float, float, Color> Supersample(Func<float, float, Color> f, int size)
-        {
-            float q = 0.25f / size;
-            return (u, v) => (f(u - q, v - q) + f(u + q, v - q) + f(u - q, v + q) + f(u + q, v + q)) * 0.25f;
-        }
-
-        /// <summary>Plaza floor, mapped onto the cylinder's top cap (radius 32 m).</summary>
-        static Color GroundPixel(float u, float v)
-        {
-            const float radius = 32f;
-            float x = (u * 2f - 1f) * radius;
-            float y = (v * 2f - 1f) * radius;
-            float r = Mathf.Sqrt(x * x + y * y);
-            float ang = Mathf.Atan2(y, x) * Mathf.Rad2Deg + 180f;
-
-            var stoneA = new Color(0.66f, 0.54f, 0.46f);
-            var stoneB = new Color(0.58f, 0.46f, 0.41f);
-            var seam = new Color(0.36f, 0.28f, 0.27f);
-
-            if (r > 28.9f) return new Color(0.3f, 0.24f, 0.27f);
-
-            // Center stage disc.
-            if (r < 3.0f) return Mathf.Repeat(ang, 30f) < 15f ? new Color(0.92f, 0.36f, 0.42f) : new Color(0.98f, 0.55f, 0.45f);
-            if (r < 3.35f) return new Color(0.98f, 0.93f, 0.82f);
-
-            // Painted festival dots ring.
-            for (int i = 0; i < 24; i++)
-            {
-                float a = i * Mathf.PI * 2f / 24f;
-                float dx = x - Mathf.Cos(a) * 20f, dy = y - Mathf.Sin(a) * 20f;
-                if (dx * dx + dy * dy < 0.75f * 0.75f)
-                {
-                    Color[] dots =
-                    {
-                        new Color(1f, 0.4f, 0.55f), new Color(1f, 0.82f, 0.3f),
-                        new Color(0.3f, 0.82f, 0.9f), new Color(0.6f, 0.9f, 0.4f),
-                    };
-                    return dots[i % dots.Length];
-                }
-            }
-
-            float ringWidth = 3.2f;
-            int ring = Mathf.FloorToInt((r - 3.35f) / ringWidth);
-            float inRing = (r - 3.35f) - ring * ringWidth;
-            float ringSeam = Mathf.Min(inRing, ringWidth - inRing);
-
-            float tileArc = 2.4f;
-            float circumference = 2f * Mathf.PI * Mathf.Max(r, 1f);
-            int tiles = Mathf.Max(8, Mathf.RoundToInt(circumference / tileArc));
-            float tileDeg = 360f / tiles;
-            float off = (ring % 2) * tileDeg * 0.5f;
-            float inTile = Mathf.Repeat(ang + off, tileDeg);
-            float tileSeamDeg = Mathf.Min(inTile, tileDeg - inTile);
-            float tileSeam = tileSeamDeg * Mathf.Deg2Rad * r;
-
-            int tileIndex = Mathf.FloorToInt((ang + off) / tileDeg);
-            Color baseColor = ((tileIndex + ring) % 2 == 0) ? stoneA : stoneB;
-            float noise = Mathf.PerlinNoise(x * 0.35f, y * 0.35f) * 0.08f - 0.04f;
-            baseColor += new Color(noise, noise, noise);
-
-            float s = Mathf.Min(ringSeam, tileSeam);
-            return s < 0.06f ? seam : baseColor;
         }
 
         static Texture2D SaveTexture(string name, int size, Func<float, float, Color> pixel, TextureImporterType type,
@@ -202,7 +129,7 @@ namespace BuppaFes.Editor
             importer.mipmapEnabled = mips;
             importer.wrapMode = wrap;
             importer.filterMode = FilterMode.Bilinear;
-            importer.anisoLevel = name == "T_PlazaGround" ? 4 : 1;
+            importer.anisoLevel = 1;
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
@@ -213,29 +140,6 @@ namespace BuppaFes.Editor
 
         static void BuildMaterials(Palette p)
         {
-            p.Ground = Lit("M_PlazaGround", Color.white, 0.12f, tex: p.GroundTexture);
-            p.OuterGround = Lit("M_OuterGround", new Color(0.2f, 0.17f, 0.22f), 0.05f);
-            p.Fence = Lit("M_FenceRed", new Color(0.86f, 0.2f, 0.16f), 0.45f);
-            p.FenceCap = Lit("M_FenceCap", new Color(0.97f, 0.9f, 0.78f), 0.3f);
-            p.Pole = Lit("M_PoleWood", new Color(0.32f, 0.21f, 0.16f), 0.2f);
-            p.Lantern = Glow("M_LanternGlow", new Color(1f, 0.32f, 0.16f), 2.4f);
-            p.LanternCap = Lit("M_LanternCap", new Color(0.12f, 0.1f, 0.12f), 0.4f);
-            p.Bulbs = new[]
-            {
-                Glow("M_BulbWarm", new Color(1f, 0.75f, 0.35f), 3.2f),
-                Glow("M_BulbPink", new Color(1f, 0.35f, 0.6f), 3.2f),
-                Glow("M_BulbCyan", new Color(0.3f, 0.9f, 1f), 3.2f),
-                Glow("M_BulbLime", new Color(0.6f, 1f, 0.35f), 3f),
-            };
-            p.StallBody = Lit("M_StallBody", new Color(0.85f, 0.75f, 0.6f), 0.2f);
-            p.StallRoofs = new[]
-            {
-                Lit("M_StallRoofRed", new Color(0.88f, 0.22f, 0.25f), 0.35f),
-                Lit("M_StallRoofBlue", new Color(0.2f, 0.45f, 0.9f), 0.35f),
-                Lit("M_StallRoofWhite", new Color(0.95f, 0.93f, 0.9f), 0.35f),
-            };
-            p.StallSign = Glow("M_StallSign", new Color(1f, 0.85f, 0.55f), 1.6f);
-
             p.RobotColors = new[]
             {
                 new Color(1f, 0.38f, 0.62f),
@@ -270,13 +174,13 @@ namespace BuppaFes.Editor
             Persist(p.FxLit);
         }
 
-        static Material Lit(string name, Color color, float smoothness, Texture2D tex = null)
+        static Material Lit(string name, Color color, float smoothness)
         {
             Material m = LoadOrCreate(name, "Universal Render Pipeline/Lit");
             m.SetColor("_BaseColor", color);
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", 0f);
-            m.SetTexture("_BaseMap", tex);
+            m.SetTexture("_BaseMap", null);
             m.DisableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", Color.black);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
@@ -442,9 +346,11 @@ namespace BuppaFes.Editor
             AssetDatabase.CreateAsset(profile, path);
 
             Bloom bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(1.1f);
-            bloom.scatter.Override(0.65f);
+            // Lanterns, signs and robot eyes are HDR emission (about 2-4): a threshold of 1 keeps the
+            // lit-but-not-glowing surfaces (floor, stall fronts) out of the bloom.
+            bloom.threshold.Override(1f);
+            bloom.intensity.Override(0.85f);
+            bloom.scatter.Override(0.55f);
 
             Tonemapping tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.Neutral);
