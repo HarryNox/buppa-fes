@@ -17,7 +17,7 @@ namespace BuppaFes.Combat
     /// Every rocket and firework in flight: a fixed pool of structs stepped each frame, swept
     /// against the swarm's hit spheres and the arena colliders. It lives outside the guns, so
     /// shots already in the air still land after the crate weapon runs out. Payloads (blast,
-    /// firework burst, star pops) are applied with <see cref="AreaAttack"/>.
+    /// firework burst, star pops) are applied with <see cref="BlastSettings.Apply"/> (EnemySystem.DamageInRadius).
     /// </summary>
     [DefaultExecutionOrder(-5)]
     public sealed class ProjectileSystem : MonoBehaviour
@@ -73,7 +73,7 @@ namespace BuppaFes.Combat
         public BlastSettings StarBlastSettings => starBlast;
 
         /// <summary>(kind, where, result) after each payload goes off. Used by tests and HUD.</summary>
-        public event Action<ProjectileKind, Vector3, AttackResult> Detonated;
+        public event Action<ProjectileKind, Vector3, AreaHit> Detonated;
 
         void Awake()
         {
@@ -205,7 +205,7 @@ namespace BuppaFes.Combat
         void Detonate(EnemySystem enemies, ProjectileKind kind, Vector3 where, Vector3 velocity, Color a, Color b)
         {
             Game game = Game.Instance;
-            AttackResult result;
+            AreaHit result;
 
             switch (kind)
             {
@@ -213,17 +213,17 @@ namespace BuppaFes.Combat
                 {
                     // Lift ground hits a little so the sphere catches the whole crowd standing there.
                     Vector3 center = where + Vector3.up * 0.35f;
-                    result = AreaAttack.Blast(enemies, center, rocketBlast);
+                    result = rocketBlast.Apply(enemies, center);
                     if (fx != null) fx.RocketBlast(center, rocketBlast.Radius);
                     if (game != null && game.Fx != null) game.Fx.Explosion(center, new Color(1f, 0.55f, 0.2f), 1.8f);
                     if (audioSet != null) audioSet.PlayAt(audioSet.RocketBlast, center);
-                    ShakeAndStop(game, center, rocketShake, result.Kills > 0 ? rocketHitStop : 0f, 24f);
+                    ShakeAndStop(game, center, rocketShake, result.Killed > 0 ? rocketHitStop : 0f, 24f);
                     break;
                 }
                 case ProjectileKind.HanabiShell:
                 {
                     Vector3 center = where + Vector3.up * 0.3f;
-                    result = AreaAttack.Blast(enemies, center, hanabiBlast);
+                    result = hanabiBlast.Apply(enemies, center);
                     if (fx != null) fx.HanabiBurst(center, a, b, hanabiBlast.Radius);
                     if (audioSet != null) audioSet.PlayAt(audioSet.HanabiBurst, center);
                     ShakeAndStop(game, center, hanabiShake, 0f, 24f);
@@ -232,7 +232,7 @@ namespace BuppaFes.Combat
                 }
                 default:
                 {
-                    result = AreaAttack.Blast(enemies, where, starBlast);
+                    result = starBlast.Apply(enemies, where);
                     if (fx != null) fx.StarPop(where, a, starBlast.Radius);
                     if (audioSet != null) audioSet.PlayAt(audioSet.StarPop, where);
                     ShakeAndStop(game, where, 0.08f, 0f, 20f);

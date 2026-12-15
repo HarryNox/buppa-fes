@@ -37,7 +37,7 @@ namespace BuppaFes.Festival
 
         public static FestivalSettings Default => new FestivalSettings
         {
-            KillsToFillGauge = 70,
+            KillsToFillGauge = 220,
             FeverGaugeBoost = 1.5f,
             ComboGrace = 3f,
             ComboDrainRate = 0.2f,

@@ -204,6 +204,16 @@ namespace BuppaFes.UI
             _vignette = Mathf.Min(1f, _vignette + 0.55f);
         }
 
+        /// <summary>Big center banner (e.g. "WAVE CLEAR!", boss warning).</summary>
+        /// <summary>Load the glyphs of banners shown later into the font now, so the first one does not hitch.</summary>
+        public void WarmBanner(string characters) => FontWarmup.Warm(bannerText, characters);
+
+        public void ShowBanner(string text)
+        {
+            if (bannerText != null) bannerText.text = text;
+            _bannerTimer = 1.6f;
+        }
+
         void OnWaveStarted(int wave)
         {
             if (waveText != null) waveText.text = $"ウェーブ {wave}";

@@ -78,6 +78,10 @@ namespace BuppaFes.Festival
         Transform _view;
         bool _musicStarted;
         int _bombs;
+        int _bossesUp;
+
+        /// <summary>Bosses launched and not yet destroyed (their theme plays meanwhile).</summary>
+        public int BossesUp => _bossesUp;
 
         void Awake()
         {
@@ -94,7 +98,12 @@ namespace BuppaFes.Festival
             if (_game == null) return;
             if (Camera.main != null) _view = Camera.main.transform;
 
-            if (_game.Enemies != null) _game.Enemies.EnemyKilled += OnEnemyKilled;
+            if (_game.Enemies != null)
+            {
+                _game.Enemies.EnemyKilled += OnEnemyKilled;
+                _game.Enemies.BossDefeated += OnBossDefeated;
+            }
+            if (_game.Waves != null) _game.Waves.BossIncoming += OnBossIncoming;
             if (_game.PlayerHealth != null) _game.PlayerHealth.Hurt += OnHurt;
             _game.StateChanged += OnState;
 
@@ -121,7 +130,12 @@ namespace BuppaFes.Festival
             if (Instance == this) Instance = null;
             if (_game != null)
             {
-                if (_game.Enemies != null) _game.Enemies.EnemyKilled -= OnEnemyKilled;
+                if (_game.Enemies != null)
+                {
+                    _game.Enemies.EnemyKilled -= OnEnemyKilled;
+                    _game.Enemies.BossDefeated -= OnBossDefeated;
+                }
+                if (_game.Waves != null) _game.Waves.BossIncoming -= OnBossIncoming;
                 if (_game.PlayerHealth != null) _game.PlayerHealth.Hurt -= OnHurt;
                 _game.StateChanged -= OnState;
             }
@@ -255,7 +269,7 @@ namespace BuppaFes.Festival
         {
             if (arsenal != null) arsenal.FireRateMultiplier = feverFireRate;
             if (feverLook != null) feverLook.Active = true;
-            if (music != null) music.SwitchInTempo(MusicCue.Fever);
+            if (music != null && _bossesUp == 0) music.SwitchInTempo(MusicCue.Fever);
             if (festivalAudio != null) festivalAudio.PlayFeverStart();
             if (fx != null && _game.PlayerController != null) fx.FeverBurst(_game.PlayerController.transform.position);
             if (_game.Shake != null) _game.Shake.AddTrauma(0.45f);
@@ -265,7 +279,25 @@ namespace BuppaFes.Festival
         {
             if (arsenal != null) arsenal.FireRateMultiplier = 1f;
             if (feverLook != null) feverLook.Active = false;
-            if (music != null && _game.State == GameState.Playing) music.SwitchInTempo(MusicCue.Battle);
+            if (music != null && _game.State == GameState.Playing && _bossesUp == 0) music.SwitchInTempo(MusicCue.Battle);
+        }
+
+        // ------------------------------------------------------------------ boss music
+        // Priority: boss theme > fever > battle. Fever still speeds up the guns and gilds the
+        // screen during a boss fight; only the music stays on the boss theme until it falls.
+
+        void OnBossIncoming(int wave)
+        {
+            _bossesUp++;
+            if (music != null && _game.State == GameState.Playing) music.Play(MusicCue.Boss);
+        }
+
+        void OnBossDefeated(Vector3 where)
+        {
+            if (_bossesUp == 0) return;
+            _bossesUp--;
+            if (_bossesUp > 0 || music == null || _game.State != GameState.Playing) return;
+            music.Play(Meter.IsFever ? MusicCue.Fever : MusicCue.Battle);
         }
 
         void OnBeat(long beat)

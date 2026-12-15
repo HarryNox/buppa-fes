@@ -1,4 +1,5 @@
 using BuppaFes.Core;
+using BuppaFes.Enemies;
 using BuppaFes.Feedback;
 using UnityEngine;
 
@@ -70,7 +71,7 @@ namespace BuppaFes.Combat
             Vector3 from = origin.position;
             Vector3 dir = AssistedDirection(from, origin.forward);
 
-            AttackResult result = AreaAttack.Cone(Enemies, from, dir, range, coneAngle, nearDamage, farDamage, nearPush, farPush);
+            AreaHit result = Enemies != null ? Enemies.DamageInCone(from, dir, range, coneAngle, nearDamage, farDamage, nearPush, farPush) : default;
 
             // Pellet tracers: purely visual, spread over the cone and stopped by whatever they meet.
             Vector3 muzzlePos = MuzzlePosition;
@@ -97,7 +98,7 @@ namespace BuppaFes.Combat
                     game.Shake.AddTrauma(shake);
                     game.Shake.Kick(cameraKick);
                 }
-                if (result.Kills >= 3 && game.HitStop != null) game.HitStop.Request(killHitStop, force: true);
+                if (result.Killed >= 3 && game.HitStop != null) game.HitStop.Request(killHitStop, force: true);
             }
 
             _pumpTimer = 0f;

@@ -9,8 +9,8 @@ namespace BuppaFes.Festival
     /// The matsuri bomb show. A firework shell whistles up from the player into the sky ahead
     /// (<see cref="burstDelay"/> seconds, timed to the burst in the bomb sound), bursts into a
     /// sky-filling chrysanthemum with a white flash and a hit-stop, then a blast front sweeps out
-    /// over the ground from the player: every enemy alive at the burst (see <see cref="BombStrike"/>)
-    /// is blown apart as the front reaches it, nearest first. A finale of smaller shells and a gold
+    /// over the ground from the player: every enemy on the ground is blown apart as the front
+    /// reaches it, nearest first (a boss only loses a big share of its health, see <see cref="BombStrike"/>). A finale of smaller shells and a gold
     /// willow closes the show. The timeline runs on real time (hit-stop never knocks it off the
     /// sound) and waits while the game is paused.
     /// </summary>
@@ -70,11 +70,7 @@ namespace BuppaFes.Festival
         public event Action<int> Swept;
         public event Action Finished;
 
-        int[] _ids = Array.Empty<int>();
-        float[] _dist = Array.Empty<float>();
-        bool[] _done = Array.Empty<bool>();
-        int _count;
-        int _left;
+        int _strike;
         float _maxDist;
 
         Vector3 _origin;
@@ -86,13 +82,28 @@ namespace BuppaFes.Festival
         int _nextShell;
         bool _willowDone;
 
+        EnemySystem _enemies;
+
         void Start()
         {
-            EnemySystem enemies = Game.Instance != null ? Game.Instance.Enemies : null;
-            int capacity = enemies != null ? enemies.Capacity : 512;
-            _ids = new int[capacity];
-            _dist = new float[capacity];
-            _done = new bool[capacity];
+            _enemies = Game.Instance != null ? Game.Instance.Enemies : null;
+            if (_enemies != null) _enemies.EnemyKilled += OnEnemyKilled;
+        }
+
+        void OnDestroy()
+        {
+            if (_enemies != null) _enemies.EnemyKilled -= OnEnemyKilled;
+        }
+
+        void OnEnemyKilled(EnemyKilledInfo info)
+        {
+            if (!IsStriking) return;
+            KillsThisBomb++;
+            if (fx == null) return;
+            Vector3 away = info.Position - _center;
+            away.y = 0f;
+            away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.forward;
+            fx.BlowAway(info.Position + Vector3.up, away);
         }
 
         /// <summary>Fire the shell from <paramref name="from"/> (the player's eyes) towards <paramref name="forward"/>.</summary>
@@ -106,7 +117,7 @@ namespace BuppaFes.Festival
             _burst = new Vector3(from.x, 0f, from.z) + flat * burstDistance + Vector3.up * burstHeight;
             _head = _origin;
             _t = 0f;
-            _count = _left = 0;
+            _strike = 0;
             KillsThisBomb = 0;
             TargetsAtBurst = 0;
             _nextShell = 0;
@@ -171,15 +182,11 @@ namespace BuppaFes.Festival
             Vector3 player = game != null && game.PlayerController != null ? game.PlayerController.transform.position : Vector3.zero;
             _center = player;
             EnemySystem enemies = game != null ? game.Enemies : null;
-            _count = BombStrike.Gather(enemies, player + Vector3.up, reach, _ids, _dist);
-            _left = _count;
-            _maxDist = 0f;
-            for (int i = 0; i < _count; i++)
-            {
-                _done[i] = false;
-                if (_dist[i] > _maxDist) _maxDist = _dist[i];
-            }
-            TargetsAtBurst = _count;
+            _strike = BombStrike.Begin(enemies);
+            TargetsAtBurst = BombStrike.CountTargets(enemies);
+            // The front runs until it has crossed the whole plaza (or the reach, if smaller).
+            float arena = enemies != null ? Mathf.Max(enemies.Settings.ArenaRadius, enemies.Settings.OuterRadius) : 50f; // robots still on the paths too
+            _maxDist = Mathf.Min(reach, arena + new Vector2(player.x, player.z).magnitude + 2f);
 
             if (fx != null) fx.Shockwave(player, Mathf.Max(_maxDist, 26f));
             if (game != null)
@@ -196,30 +203,14 @@ namespace BuppaFes.Festival
             if (_t >= burstDelay + burstFreeze) _sweepRadius += sweepSpeed * dt;
 
             EnemySystem enemies = game != null ? game.Enemies : null;
-            if (enemies != null && _left > 0)
+            if (enemies != null)
             {
                 IsStriking = true;
-                for (int i = 0; i < _count; i++)
-                {
-                    if (_done[i] || _dist[i] > _sweepRadius) continue;
-                    _done[i] = true;
-                    _left--;
-                    int id = _ids[i];
-                    if (!enemies.Swarm.IsAlive(id)) continue; // already shot down
-                    Vector3 pos = enemies.Swarm.AimPoint(id);
-                    Vector3 away = pos - _center;
-                    away.y = 0f;
-                    away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.forward;
-                    if (BombStrike.Hit(enemies, id, _center, damage, push) == HitResult.Killed)
-                    {
-                        KillsThisBomb++;
-                        if (fx != null) fx.BlowAway(pos, away);
-                    }
-                }
+                BombStrike.Advance(enemies, _strike, _center, Mathf.Min(_sweepRadius, _maxDist), damage, push);
                 IsStriking = false;
             }
 
-            if (_left <= 0 || enemies == null)
+            if (_sweepRadius >= _maxDist || enemies == null)
             {
                 State = Phase.Finale;
                 Swept?.Invoke(KillsThisBomb);

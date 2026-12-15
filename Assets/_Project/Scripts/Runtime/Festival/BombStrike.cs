@@ -1,48 +1,34 @@
-using BuppaFes.Combat;
 using BuppaFes.Enemies;
 using UnityEngine;
 
 namespace BuppaFes.Festival
 {
     /// <summary>
-    /// The matsuri bomb's damage, in one place. Targets: <b>every enemy alive in the arena at the
-    /// moment of the burst</b> (the sphere reaches past the fence), each takes
-    /// <see cref="MatsuriBomb"/>'s damage (1000 by default: every regular robot dies; a boss with
-    /// more health takes a big chunk). Built on the public <see cref="EnemySystem.ApplyHit"/> and
-    /// <see cref="EnemyQueries.Sphere"/>, so each kill still gets the usual explosion, sound and
-    /// kill event. When the enemy side ships its own mass-damage API, re-point these two methods
-    /// at it; nothing else in the festival code touches enemies.
+    /// The matsuri bomb's damage, in one place, on top of the enemy side's mass-damage API.
+    /// A strike is a blast front expanding over the ground from the player
+    /// (<see cref="EnemySystem.Sweep"/>): every enemy on the ground is hit once as the front reaches
+    /// it and blown outward. Regular robots die (1000 damage by default); a boss loses
+    /// <see cref="EnemySystem.BossMassDamageFraction"/> of its full health, so one bomb never
+    /// finishes a fresh boss. A boss still falling from the sky is not hit.
     /// </summary>
     public static class BombStrike
     {
-        /// <summary>Collect every enemy within <paramref name="reach"/> of <paramref name="center"/>.</summary>
-        /// <param name="ids">Enemy ids (caller-owned, at least EnemySystem.Capacity long).</param>
-        /// <param name="distances">Flat distance of each from <paramref name="center"/>.</param>
-        /// <returns>Number of targets written.</returns>
-        public static int Gather(EnemySystem enemies, Vector3 center, float reach, int[] ids, float[] distances)
+        /// <summary>Open a new strike. Returns its id for <see cref="Advance"/>.</summary>
+        public static int Begin(EnemySystem enemies) => enemies != null ? enemies.BeginStrike() : 0;
+
+        /// <summary>How many enemies the bomb can hit right now (all on the ground).</summary>
+        public static int CountTargets(EnemySystem enemies)
         {
             if (enemies == null) return 0;
             EnemySwarm swarm = enemies.Swarm;
-            int n = EnemyQueries.Sphere(swarm, center, reach, ids, distances);
-            for (int i = 0; i < n; i++)
-            {
-                Vector3 d = swarm.Get(ids[i]).Position - center;
-                d.y = 0f;
-                distances[i] = d.magnitude;
-            }
+            int n = 0;
+            for (int i = 0; i < swarm.AliveCount; i++)
+                if (swarm.Get(swarm.ActiveId(i)).Mode != EnemyMode.Drop) n++;
             return n;
         }
 
-        /// <summary>Blast one gathered enemy outward from <paramref name="center"/>.</summary>
-        public static HitResult Hit(EnemySystem enemies, int id, Vector3 center, float damage, float push)
-        {
-            if (enemies == null || !enemies.Swarm.IsAlive(id)) return HitResult.None;
-            EnemySwarm swarm = enemies.Swarm;
-            Vector3 aim = swarm.AimPoint(id);
-            Vector3 away = aim - center;
-            away.y = 0f;
-            away = away.sqrMagnitude > 1e-6f ? away.normalized : Vector3.forward;
-            return enemies.ApplyHit(id, damage, away * push, aim - away * 0.3f, -away);
-        }
+        /// <summary>Move the front to <paramref name="radius"/> and hit whatever it newly covers.</summary>
+        public static AreaHit Advance(EnemySystem enemies, int strike, Vector3 center, float radius, float damage, float push) =>
+            enemies != null ? enemies.Sweep(strike, center, radius, damage, push) : default;
     }
 }

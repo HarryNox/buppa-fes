@@ -78,7 +78,7 @@ namespace BuppaFes.Tests
             _controller.enabled = false;
             _controller.Warp(Vector3.zero, 0f);
             SwarmSettings s = _enemies.Swarm.Settings;
-            s.MoveSpeed = 0f;
+            s.Zako.MoveSpeed = 0f;
             s.SpeedJitter = 0f;
             _enemies.Swarm.Settings = s;
         }

@@ -62,10 +62,10 @@ namespace BuppaFes.Tests
             SwarmSettings s = _enemies.Swarm.Settings;
             if (frozenEnemies)
             {
-                s.MoveSpeed = 0f;
+                s.Zako.MoveSpeed = 0f;
                 s.SpeedJitter = 0f;
             }
-            if (enemyHp > 0f) s.MaxHp = enemyHp;
+            if (enemyHp > 0f) s.Zako.MaxHp = enemyHp;
             _enemies.Swarm.Settings = s;
         }
 
@@ -271,7 +271,7 @@ namespace BuppaFes.Tests
             int outside = Spawn(blast.Radius + 4f, 16f);
             int behindPlayer = Spawn(0f, -6f);
 
-            var detonations = new List<(ProjectileKind kind, AttackResult result)>();
+            var detonations = new List<(ProjectileKind kind, AreaHit result)>();
             _projectiles.Detonated += (k, p, r) => detonations.Add((k, r));
 
             _arsenal.Give(WeaponKind.Rocket);
@@ -282,7 +282,7 @@ namespace BuppaFes.Tests
 
             Assert.AreEqual(1, detonations.Count);
             Assert.AreEqual(ProjectileKind.Rocket, detonations[0].kind);
-            Assert.AreEqual(cluster.Count, detonations[0].result.Kills, "every robot in the blast is destroyed");
+            Assert.AreEqual(cluster.Count, detonations[0].result.Killed, "every robot in the blast is destroyed");
             foreach (int id in cluster) Assert.IsFalse(_enemies.Swarm.IsAlive(id));
             Assert.IsTrue(_enemies.Swarm.IsAlive(outside), "beyond the radius survives");
             Assert.IsTrue(_enemies.Swarm.IsAlive(behindPlayer));
@@ -358,7 +358,7 @@ namespace BuppaFes.Tests
             // A ring just outside the burst itself: only the stars reach these. The side facing the
             // player is left open so the shell's path to the center is clear.
             var ring = new List<int>();
-            float r = burst.Radius + _enemies.Swarm.Settings.HitRadius + 0.6f;
+            float r = burst.Radius + _enemies.Swarm.Settings.Zako.HitRadius + 0.6f;
             for (int k = 0; k < 8; k++)
             {
                 if (k == 6) continue; // angle 270 deg = toward the player (-Z)
@@ -368,7 +368,7 @@ namespace BuppaFes.Tests
             int far = Spawn(c.x + 14f, c.z);
 
             int stars = 0;
-            AttackResult main = default;
+            AreaHit main = default;
             _projectiles.Detonated += (k, p, res) =>
             {
                 if (k == ProjectileKind.HanabiStar) stars++;
@@ -380,7 +380,7 @@ namespace BuppaFes.Tests
             yield return Pull(_arsenal.CurrentWeapon);
             yield return WaitFor(() => stars >= 8 && _projectiles.ActiveCount == 0, 4f);
 
-            Assert.Greater(main.Hits, 0, "the shell burst at the crowd");
+            Assert.Greater(main.Hit, 0, "the shell burst at the crowd");
             Assert.Less(Hp(center), 100f - burst.EdgeDamage, "the robot it hit takes the burst");
             Assert.GreaterOrEqual(stars, 8, "the burst throws its stars");
             int caught = 0;

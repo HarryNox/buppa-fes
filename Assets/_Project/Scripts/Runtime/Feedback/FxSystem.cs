@@ -205,7 +205,8 @@ namespace BuppaFes.Feedback
         }
 
         /// <summary>Robot destroyed: flash, fireball, sparks, body-colored debris, smoke and confetti.</summary>
-        public void Explosion(Vector3 center, Color bodyColor, float scale = 1f)
+        /// <param name="cubeDebris">False when the caller throws its own model debris.</param>
+        public void Explosion(Vector3 center, Color bodyColor, float scale = 1f, bool cubeDebris = true)
         {
             // Point-blank blasts: shrink the chunky bits so they don't blot out the whole view.
             float near = 1f;
@@ -234,7 +235,7 @@ namespace BuppaFes.Feedback
                 EmitSpark(center, dir * Random.Range(6f, 15f) * scale, Random.Range(0.25f, 0.6f), new Color(1f, 0.78f, 0.35f));
             }
 
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < (cubeDebris ? 10 : 0); i++)
             {
                 Vector3 dir = Random.onUnitSphere;
                 dir.y = Mathf.Abs(dir.y);

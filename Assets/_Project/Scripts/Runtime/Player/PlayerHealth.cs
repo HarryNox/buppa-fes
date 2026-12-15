@@ -52,11 +52,14 @@ namespace BuppaFes.Player
 
         /// <summary>An enemy at <paramref name="source"/> slammed into the player.</summary>
         /// <returns>Damage actually taken.</returns>
-        public float TakeContactHit(Vector3 source)
+        public float TakeContactHit(Vector3 source) => TakeContactHit(source, contactDamage);
+
+        /// <summary>Same as <see cref="TakeContactHit(Vector3)"/> with an explicit damage (bigger enemies hit harder).</summary>
+        public float TakeContactHit(Vector3 source, float damage)
         {
             if (Health.IsDead || Time.time < _invulnerableUntil) return 0f;
 
-            float taken = Health.TakeDamage(contactDamage);
+            float taken = Health.TakeDamage(damage);
             if (taken <= 0f) return 0f;
 
             _invulnerableUntil = Time.time + invulnerability;

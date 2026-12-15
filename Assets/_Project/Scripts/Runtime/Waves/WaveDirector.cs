@@ -1,4 +1,5 @@
 using System;
+using BuppaFes.Enemies;
 using UnityEngine;
 
 namespace BuppaFes.Waves
@@ -6,12 +7,35 @@ namespace BuppaFes.Waves
     [Serializable]
     public struct WaveSettings
     {
-        [Tooltip("Delay before wave 1 and between waves (seconds).")]
+        [Tooltip("Delay before wave 1 and between waves (seconds). Covers the WAVE CLEAR! beat.")]
         public float Intermission;
 
-        [Tooltip("Enemies in wave 1.")] public int BaseCount;
-        [Tooltip("Extra enemies per wave.")] public int CountPerWave;
+        [Header("Grunts")]
+        [Tooltip("Grunts in wave 1.")] public int BaseCount;
+        [Tooltip("Extra grunts per wave.")] public int CountPerWave;
 
+        [Header("Dash")]
+        public int DashFromWave;
+        public int DashBase;
+        public int DashPerWave;
+
+        [Header("Deka")]
+        public int DekaFromWave;
+        public int DekaBase;
+        public int DekaPerWave;
+        public int MaxDeka;
+
+        [Header("Boss")]
+        [Tooltip("Every Nth wave is a boss wave (0 = never).")]
+        public int BossEvery;
+        [Tooltip("Escort size on boss waves, as a fraction of a normal wave.")]
+        [Range(0f, 1f)] public float BossEscortScale;
+        [Tooltip("Seconds into a boss wave before the boss drops in.")]
+        public float BossDelay;
+        [Tooltip("Extra boss hit points per previous boss (0.5 = +50% each time).")]
+        public float BossHpPerBoss;
+
+        [Header("Pacing")]
         [Tooltip("Max simultaneously alive enemies in wave 1.")] public int BaseConcurrent;
         [Tooltip("Extra concurrent enemies per wave.")] public int ConcurrentPerWave;
         [Tooltip("Hard cap on simultaneously alive enemies.")] public int MaxConcurrent;
@@ -20,17 +44,57 @@ namespace BuppaFes.Waves
         [Tooltip("Extra spawns per second per wave.")] public float SpawnRatePerWave;
         [Tooltip("Hard cap on spawns per second.")] public float MaxSpawnRate;
 
+        [Tooltip("Enemy walking speed grows by this fraction per wave.")] public float SpeedPerWave;
+        public float MaxSpeedScale;
+
+        [Tooltip("Body-slam damage grows by this fraction per wave (outpaces healing from kills).")] public float DamagePerWave;
+        public float MaxDamageScale;
+
         public static WaveSettings Default => new WaveSettings
         {
-            Intermission = 2.5f,
-            BaseCount = 30,
-            CountPerWave = 22,
+            Intermission = 3.5f,
+            BaseCount = 26,
+            CountPerWave = 16,
+            DashFromWave = 2,
+            DashBase = 4,
+            DashPerWave = 5,
+            DekaFromWave = 3,
+            DekaBase = 1,
+            DekaPerWave = 1,
+            MaxDeka = 10,
+            BossEvery = 4,
+            BossEscortScale = 0.5f,
+            BossDelay = 2.5f,
+            BossHpPerBoss = 0.6f,
             BaseConcurrent = 45,
-            ConcurrentPerWave = 25,
-            MaxConcurrent = 260,
+            ConcurrentPerWave = 26,
+            MaxConcurrent = 240,
             BaseSpawnRate = 9f,
-            SpawnRatePerWave = 4f,
+            SpawnRatePerWave = 5f,
             MaxSpawnRate = 45f,
+            SpeedPerWave = 0.06f,
+            MaxSpeedScale = 1.9f,
+            DamagePerWave = 0.065f,
+            MaxDamageScale = 3f,
+        };
+    }
+
+    /// <summary>How many of each kind a wave holds.</summary>
+    public struct WaveComposition
+    {
+        public int Zako;
+        public int Dash;
+        public int Deka;
+        public int Boss;
+
+        public readonly int Total => Zako + Dash + Deka + Boss;
+
+        public readonly int Of(EnemyKind kind) => kind switch
+        {
+            EnemyKind.Dash => Dash,
+            EnemyKind.Deka => Deka,
+            EnemyKind.Boss => Boss,
+            _ => Zako,
         };
     }
 
@@ -42,24 +106,40 @@ namespace BuppaFes.Waves
     }
 
     /// <summary>
-    /// Endless wave pacing: decides how many enemies to spawn each tick. Knows nothing about
-    /// positions or GameObjects, so it can be tested in EditMode.
-    /// A wave ends once every enemy it spawned has been killed.
+    /// Endless wave pacing: decides how many enemies of which kind to spawn each tick, and when the
+    /// boss drops in. Knows nothing about positions or GameObjects, so it can be tested in EditMode.
+    /// A wave ends once every enemy it spawned (boss included) has been killed.
     /// </summary>
     public sealed class WaveDirector
     {
         public WaveSettings Settings { get; }
         public int Wave { get; private set; }
         public WavePhase Phase { get; private set; } = WavePhase.Idle;
+        public WaveComposition Composition { get; private set; }
         public int SpawnedThisWave { get; private set; }
         public int KilledThisWave { get; private set; }
         public int TotalThisWave { get; private set; }
         public int RemainingThisWave => TotalThisWave - KilledThisWave;
         public float IntermissionRemaining => Phase == WavePhase.Intermission ? _timer : 0f;
+        /// <summary>Seconds since the current wave started.</summary>
+        public float WaveTime { get; private set; }
+        /// <summary>Bosses spawned so far this run.</summary>
+        public int BossesSpawned { get; private set; }
+
+        public bool IsBossWave => Composition.Boss > 0;
+        /// <summary>True when the boss of this wave should be spawned now (call <see cref="TakeBoss"/>).</summary>
+        public bool BossDue => Phase == WavePhase.Active && _left[(int)EnemyKind.Boss] > 0 && WaveTime >= Settings.BossDelay;
+        /// <summary>Walking-speed multiplier for enemies spawned in the current wave.</summary>
+        public float SpeedScale => SpeedScaleForWave(Settings, Wave);
+        /// <summary>Body-slam damage multiplier for the current wave.</summary>
+        public float DamageScale => DamageScaleForWave(Settings, Wave);
+        /// <summary>Hit-point multiplier for the next boss.</summary>
+        public float BossHpScale => 1f + Settings.BossHpPerBoss * BossesSpawned;
 
         public event Action<int> WaveStarted;
         public event Action<int> WaveCleared;
 
+        readonly int[] _left = new int[EnemyKinds.Count];
         float _timer;
         float _spawnBudget;
 
@@ -68,8 +148,33 @@ namespace BuppaFes.Waves
             Settings = settings;
         }
 
-        public static int CountForWave(in WaveSettings s, int wave) =>
-            Mathf.Max(1, s.BaseCount + s.CountPerWave * (Mathf.Max(1, wave) - 1));
+        public static bool IsBossWaveNumber(in WaveSettings s, int wave) => s.BossEvery > 0 && wave > 0 && wave % s.BossEvery == 0;
+
+        public static WaveComposition CompositionForWave(in WaveSettings s, int wave)
+        {
+            wave = Mathf.Max(1, wave);
+            var c = new WaveComposition
+            {
+                Zako = Mathf.Max(0, s.BaseCount + s.CountPerWave * (wave - 1)),
+                Dash = s.DashFromWave > 0 && wave >= s.DashFromWave ? Mathf.Max(0, s.DashBase + s.DashPerWave * (wave - s.DashFromWave)) : 0,
+                Deka = s.DekaFromWave > 0 && wave >= s.DekaFromWave
+                    ? Mathf.Clamp(s.DekaBase + s.DekaPerWave * (wave - s.DekaFromWave), 0, Mathf.Max(0, s.MaxDeka))
+                    : 0,
+            };
+
+            if (IsBossWaveNumber(s, wave))
+            {
+                c.Zako = Mathf.RoundToInt(c.Zako * s.BossEscortScale);
+                c.Dash = Mathf.RoundToInt(c.Dash * s.BossEscortScale);
+                c.Deka = Mathf.RoundToInt(c.Deka * s.BossEscortScale);
+                c.Boss = 1;
+            }
+
+            if (c.Total == 0) c.Zako = 1;
+            return c;
+        }
+
+        public static int CountForWave(in WaveSettings s, int wave) => CompositionForWave(s, wave).Total;
 
         public static int ConcurrentForWave(in WaveSettings s, int wave) =>
             Mathf.Clamp(s.BaseConcurrent + s.ConcurrentPerWave * (Mathf.Max(1, wave) - 1), 1, Mathf.Max(1, s.MaxConcurrent));
@@ -77,11 +182,19 @@ namespace BuppaFes.Waves
         public static float SpawnRateForWave(in WaveSettings s, int wave) =>
             Mathf.Min(s.BaseSpawnRate + s.SpawnRatePerWave * (Mathf.Max(1, wave) - 1), s.MaxSpawnRate);
 
+        public static float SpeedScaleForWave(in WaveSettings s, int wave) =>
+            Mathf.Clamp(1f + s.SpeedPerWave * (Mathf.Max(1, wave) - 1), 0.1f, Mathf.Max(1f, s.MaxSpeedScale));
+
+        public static float DamageScaleForWave(in WaveSettings s, int wave) =>
+            Mathf.Clamp(1f + s.DamagePerWave * (Mathf.Max(1, wave) - 1), 0.1f, Mathf.Max(1f, s.MaxDamageScale));
+
         /// <summary>Begin from wave 1 after the intermission.</summary>
         public void Start()
         {
             Wave = 0;
+            BossesSpawned = 0;
             SpawnedThisWave = KilledThisWave = TotalThisWave = 0;
+            Array.Clear(_left, 0, _left.Length);
             BeginIntermission();
         }
 
@@ -91,7 +204,7 @@ namespace BuppaFes.Waves
         }
 
         /// <param name="aliveCount">Enemies currently alive in the arena.</param>
-        /// <returns>How many enemies to spawn this tick.</returns>
+        /// <returns>How many regular (non-boss) enemies to spawn this tick. Ask <see cref="TakeKind"/> for each.</returns>
         public int Tick(float deltaTime, int aliveCount)
         {
             if (deltaTime < 0f) deltaTime = 0f;
@@ -104,7 +217,8 @@ namespace BuppaFes.Waves
                     return 0;
 
                 case WavePhase.Active:
-                    int left = TotalThisWave - SpawnedThisWave;
+                    WaveTime += deltaTime;
+                    int left = TotalThisWave - Composition.Boss - (SpawnedThisWave - (Composition.Boss - _left[(int)EnemyKind.Boss]));
                     if (left <= 0) return 0;
 
                     _spawnBudget += SpawnRateForWave(Settings, Wave) * deltaTime;
@@ -124,6 +238,39 @@ namespace BuppaFes.Waves
                 default:
                     return 0;
             }
+        }
+
+        /// <summary>
+        /// Pick the kind of the next regular spawn, weighted by how many of each are still to come.
+        /// </summary>
+        /// <param name="random01">A random number in [0, 1).</param>
+        public EnemyKind TakeKind(float random01)
+        {
+            int total = _left[0] + _left[1] + _left[2];
+            if (total <= 0) return EnemyKind.Zako;
+
+            int pick = Mathf.Clamp((int)(random01 * total), 0, total - 1);
+            for (int k = 0; k < 3; k++)
+            {
+                if (pick < _left[k])
+                {
+                    _left[k]--;
+                    return (EnemyKind)k;
+                }
+                pick -= _left[k];
+            }
+            _left[0] = Mathf.Max(0, _left[0] - 1);
+            return EnemyKind.Zako;
+        }
+
+        /// <summary>Mark this wave's boss as spawned. Returns false if there is no boss due.</summary>
+        public bool TakeBoss()
+        {
+            if (!BossDue) return false;
+            _left[(int)EnemyKind.Boss]--;
+            SpawnedThisWave++;
+            BossesSpawned++;
+            return true;
         }
 
         /// <summary>Report one enemy kill (only kills of enemies spawned by this director).</summary>
@@ -149,9 +296,12 @@ namespace BuppaFes.Waves
         {
             Wave++;
             Phase = WavePhase.Active;
+            WaveTime = 0f;
             SpawnedThisWave = 0;
             KilledThisWave = 0;
-            TotalThisWave = CountForWave(Settings, Wave);
+            Composition = CompositionForWave(Settings, Wave);
+            TotalThisWave = Composition.Total;
+            for (int k = 0; k < EnemyKinds.Count; k++) _left[k] = Composition.Of((EnemyKind)k);
             _spawnBudget = 1f; // first enemy appears immediately
             WaveStarted?.Invoke(Wave);
         }

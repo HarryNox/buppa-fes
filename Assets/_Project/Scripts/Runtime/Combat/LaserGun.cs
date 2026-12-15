@@ -1,4 +1,5 @@
 using BuppaFes.Core;
+using BuppaFes.Enemies;
 using BuppaFes.Feedback;
 using UnityEngine;
 
@@ -121,7 +122,7 @@ namespace BuppaFes.Combat
             Vector3 dir = AssistedDirection(from, origin.forward);
             float length = BeamLength(from, dir, out _end, out _endNormal, out _endHit);
 
-            AttackResult result = AreaAttack.Beam(Enemies, from, dir, length, radius, damagePerTick, push);
+            AreaHit result = Enemies != null ? Enemies.DamageAlongLine(from, dir, length, radius, damagePerTick, push) : default;
 
             if (viewmodel != null) viewmodel.Kick(0.12f);
             if (fx != null)
@@ -129,10 +130,10 @@ namespace BuppaFes.Combat
                 if (_endHit) fx.LaserImpact(_end, _endNormal, beamColor);
                 fx.LaserMuzzle(MuzzlePosition, dir, beamColor);
             }
-            if (result.Kills > 0)
+            if (result.Killed > 0)
             {
                 Game game = Game.Instance;
-                if (game != null && game.Shake != null) game.Shake.AddTrauma(0.05f * result.Kills);
+                if (game != null && game.Shake != null) game.Shake.AddTrauma(0.05f * result.Killed);
             }
         }
 
