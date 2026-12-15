@@ -513,7 +513,7 @@ namespace BuppaFes.Editor
             CanvasScaler scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; // at least 1920x1080 both ways, so nothing overlaps on 4:3, 21:9 or tall windows
             return (RectTransform)go.transform;
         }
 
