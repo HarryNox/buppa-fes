@@ -1,6 +1,4 @@
 using BuppaFes.Core;
-using BuppaFes.Enemies;
-using BuppaFes.Feedback;
 using UnityEngine;
 
 namespace BuppaFes.Combat
@@ -8,18 +6,10 @@ namespace BuppaFes.Combat
     /// <summary>
     /// Starting weapon: hitscan, infinite ammo, light spread, weak auto-aim. Every shot is sold
     /// with muzzle flash, a tracer, an ejected casing, camera kick, viewmodel recoil and a heavy
-    /// report.
+    /// report. The six barrels spin up while the trigger is held.
     /// </summary>
     public sealed class MachineGun : Weapon
     {
-        [Header("References")]
-        [Tooltip("Shots originate from this camera's center.")]
-        [SerializeField] Transform aimOrigin;
-        [SerializeField] Transform muzzle;
-        [SerializeField] Transform ejectionPort;
-        [SerializeField] MuzzleFlash muzzleFlash;
-        [SerializeField] ViewmodelMotion viewmodel;
-
         [Header("Ballistics")]
         [SerializeField] float damage = 1f;
         [SerializeField] float range = 120f;
@@ -27,60 +17,50 @@ namespace BuppaFes.Combat
         [SerializeField] float spread = 0.9f;
         [Tooltip("Knockback speed given to enemies that survive a hit.")]
         [SerializeField] float knockback = 2.2f;
-        [SerializeField] LayerMask worldMask = 1; // Default layer
-
-        [Header("Auto-aim")]
-        [SerializeField] AutoAimSettings mouseAssist = new AutoAimSettings { ConeAngle = 6f, Strength = 0.7f, MaxDistance = 60f, DistanceWeight = 0.25f };
-        [SerializeField] AutoAimSettings gamepadAssist = new AutoAimSettings { ConeAngle = 9f, Strength = 0.85f, MaxDistance = 60f, DistanceWeight = 0.25f };
 
         [Header("Feel")]
         [SerializeField] float shakePerShot = 0.07f;
         [SerializeField] float cameraKickPitch = 0.55f;
         [SerializeField] float viewmodelKick = 1f;
 
-        Vector3[] _aimPoints = new Vector3[512];
-        int[] _aimIds = new int[512];
+        [Header("Model")]
+        [Tooltip("Rotating barrel cluster (spins around its local Z).")]
+        [SerializeField] Transform barrels;
+        [SerializeField] float barrelSpinSpeed = 1440f;
+
+        float _spin;
+        float _spinAngle;
+
+        protected override void Update()
+        {
+            base.Update();
+
+            // Spin up fast, coast down slowly.
+            float dt = Time.deltaTime;
+            _spin = TriggerHeld ? Mathf.MoveTowards(_spin, 1f, dt * 6f) : Mathf.MoveTowards(_spin, 0f, dt * 1.6f);
+            if (barrels != null && _spin > 0f)
+            {
+                _spinAngle = Mathf.Repeat(_spinAngle + barrelSpinSpeed * _spin * dt, 360f);
+                barrels.localRotation = Quaternion.Euler(0f, 0f, _spinAngle);
+            }
+        }
 
         protected override void Fire()
         {
             Game game = Game.Instance;
-            EnemySystem enemies = game != null ? game.Enemies : null;
-            Transform origin = aimOrigin != null ? aimOrigin : transform;
+            Transform origin = AimTransform;
 
             Vector3 from = origin.position;
-            Vector3 dir = Spread(origin.forward, origin.up, origin.right);
+            Vector3 dir = AssistedDirection(from, Spread(origin.forward, origin.up, origin.right, spread));
 
-            if (enemies != null)
+            bool hit = Trace(from, dir, range, out Vector3 end, out Vector3 normal, out int enemyId);
+            if (enemyId >= 0)
             {
-                EnsureAimBuffer(enemies.Swarm.AliveCount);
-                int n = enemies.Swarm.FillAimPoints(_aimPoints, _aimIds);
-                dir = AutoAim.Adjust(UseGamepadAssist ? gamepadAssist : mouseAssist, from, dir, _aimPoints, n, out _);
+                Enemies.ApplyHit(enemyId, damage, dir * knockback, end, -dir);
             }
-
-            float enemyDist = float.PositiveInfinity;
-            int enemyId = -1;
-            if (enemies != null && enemies.Swarm.Raycast(from, dir, range, out int id, out float d))
+            else if (hit && game != null && game.Fx != null)
             {
-                enemyId = id;
-                enemyDist = d;
-            }
-
-            bool worldHit = Physics.Raycast(from, dir, out RaycastHit hit, range, worldMask, QueryTriggerInteraction.Ignore);
-            Vector3 end;
-
-            if (enemyId >= 0 && (!worldHit || enemyDist <= hit.distance))
-            {
-                end = from + dir * enemyDist;
-                enemies.ApplyHit(enemyId, damage, dir * knockback, end, -dir);
-            }
-            else if (worldHit)
-            {
-                end = hit.point;
-                if (game != null && game.Fx != null) game.Fx.Impact(hit.point, hit.normal);
-            }
-            else
-            {
-                end = from + dir * range;
+                game.Fx.Impact(end, normal);
             }
 
             PlayShotFeedback(game, end);
@@ -88,14 +68,13 @@ namespace BuppaFes.Combat
 
         void PlayShotFeedback(Game game, Vector3 end)
         {
-            Vector3 muzzlePos = muzzle != null ? muzzle.position : transform.position;
             if (muzzleFlash != null) muzzleFlash.Flash();
             if (viewmodel != null) viewmodel.Kick(viewmodelKick);
             if (game == null) return;
 
             if (game.Fx != null)
             {
-                game.Fx.Tracer(muzzlePos, end);
+                game.Fx.Tracer(MuzzlePosition, end);
                 if (ejectionPort != null)
                 {
                     // Flick casings out to the right so they clear the view in a few frames.
@@ -114,21 +93,6 @@ namespace BuppaFes.Combat
                 game.Shake.AddTrauma(shakePerShot);
                 game.Shake.Kick(cameraKickPitch);
             }
-        }
-
-        Vector3 Spread(Vector3 forward, Vector3 up, Vector3 right)
-        {
-            if (spread <= 0f) return forward;
-            Vector2 r = Random.insideUnitCircle * Mathf.Tan(spread * Mathf.Deg2Rad);
-            return (forward + right * r.x + up * r.y).normalized;
-        }
-
-        void EnsureAimBuffer(int count)
-        {
-            if (_aimPoints.Length >= count) return;
-            int size = Mathf.NextPowerOfTwo(count);
-            _aimPoints = new Vector3[size];
-            _aimIds = new int[size];
         }
     }
 }

@@ -24,14 +24,24 @@ AreaHit DamageInRadius(Vector3 center, float radius, float damage, float knockba
 int KnockbackInRadius(Vector3 center, float radius, float speed);
 // 貫通する線（レーザー）。各敵の当たり球を halfWidth だけ太らせて線分と交差判定、全員に満額
 AreaHit DamageAlongLine(Vector3 origin, Vector3 direction, float length, float halfWidth, float damage, float knockback = 0f);
+// ショットガンの円錐。銃口で nearDamage、range で farDamage。撃った向きに扇状に押す
+AreaHit DamageInCone(Vector3 origin, Vector3 direction, float range, float halfAngleDeg,
+                     float nearDamage, float farDamage, float nearPush = 0f, float farPush = 0f);
 // 祭り爆弾：地上の全員にダメージ（まだ空にいるボスは除く）。from から外向きに押す
 AreaHit DamageAll(float damage, Vector3 from, float knockback = 0f);
+// 広がる爆風の前線。BeginStrike で 1 回分の id を取り、半径を広げながら毎フレーム Sweep を呼ぶ。
+// 各敵は 1 回の strike につき 1 度だけ当たる
+int     BeginStrike();
+AreaHit Sweep(int strike, Vector3 from, float radius, float damage, float knockback = 0f);
 
 readonly struct AreaHit { int Hit; int Killed; }
 ```
 
 - 命中・撃破の演出（白フラッシュ・破片・爆発・ヒットストップ）はすべて `EnemySystem` 側が出す。1 フレームの演出数には上限があるので、100 体まとめて倒しても重くならない。
+- 撃破された敵も吹き飛ぶ：とどめの一撃の押し（`killFling` 0.7 倍、重さに応じて減る）を破片が受け継ぎ、少し浮き上がって飛ぶ。
+- **祭り爆弾とボス：** `DamageAll` / `Sweep` は、ボスにだけ生のダメージではなく最大体力の 35% を与える（`bossMassDamageFraction`）。1 発では倒れず、3 発目で倒れる。体力が減っていれば、とどめになることはある。ロケットなどの範囲武器は普通のダメージ。
 - 重い敵ほど押されにくい（`EnemyKindStats.KnockbackScale`：ダッシュ 0.8、デカブツ 0.2、ボス 0）。
+- 武器側では、ロケット・花火は `BlastSettings.Apply` → `DamageInRadius`、ショットガンは `DamageInCone`、レーザーは `DamageAlongLine`、祭り爆弾は `BombStrike` → `BeginStrike` / `Sweep` を使う。M1 途中の暫定コード `EnemyQueries` / `AreaAttack` は削除した。
 - そのほか：`Spawn(EnemyKind kind, Vector3 position, int variant = 0, int tag = 0, bool puff = true, float speedScale = 1f, float hpScale = 1f)`、イベント `EnemyKilled`（`EnemyKilledInfo.Kind` 付き）・`EnemyHit`・`BossLanded(Vector3)`・`BossDefeated(Vector3)`、`WaveSpawner.BossIncoming(int wave)`。
 - テストは `Tests/PlayMode/EnemyApiTests.cs`。
 
@@ -43,6 +53,8 @@ readonly struct AreaHit { int Hit; int Killed; }
 - 4 ウェーブごとにボス。ボスのウェーブは護衛が半分で、開始 2.5 秒後に降ってくる。
 - 1 ウェーブごとに、歩く速さが +8%（最大 1.9 倍）、体当たりダメージが +10%（最大 3 倍）になる。体当たりダメージの上昇は、撃破ごとの体力回復（+0.5）に負けないようにするため。
 - ウェーブが終わると「WAVE CLEAR!」が出て、3.5 秒の小休止。ボスが降るときは「!! BOSS !!」が出る。
+- ボスの体当たりは、ウェーブによる強化を受けない（常に 22）。
+- **BGM の優先順位は、ボス ＞ フィーバー ＞ 通常戦闘。** ボスが降り始めたら（`WaveSpawner.BossIncoming`）ボス曲に切り替え、最後のボスが倒れたら、フィーバー中ならフィーバー版、そうでなければ戦闘曲に戻す（`FestivalDirector`）。ボス戦中にフィーバーが始まっても、連射アップと金色の画面は入るが、曲はボス曲のまま。
 
 > **注意：** `WaveSettings` と `SwarmSettings` はシーンにシリアライズされる。`Default` を変えたら `BuppaFes > Rebuild Game Scene` を実行しないとゲームに反映されない。
 

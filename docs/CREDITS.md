@@ -8,18 +8,24 @@
 | ファイル | 作者 | 入手元 | ライセンス |
 |---|---|---|---|
 | `Assets/_Project/Audio/sfx_*.wav`（全 16 ファイル） | このプロジェクト | `Tools/Audio/generate_sfx.py` でサイン波とノイズから合成 | プロジェクト自作（第三者の権利なし） |
+| `Assets/_Project/Audio/Library/sfx_weapon_*.wav`・`sfx_shell_*.wav`・`sfx_explosion_*.wav`（武器 5 種・薬莢・爆発・武器箱の取得と時間切れ。一覧は `docs/audio-list.md`） | このプロジェクト | `AudioSource/build.py` で合成 | プロジェクト自作（第三者の権利なし） |
+| `Assets/_Project/Audio/Library/bgm_*.ogg`・`sfx_combo_step_*`・`sfx_jingle_kill_*`・`sfx_gauge_full_01`・`sfx_bomb_matsuri_01`・`sfx_fever_start_01`・`sfx_event_highscore_01`・`sfx_event_gameover_01`・`sfx_ui_*`（BGM 5 曲と祭り・リザルトの効果音。一覧は `docs/audio-list.md`） | このプロジェクト | `AudioSource/build.py` で合成 | プロジェクト自作（第三者の権利なし） |
 
 ## 画像・テクスチャ
 
 | ファイル | 作者 | 入手元 | ライセンス |
 |---|---|---|---|
 | `Assets/_Project/Textures/*.png` | このプロジェクト | `Assets/_Project/Scripts/Editor/AssetFactory.cs` で生成 | プロジェクト自作 |
+| `Assets/_Project/Textures/T_Ring.png`・`T_Sparkle.png`・`T_Beam.png`・`T_CrateBeam.png`（武器の演出・武器箱の光柱） | このプロジェクト | `Assets/_Project/Scripts/Editor/WeaponRigBuilder.cs` で生成 | プロジェクト自作 |
+| `Assets/_Project/Textures/T_FeverFrame.png`（フィーバー中の画面の縁の光） | このプロジェクト | `Assets/_Project/Scripts/Editor/FestivalSceneBuilder.cs` で生成 | プロジェクト自作 |
 
 ## モデル・メッシュ
 
 | ファイル | 作者 | 入手元 | ライセンス |
 |---|---|---|---|
 | `Assets/_Project/Meshes/*.asset` | このプロジェクト | `AssetFactory.cs` で Unity 組み込みプリミティブを合成 | プロジェクト自作 |
+| `Assets/_Project/Art/Weapons/Weapon_*.fbx`（武器 5 種のビューモデル。パレット `T_BuppaPalette` を含む） | このプロジェクト | Blender の Python スクリプトで生成（`ArtSource/Characters/README.md`） | プロジェクト自作 |
+| 武器箱（ギフトボックス） | このプロジェクト | `WeaponRigBuilder.cs` が Unity 組み込みプリミティブで組み立て | プロジェクト自作 |
 
 ## フォント
 

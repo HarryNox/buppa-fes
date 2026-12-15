@@ -37,6 +37,13 @@ namespace BuppaFes.Core
 
         float _stateSince;
 
+        // Retry reloads the scene and drops straight into play (no "click to start" again).
+        static bool s_retryPending;
+        static float s_retryRequestedAt;
+
+        /// <summary>Real seconds from the retry button to the new run playing (-1 before any retry).</summary>
+        public static float LastRetrySeconds { get; private set; } = -1f;
+
         public GameState State { get; private set; } = GameState.Ready;
         public int Kills { get; private set; }
         public float PlayTime { get; private set; }
@@ -83,7 +90,10 @@ namespace BuppaFes.Core
             if (Waves != null) Waves.WaveStarted += OnWaveStarted;
 
             StateChanged?.Invoke(State);
-            if (autoStart || HasCommandLineFlag("-autostart")) BeginPlay();
+            bool retry = s_retryPending;
+            s_retryPending = false;
+            if (autoStart || retry || HasCommandLineFlag("-autostart")) BeginPlay();
+            if (retry) LastRetrySeconds = Time.realtimeSinceStartup - s_retryRequestedAt;
         }
 
         void OnDestroy()
@@ -133,8 +143,13 @@ namespace BuppaFes.Core
             SetState(GameState.Playing);
         }
 
+        /// <summary>The result screen accepts the retry button.</summary>
+        public bool CanRestart => State == GameState.GameOver && Time.unscaledTime - _stateSince > restartDelay;
+
         public void Restart()
         {
+            s_retryPending = true;
+            s_retryRequestedAt = Time.realtimeSinceStartup;
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -168,7 +183,11 @@ namespace BuppaFes.Core
 
                 case GameState.GameOver:
                     // Short grace period so a held trigger doesn't skip the result screen.
-                    if (Time.unscaledTime - _stateSince > restartDelay && Input.RestartPressed) Restart();
+                    if (CanRestart && Input.RestartPressed)
+                    {
+                        if (Input.ConfirmFromMouse) CursorLock.Acquire(); // the click is the user gesture WebGL needs
+                        Restart();
+                    }
                     break;
             }
         }

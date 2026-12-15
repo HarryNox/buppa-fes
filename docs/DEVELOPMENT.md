@@ -13,13 +13,18 @@
 Assets/_Project/
   Scripts/Runtime/   BuppaFes.Runtime（ゲーム本体）
     Core/            Game（状態・撃破数・時間）、CursorLock
-    Combat/          Health、AutoAim、Weapon / MachineGun、MuzzleFlash、ViewmodelMotion
-    Enemies/         EnemySwarm（純 C# の群れシミュレーション）、EnemySystem（描画・演出の橋渡し）
+    Combat/          Health、AutoAim、Weapon と武器 5 種、WeaponArsenal、武器箱、ProjectileSystem、BlastSettings
+    Enemies/         EnemySwarm（純 C# の群れシミュレーション・敵 4 種）、EnemySystem（描画・演出・範囲ダメージ API）、
+                     EnemyRig / EnemyRenderer（関節アニメとインスタンシング描画）、DebrisSystem（破片）
     Player/          PlayerInputReader、FpsController、PlayerHealth
-    Waves/           WaveDirector（純 C#）、WaveSpawner
-    Feedback/        FxSystem、SfxPlayer、CameraShake、HitStopTimer / HitStopController
-    UI/              Hud
-  Scripts/Editor/    BuppaFes.Editor（SceneBuilder、AssetFactory、BuildScript）
+    Waves/           WaveDirector（純 C#・敵の構成と難度曲線）、WaveSpawner（出現・ボス降下）
+    Festival/        FestivalMeter（純 C#：祭りゲージ・コンボ・フィーバー）、FestivalDirector、MatsuriBomb / BombStrike（祭り爆弾）、
+                     FestivalHud、FestivalFx、FeverLook、FestivalAudio
+    Scoring/         ScoreRules（純 C#）、HighScoreStore、ResultScreen
+    Music/           MusicPlayer（BGM の切り替え・拍同期）、BeatSync（純 C#）
+    Feedback/        FxSystem、SfxPlayer、CameraShake、HitStopTimer / HitStopController、WeaponFx / WeaponAudio
+    UI/              Hud、WeaponHud
+  Scripts/Editor/    BuppaFes.Editor（SceneBuilder、FestivalSceneBuilder、WeaponRigBuilder、EnemyAssets、AssetFactory、BuildScript）
   Tests/EditMode/    純ロジックのテスト
   Tests/PlayMode/    Game シーンを読み込む結合テスト
   Shaders/ Materials/ Meshes/ Textures/ Audio/ Settings/ Scenes/

@@ -4,6 +4,8 @@ using System.Text;
 using BuppaFes.Combat;
 using BuppaFes.Core;
 using BuppaFes.Enemies;
+using BuppaFes.Festival;
+using BuppaFes.Scoring;
 using BuppaFes.Player;
 using NUnit.Framework;
 using UnityEngine;
@@ -13,9 +15,11 @@ using UnityEngine.TestTools;
 namespace BuppaFes.Tests
 {
     /// <summary>
-    /// Balance probe, not a regular test: a bot plays full runs with the machine gun and reports how far
-    /// it gets. It turns at a human-ish rate toward the nearest robot, holds the trigger and backs away
-    /// from whatever is closing in. Results go to the console and Logs/balance.txt.
+    /// Balance probe, not a regular test: a bot plays full runs and reports how far it gets. It turns
+    /// at a human-ish rate toward the nearest robot, holds the trigger of whatever weapon it has,
+    /// backs away from whatever is closing in, walks over to weapon crates when it is safe, and fires
+    /// the matsuri bomb when the gauge is full and it is in trouble. Fever happens on its own.
+    /// Results go to the console and Logs/balance.txt.
     /// Run with: unity command test run --mode playmode --include-explicit true --filter DifficultyBot
     /// </summary>
     [Explicit, Category("Balance")]
@@ -27,13 +31,31 @@ namespace BuppaFes.Tests
         const float AimJitter = 1.2f;     // deg
         const float MoveSpeedScale = 0.9f;
 
+        sealed class MemoryScores : IScoreStorage
+        {
+            readonly System.Collections.Generic.Dictionary<string, int> _values = new System.Collections.Generic.Dictionary<string, int>();
+            public bool HasKey(string key) => _values.ContainsKey(key);
+            public int GetInt(string key, int fallback) => _values.TryGetValue(key, out int v) ? v : fallback;
+            public void SetInt(string key, int value) => _values[key] = value;
+            public void Save() { }
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
+            FestivalDirector.StorageOverride = null;
+        }
+
         [UnityTest]
         [Timeout(3600000)]
         public IEnumerator DifficultyBotPlaysFullRuns()
         {
             var report = new StringBuilder();
             report.AppendLine($"# difficulty bot  {System.DateTime.Now:yyyy-MM-dd HH:mm}");
-            float totalTime = 0f;
+            float totalTime = 0f, minTime = float.MaxValue, maxTime = 0f;
+            FestivalDirector.StorageOverride = new MemoryScores(); // never touch the real high score
 
             for (int run = 0; run < Runs; run++)
             {
@@ -43,7 +65,11 @@ namespace BuppaFes.Tests
 
                 Random.InitState(1000 + run * 7919);
                 Game game = Game.Instance;
-                MachineGun gun = Object.FindAnyObjectByType<MachineGun>();
+                WeaponArsenal arsenal = Object.FindAnyObjectByType<WeaponArsenal>();
+                WeaponCrateSystem crates = Object.FindAnyObjectByType<WeaponCrateSystem>();
+                FestivalDirector festival = FestivalDirector.Instance;
+                int pickups = 0, bombs = 0;
+                if (crates != null) crates.Collected += (_, __) => pickups++;
                 FpsController controller = game.PlayerController;
                 CharacterController cc = controller.GetComponent<CharacterController>();
                 Transform pivot = controller.transform.Find("CameraPivot");
@@ -76,23 +102,30 @@ namespace BuppaFes.Tests
                         lastWaveAt = clock;
                     }
 
-                    Steer(game, controller, cc, pivot, ref yaw, ref pitch, ref strafe, ref strafeTimer, Time.deltaTime);
-                    gun.TriggerHeld = true;
+                    Steer(game, crates, controller, cc, pivot, ref yaw, ref pitch, ref strafe, ref strafeTimer, Time.deltaTime);
+                    HoldTrigger(arsenal, true);
+                    if (festival != null && festival.Meter.Gauge01 >= 1f && !festival.Bomb.IsActive &&
+                        (game.PlayerHealth.Current < 50f || BombStrike.CountTargets(game.Enemies) >= 45) && festival.TryBomb())
+                        bombs++;
                     yield return null;
                 }
 
-                gun.TriggerHeld = false;
+                HoldTrigger(arsenal, false);
                 Time.captureDeltaTime = 0f;
                 totalTime += clock;
+                minTime = Mathf.Min(minTime, clock);
+                maxTime = Mathf.Max(maxTime, clock);
+                int fevers = festival != null ? festival.Meter.FeverCount : 0;
                 string line = $"run {run + 1}: {(game.State == GameState.GameOver ? "died" : "timeout")} at {clock / 60f:0.00} min, " +
-                              $"wave {game.Waves.Wave}, kills {game.Kills}, bosses {bossesKilled}/{bossesMet}, game time {game.PlayTime / 60f:0.00} min, " +
+                              $"wave {game.Waves.Wave}, kills {game.Kills}, bosses {bossesKilled}/{bossesMet}, crates {pickups}, bombs {bombs}, fevers {fevers}, " +
+                              $"game time {game.PlayTime / 60f:0.00} min, " +
                               $"damage zako/dash/deka/boss {damageByKind[0]:0}/{damageByKind[1]:0}/{damageByKind[2]:0}/{damageByKind[3]:0} |{waveTimes}";
                 Debug.Log("[Balance] " + line);
                 report.AppendLine(line);
                 Time.timeScale = 1f;
             }
 
-            report.AppendLine($"mean {totalTime / Runs / 60f:0.00} min");
+            report.AppendLine($"mean {totalTime / Runs / 60f:0.00} min, min {minTime / 60f:0.00}, max {maxTime / 60f:0.00} ({Runs} runs)");
             Debug.Log("[Balance] " + report);
             Directory.CreateDirectory("Logs");
             File.AppendAllText(Path.Combine("Logs", "balance.txt"), report + "\n");
@@ -116,7 +149,18 @@ namespace BuppaFes.Tests
             return kind;
         }
 
-        static void Steer(Game game, FpsController controller, CharacterController cc, Transform pivot,
+        static void HoldTrigger(WeaponArsenal arsenal, bool held)
+        {
+            if (arsenal == null) return;
+            Weapon current = arsenal.CurrentWeapon;
+            foreach (WeaponKind kind in System.Enum.GetValues(typeof(WeaponKind)))
+            {
+                Weapon w = arsenal.Get(kind);
+                if (w != null) w.TriggerHeld = held && w == current;
+            }
+        }
+
+        static void Steer(Game game, WeaponCrateSystem crates, FpsController controller, CharacterController cc, Transform pivot,
             ref float yaw, ref float pitch, ref Vector3 strafe, ref float strafeTimer, float dt)
         {
             EnemySwarm swarm = game.Enemies.Swarm;
@@ -165,6 +209,26 @@ namespace BuppaFes.Tests
             }
             Vector3 flat = new Vector3(me.x, 0f, me.z);
             Vector3 move = flee * 2f + controller.transform.rotation * strafe * 0.35f;
+            // A crate nearby and nothing breathing down our neck: go and grab it.
+            if (crates != null && flee.sqrMagnitude < 0.15f)
+            {
+                float bestCrate = 14f * 14f;
+                Vector3 goal = Vector3.zero;
+                bool found = false;
+                for (int c = 0; c < 64; c++)
+                {
+                    if (!crates.IsAlive(c)) continue;
+                    Vector3 d = crates.CratePosition(c) - me;
+                    d.y = 0f;
+                    if (d.sqrMagnitude < bestCrate)
+                    {
+                        bestCrate = d.sqrMagnitude;
+                        goal = d;
+                        found = true;
+                    }
+                }
+                if (found) move = goal.normalized + flee * 2f;
+            }
             float r = flat.magnitude;
             if (r > 17f) move -= flat / r * (r - 17f) * 0.5f;
             if (move.sqrMagnitude > 1f) move.Normalize();

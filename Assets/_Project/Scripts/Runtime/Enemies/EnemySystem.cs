@@ -70,6 +70,10 @@ namespace BuppaFes.Enemies
         [SerializeField] Material flashMaterial;
         [SerializeField] float flashDuration = 0.07f;
         [SerializeField] int debrisCapacity = 900;
+        [Tooltip("How much of the killing blow's push the wreck keeps (area weapons throw it).")]
+        [SerializeField] float killFling = 0.7f;
+        [Tooltip("Mass damage (festival bomb) takes this share of a boss's full health instead of its raw damage.")]
+        [SerializeField, Range(0f, 1f)] float bossMassDamageFraction = 0.35f;
         [Tooltip("Flat quad drawn on the ground where a boss is about to land.")]
         [SerializeField] Mesh warningMesh;
         [SerializeField] Material warningMaterial;
@@ -101,6 +105,8 @@ namespace BuppaFes.Enemies
         public float ContactDamageScale { get; set; } = 1f;
         public int Capacity => capacity;
         public SwarmSettings Settings => settings;
+        /// <summary>Flying wreckage of destroyed robots.</summary>
+        public DebrisSystem Debris => _debris;
 
         /// <summary>Colour variants of the grunt (other kinds have one look).</summary>
         public int VariantCount => _renderer != null && _renderer.HasKind(EnemyKind.Zako) ? _renderer.VariantCount(EnemyKind.Zako) : 1;
@@ -127,6 +133,10 @@ namespace BuppaFes.Enemies
         DebrisSystem _debris;
         float[] _flashUntil;
         float[] _hitPunch;
+        int[] _strikeStamp;
+        int _strikeCounter;
+        /// <summary>Share of a boss's full health that one mass strike (festival bomb) takes.</summary>
+        public float BossMassDamageFraction => bossMassDamageFraction;
         readonly List<int> _contacts = new List<int>(32);
         readonly List<int> _landed = new List<int>(4);
         readonly Blast[] _blasts = new Blast[64];
@@ -142,6 +152,7 @@ namespace BuppaFes.Enemies
             Swarm = new EnemySwarm(capacity, settings, Environment.TickCount);
             _flashUntil = new float[capacity];
             _hitPunch = new float[capacity];
+            _strikeStamp = new int[capacity];
             _renderer = new EnemyRenderer();
             _debris = new DebrisSystem(debrisCapacity);
 
@@ -177,6 +188,7 @@ namespace BuppaFes.Enemies
 
             _flashUntil[id] = 0f;
             _hitPunch[id] = 0f;
+            _strikeStamp[id] = 0;
 
             if (puff && kind != EnemyKind.Boss)
             {
@@ -221,7 +233,8 @@ namespace BuppaFes.Enemies
                 Vector3 dir = dist > 1e-4f ? d / dist : Vector3.up;
                 Vector3 flat = Flat(d);
                 float t = Mathf.Clamp01((dist - r) / radius);
-                HitResult res = Hit(id, damage * Mathf.Lerp(1f, edgeScale, t), flat * knockback, aim - dir * r, -dir);
+                Vector3 push = (flat.sqrMagnitude > 0f ? flat : RandomFlat()) * (knockback * Mathf.Lerp(1f, 0.4f, t));
+                HitResult res = Hit(id, damage * Mathf.Lerp(1f, edgeScale, t), push, aim - dir * r, -dir);
                 Count(res, ref hit, ref killed);
             }
             return new AreaHit(hit, killed);
@@ -269,19 +282,82 @@ namespace BuppaFes.Enemies
         }
 
         /// <summary>
-        /// Festival bomb: damage every enemy on the ground (a boss still falling from the sky is spared),
-        /// pushing them away from <paramref name="from"/>.
+        /// Shotgun cone: every enemy whose hit sphere reaches into the cone takes damage from
+        /// <paramref name="nearDamage"/> (at the muzzle) to <paramref name="farDamage"/> (at
+        /// <paramref name="range"/>) and is pushed along the shot, fanned out from the axis.
         /// </summary>
-        public AreaHit DamageAll(float damage, Vector3 from, float knockback = 0f)
+        public AreaHit DamageInCone(Vector3 origin, Vector3 direction, float range, float halfAngleDeg,
+            float nearDamage, float farDamage, float nearPush = 0f, float farPush = 0f)
         {
             int hit = 0, killed = 0;
+            if (direction.sqrMagnitude < 1e-12f || !(range > 0f)) return new AreaHit(0, 0);
+            Vector3 dir = direction.normalized;
+            float tan = Mathf.Tan(Mathf.Clamp(halfAngleDeg, 0f, 89f) * Mathf.Deg2Rad);
+
             for (int i = Swarm.AliveCount - 1; i >= 0; i--)
             {
                 int id = Swarm.ActiveId(i);
-                if (Swarm.Get(id).Mode == EnemyMode.Drop) continue;
                 Vector3 aim = Swarm.AimPoint(id);
-                Vector3 flat = Flat(aim - from, true);
-                HitResult res = Hit(id, damage, flat * knockback, aim - flat * Swarm.HitRadius(id), -flat);
+                float r = Swarm.HitRadius(id);
+                Vector3 v = aim - origin;
+                float a = Vector3.Dot(v, dir);
+                if (a < -r || a > range + r) continue;
+                Vector3 side = v - dir * a;
+                float allowed = Mathf.Max(0f, a) * tan + r;
+                if (side.sqrMagnitude > allowed * allowed) continue;
+
+                float t = Mathf.Clamp01(a / range);
+                Vector3 pushDir = Flat(dir + side * 0.35f);
+                if (pushDir.sqrMagnitude < 0.5f) pushDir = Flat(dir, true);
+                Vector3 push = pushDir * Mathf.Lerp(nearPush, farPush, t);
+                HitResult res = Hit(id, Mathf.Lerp(nearDamage, farDamage, t), push, aim - dir * Mathf.Min(r, 0.5f), -dir);
+                Count(res, ref hit, ref killed);
+            }
+            return new AreaHit(hit, killed);
+        }
+
+        /// <summary>
+        /// Festival bomb, all at once: damage every enemy on the ground (a boss still falling from
+        /// the sky is spared), pushing them away from <paramref name="from"/>. A boss takes
+        /// <see cref="bossMassDamageFraction"/> of its health instead (see <see cref="Sweep"/>).
+        /// </summary>
+        public AreaHit DamageAll(float damage, Vector3 from, float knockback = 0f) =>
+            Sweep(BeginStrike(), from, float.PositiveInfinity, damage, knockback);
+
+        /// <summary>Start a new mass strike (see <see cref="Sweep"/>). Returns its id.</summary>
+        public int BeginStrike()
+        {
+            _strikeCounter = _strikeCounter == int.MaxValue ? 1 : _strikeCounter + 1;
+            return _strikeCounter;
+        }
+
+        /// <summary>
+        /// Expanding blast front for <paramref name="strike"/>: every grounded enemy within
+        /// <paramref name="radius"/> (flat distance from <paramref name="from"/>) that this strike
+        /// has not hit yet takes the damage and is blown outward. Call it every frame with a growing
+        /// radius; each enemy is hit at most once per strike. Bosses take
+        /// <see cref="bossMassDamageFraction"/> of their full health rather than <paramref name="damage"/>.
+        /// </summary>
+        public AreaHit Sweep(int strike, Vector3 from, float radius, float damage, float knockback = 0f)
+        {
+            int hit = 0, killed = 0;
+            float r2 = radius * radius;
+            for (int i = Swarm.AliveCount - 1; i >= 0; i--)
+            {
+                int id = Swarm.ActiveId(i);
+                if (_strikeStamp[id] == strike) continue;
+                ref readonly EnemyState s = ref Swarm.Get(id);
+                if (s.Mode == EnemyMode.Drop) continue;
+                Vector3 d = s.Position - from;
+                d.y = 0f;
+                if (d.sqrMagnitude > r2) continue;
+
+                _strikeStamp[id] = strike;
+                float dmg = s.Kind == EnemyKind.Boss ? Mathf.Min(damage, s.MaxHp * bossMassDamageFraction) : damage;
+                Vector3 aim = Swarm.AimPoint(id);
+                Vector3 flat = Flat(d, true);
+                if (d.sqrMagnitude < 1e-6f) flat = RandomFlat();
+                HitResult res = Hit(id, dmg, flat * knockback, aim - flat * Swarm.HitRadius(id), -flat);
                 Count(res, ref hit, ref killed);
             }
             return new AreaHit(hit, killed);
@@ -292,6 +368,12 @@ namespace BuppaFes.Enemies
             if (res == HitResult.None) return;
             hit++;
             if (res == HitResult.Killed) killed++;
+        }
+
+        static Vector3 RandomFlat()
+        {
+            float a = UnityEngine.Random.value * Mathf.PI * 2f;
+            return new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
         }
 
         static Vector3 Flat(Vector3 v, bool fallback = false)
@@ -324,7 +406,7 @@ namespace BuppaFes.Enemies
             }
             else if (result == HitResult.Killed)
             {
-                OnKilled(before, root, point, normal);
+                OnKilled(before, root, point, normal, push);
             }
 
             if (result != HitResult.None) EnemyHit?.Invoke(id, result);
@@ -339,11 +421,17 @@ namespace BuppaFes.Enemies
             _hitFxThisFrame = 0;
         }
 
-        void OnKilled(in EnemyState before, in Matrix4x4 root, Vector3 point, Vector3 normal)
+        void OnKilled(in EnemyState before, in Matrix4x4 root, Vector3 point, Vector3 normal, Vector3 push)
         {
             Game game = Game.Instance;
             EnemyKindStats stats = settings.Stats(before.Kind);
             Vector3 center = before.Position + Vector3.up * (stats.AimHeight + before.Lift);
+            // The killing blow throws the wreck: debris inherits the push (scaled by how heavy the
+            // robot is) with some lift, and bursts from the side the blow came from.
+            Vector3 blow = push * stats.KnockbackScale;
+            float blowSpeed = blow.magnitude;
+            Vector3 fling = before.Knockback * 0.3f + blow * killFling + Vector3.up * (blowSpeed * killFling * 0.35f);
+            Vector3 burstFrom = blowSpeed > 1f ? center - blow / blowSpeed * 0.5f : center;
             EnemyKindVisual visual = (int)before.Kind < kinds.Length ? kinds[(int)before.Kind] : default;
             Color color = visual.ExplosionColors != null && visual.ExplosionColors.Length > 0
                 ? visual.ExplosionColors[Mathf.Clamp(before.Variant, 0, visual.ExplosionColors.Length - 1)]
@@ -358,11 +446,11 @@ namespace BuppaFes.Enemies
                     QueueBossFinale(before.Position, color);
                     break;
                 case EnemyKind.Deka:
-                    _debris.Burst(before.Kind, before.Variant, root, center, before.Knockback * 0.3f, 1.2f);
+                    _debris.Burst(before.Kind, before.Variant, root, burstFrom, fling, 1.2f);
                     QueueBlast(center, dekaBlastDelay, dekaBlastRadius, dekaBlastDamage, dekaBlastKnockback, 2.2f, new Color(1f, 0.55f, 0.2f));
                     break;
                 default:
-                    _debris.Burst(before.Kind, before.Variant, root, center, before.Knockback * 0.3f, before.Kind == EnemyKind.Dash ? 1.15f : 1f);
+                    _debris.Burst(before.Kind, before.Variant, root, burstFrom, fling, before.Kind == EnemyKind.Dash ? 1.15f : 1f);
                     break;
             }
 
@@ -494,7 +582,9 @@ namespace BuppaFes.Enemies
                 for (int i = 0; i < _contacts.Count; i++)
                 {
                     ref readonly EnemyState s = ref Swarm.Get(_contacts[i]);
-                    float taken = game.PlayerHealth.TakeContactHit(s.Position, settings.Stats(s.Kind).ContactDamage * ContactDamageScale);
+                    // The wave ramp hardens the crowd; a boss always hits the same (it is a set piece, not a wall).
+                    float scale = s.Kind == EnemyKind.Boss ? 1f : ContactDamageScale;
+                    float taken = game.PlayerHealth.TakeContactHit(s.Position, settings.Stats(s.Kind).ContactDamage * scale);
                     if (taken > 0f) break; // one slam per invulnerability window
                 }
             }

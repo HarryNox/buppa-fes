@@ -128,6 +128,20 @@ namespace BuppaFes.Enemies
             }
         }
 
+        /// <summary>Mean velocity of the live pieces (zero when none): which way the wreckage is flying.</summary>
+        public Vector3 AverageVelocity()
+        {
+            Vector3 sum = Vector3.zero;
+            int n = 0;
+            for (int i = 0; i < _pieces.Length; i++)
+            {
+                if (!_pieces[i].Alive) continue;
+                sum += _pieces[i].Velocity;
+                n++;
+            }
+            return n > 0 ? sum / n : Vector3.zero;
+        }
+
         public void Clear()
         {
             for (int i = 0; i < _pieces.Length; i++) _pieces[i].Alive = false;

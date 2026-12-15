@@ -3,6 +3,7 @@
     "rootNamespace": "BuppaFes.Tests",
     "references": [
         "BuppaFes.Runtime",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

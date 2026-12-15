@@ -87,15 +87,23 @@ namespace BuppaFes.Waves
             }
 
             float bossHp = Director.BossHpScale;
-            if (Director.BossDue && Director.TakeBoss())
-            {
-                if (enemies.Spawn(EnemyKind.Boss, BossLandingPoint(), 0, DirectorTag, false, 1f, bossHp) < 0) Director.NotifyKilled();
-                else
-                {
-                    if (game != null && game.Hud != null) game.Hud.ShowBanner(bossWarningText);
-                    BossIncoming?.Invoke(Director.Wave);
-                }
-            }
+            if (Director.BossDue && Director.TakeBoss() && LaunchBoss(bossHp, DirectorTag) < 0) Director.NotifyKilled();
+        }
+
+        /// <summary>
+        /// Drop a boss from the sky in front of the player (warning banner, <see cref="BossIncoming"/>).
+        /// The wave director calls this on boss waves; tests and debug tools may call it directly.
+        /// </summary>
+        /// <returns>The boss's enemy id, or -1 if the pool is full.</returns>
+        public int LaunchBoss(float hpScale = 1f, int tag = 0)
+        {
+            if (enemies == null) return -1;
+            int id = enemies.Spawn(EnemyKind.Boss, BossLandingPoint(), 0, tag, false, 1f, hpScale);
+            if (id < 0) return -1;
+            Game game = Game.Instance;
+            if (game != null && game.Hud != null) game.Hud.ShowBanner(bossWarningText);
+            BossIncoming?.Invoke(Director != null ? Director.Wave : 0);
+            return id;
         }
 
         void OnDirectorWaveCleared(int wave)

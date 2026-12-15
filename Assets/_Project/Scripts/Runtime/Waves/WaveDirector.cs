@@ -72,9 +72,9 @@ namespace BuppaFes.Waves
             BaseSpawnRate = 9f,
             SpawnRatePerWave = 5f,
             MaxSpawnRate = 45f,
-            SpeedPerWave = 0.08f,
+            SpeedPerWave = 0.06f,
             MaxSpeedScale = 1.9f,
-            DamagePerWave = 0.1f,
+            DamagePerWave = 0.065f,
             MaxDamageScale = 3f,
         };
     }

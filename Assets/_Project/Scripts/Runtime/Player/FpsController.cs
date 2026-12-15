@@ -43,6 +43,18 @@ namespace BuppaFes.Player
         float _lastJumpPressTime = -10f;
         bool _fireNeedsRelease;
 
+        /// <summary>The gun the trigger drives. Swapping releases the old gun's trigger.</summary>
+        public Weapon Weapon
+        {
+            get => weapon;
+            set
+            {
+                if (weapon == value) return;
+                if (weapon != null) weapon.TriggerHeld = false;
+                weapon = value;
+            }
+        }
+
         public Vector3 Velocity => _velocity;
         public bool IsGrounded { get; private set; }
         public float Yaw => _yaw;

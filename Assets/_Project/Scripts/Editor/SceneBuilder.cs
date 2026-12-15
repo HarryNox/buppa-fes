@@ -47,6 +47,8 @@ namespace BuppaFes.Editor
             BuildPlayer(p);
             BuildSystems(p);
             BuildHud(p);
+            WeaponRigBuilder.Build(p);
+            FestivalSceneBuilder.Build(p);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -298,81 +300,14 @@ namespace BuppaFes.Editor
             camData.renderPostProcessing = true;
             camData.renderShadows = true;
 
+            // The guns themselves are added under the viewmodel by WeaponRigBuilder.
             Transform vm = Child(camT, "Viewmodel", new Vector3(0.18f, -0.17f, 0.32f));
             ViewmodelMotion motion = vm.gameObject.AddComponent<ViewmodelMotion>();
-            Transform gunT = Child(vm, "MachineGun", Vector3.zero);
-            gunT.localScale = Vector3.one * 0.8f;
-            BuildGunModel(p, gunT, out Transform muzzle, out Transform eject, out MuzzleFlash flash);
-            MachineGun gun = gunT.gameObject.AddComponent<MachineGun>();
 
             Set(controller, "input", input);
             Set(controller, "cameraPivot", pivot);
-            Set(controller, "weapon", gun);
             Set(motion, "controller", controller);
             Set(motion, "input", input);
-            Set(gun, "aimOrigin", camT);
-            Set(gun, "muzzle", muzzle);
-            Set(gun, "ejectionPort", eject);
-            Set(gun, "muzzleFlash", flash);
-            Set(gun, "viewmodel", motion);
-        }
-
-        static void BuildGunModel(AssetFactory.Palette p, Transform gun, out Transform muzzle, out Transform eject, out MuzzleFlash flash)
-        {
-            void Part(PrimitiveType type, string name, Vector3 pos, Vector3 scale, Material m, Vector3 euler = default)
-            {
-                Transform t = Prim(type, name, gun, pos, scale, m, local: true);
-                t.localRotation = Quaternion.Euler(euler);
-                MeshRenderer r = t.GetComponent<MeshRenderer>();
-                r.shadowCastingMode = ShadowCastingMode.Off;
-                r.receiveShadows = false;
-            }
-
-            Part(PrimitiveType.Cube, "Body", new Vector3(0f, 0f, 0.04f), new Vector3(0.09f, 0.11f, 0.36f), p.GunBody);
-            Part(PrimitiveType.Cube, "TopRail", new Vector3(0f, 0.068f, 0.02f), new Vector3(0.035f, 0.03f, 0.22f), p.GunAccent);
-            Part(PrimitiveType.Cube, "Shroud", new Vector3(0f, 0.012f, 0.3f), new Vector3(0.075f, 0.075f, 0.2f), p.GunDark);
-            Part(PrimitiveType.Cylinder, "Barrel", new Vector3(0f, 0.012f, 0.47f), new Vector3(0.034f, 0.1f, 0.034f), p.GunDark, new Vector3(90f, 0f, 0f));
-            Part(PrimitiveType.Cylinder, "MuzzleRing", new Vector3(0f, 0.012f, 0.57f), new Vector3(0.052f, 0.018f, 0.052f), p.GunAccent, new Vector3(90f, 0f, 0f));
-            Part(PrimitiveType.Cube, "Magazine", new Vector3(0f, -0.1f, 0.1f), new Vector3(0.055f, 0.14f, 0.08f), p.GunAccent, new Vector3(12f, 0f, 0f));
-            Part(PrimitiveType.Cube, "Grip", new Vector3(0f, -0.09f, -0.09f), new Vector3(0.055f, 0.12f, 0.065f), p.GunDark, new Vector3(-16f, 0f, 0f));
-            Part(PrimitiveType.Cube, "Stock", new Vector3(0f, -0.01f, -0.2f), new Vector3(0.07f, 0.09f, 0.12f), p.GunBody);
-            Part(PrimitiveType.Cube, "Sight", new Vector3(0f, 0.095f, 0.12f), new Vector3(0.02f, 0.03f, 0.02f), p.GunDark);
-
-            muzzle = Child(gun, "Muzzle", new Vector3(0f, 0.012f, 0.6f));
-            eject = Child(gun, "EjectionPort", new Vector3(0.05f, 0.04f, 0.16f));
-
-            Transform flashRoot = Child(muzzle, "MuzzleFlash", Vector3.zero);
-            var front = FlashSprite(p, flashRoot, "Front", new Vector3(0f, 0f, 0.06f), Quaternion.identity, new Vector3(0.32f, 0.32f, 1f));
-            var side = FlashSprite(p, flashRoot, "Side", new Vector3(0f, 0f, 0.14f), Quaternion.Euler(0f, 90f, 0f), new Vector3(0.42f, 0.16f, 1f));
-
-            var lightGo = new GameObject("FlashLight");
-            lightGo.transform.SetParent(flashRoot, false);
-            lightGo.transform.localPosition = new Vector3(0f, 0.05f, 0.1f);
-            Light l = lightGo.AddComponent<Light>();
-            l.type = LightType.Point;
-            l.color = new Color(1f, 0.72f, 0.4f);
-            l.range = 7f;
-            l.intensity = 0f;
-            l.shadows = LightShadows.None;
-
-            flash = flashRoot.gameObject.AddComponent<MuzzleFlash>();
-            SetArray(flash, "sprites", new Object[] { front, side });
-            Set(flash, "flashLight", l);
-        }
-
-        static Renderer FlashSprite(AssetFactory.Palette p, Transform parent, string name, Vector3 pos, Quaternion rot, Vector3 scale)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos;
-            go.transform.localRotation = rot;
-            go.transform.localScale = scale;
-            go.AddComponent<MeshFilter>().sharedMesh = p.FlashQuad;
-            MeshRenderer r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = p.MuzzleFlash;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            r.receiveShadows = false;
-            return r;
         }
 
         // ------------------------------------------------------------------ systems
@@ -402,14 +337,16 @@ namespace BuppaFes.Editor
 
             var audioGo = new GameObject("Audio");
             SfxPlayer sfx = audioGo.AddComponent<SfxPlayer>();
-            sfx.Shot.Clips = Clips("sfx_shot_0", "sfx_shot_1", "sfx_shot_2");
+            sfx.Shot.Clips = Clips("Library/sfx_weapon_mg_01", "Library/sfx_weapon_mg_02", "Library/sfx_weapon_mg_03", "Library/sfx_weapon_mg_04", "Library/sfx_weapon_mg_05");
+            sfx.Shot.Volume = 0.8f;
             sfx.Hit.Clips = Clips("sfx_hit_0", "sfx_hit_1", "sfx_hit_2");
             sfx.Explode.Clips = Clips("sfx_explode_0", "sfx_explode_1", "sfx_explode_2");
             sfx.KillPop.Clips = Clips("sfx_kill_pop");
-            sfx.Shell.Clips = Clips("sfx_shell_0", "sfx_shell_1", "sfx_shell_2");
+            sfx.Shell.Clips = Clips("Library/sfx_shell_01", "Library/sfx_shell_02", "Library/sfx_shell_03", "Library/sfx_shell_04");
+            sfx.Shell.Volume = 0.45f;
             sfx.Hurt.Clips = Clips("sfx_hurt");
             sfx.WaveStart.Clips = Clips("sfx_wave_start");
-            sfx.GameOver.Clips = Clips("sfx_game_over");
+            sfx.GameOver.Clips = Clips("Library/sfx_event_gameover_01");
             EditorUtility.SetDirty(sfx);
         }
 
