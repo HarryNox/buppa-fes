@@ -18,6 +18,8 @@
 | `Assets/_Project/Textures/*.png` | このプロジェクト | `Assets/_Project/Scripts/Editor/AssetFactory.cs` で生成 | プロジェクト自作 |
 | `Assets/_Project/Textures/T_Ring.png`・`T_Sparkle.png`・`T_Beam.png`・`T_CrateBeam.png`（武器の演出・武器箱の光柱） | このプロジェクト | `Assets/_Project/Scripts/Editor/WeaponRigBuilder.cs` で生成 | プロジェクト自作 |
 | `Assets/_Project/Textures/T_FeverFrame.png`（フィーバー中の画面の縁の光） | このプロジェクト | `Assets/_Project/Scripts/Editor/FestivalSceneBuilder.cs` で生成 | プロジェクト自作 |
+| `Assets/_Project/Art/Arena/Textures/T_Arena_Palette.png`・`T_Arena_Palette_Emission.png`（アリーナの色と発光のパレット） | このプロジェクト | Blender の Python スクリプトで生成（`ArtSource/Arena/README.md`） | プロジェクト自作 |
+| `Assets/_Project/Textures/T_ArenaGroundGlow.png`（提灯と屋台の明かりが床に落ちる光だまり） | このプロジェクト | `Assets/_Project/Scripts/Editor/ArenaSceneBuilder.cs` がアリーナの発光面から計算して生成 | プロジェクト自作 |
 
 ## モデル・メッシュ
 
@@ -25,6 +27,7 @@
 |---|---|---|---|
 | `Assets/_Project/Meshes/*.asset` | このプロジェクト | `AssetFactory.cs` で Unity 組み込みプリミティブを合成 | プロジェクト自作 |
 | `Assets/_Project/Art/Weapons/Weapon_*.fbx`（武器 5 種のビューモデル。パレット `T_BuppaPalette` を含む） | このプロジェクト | Blender の Python スクリプトで生成（`ArtSource/Characters/README.md`） | プロジェクト自作 |
+| `Assets/_Project/Art/Arena/Models/SM_Arena_Full.fbx`・`SM_Arena_Collision.fbx`・`Parts/*.fbx`（夜祭りの円形広場：屋台・提灯・やぐら・鳥居・夜空と遠景、当たり判定、配置マーカー） | このプロジェクト | Blender の Python スクリプトで生成（`ArtSource/Arena/README.md`） | プロジェクト自作 |
 | 武器箱（ギフトボックス） | このプロジェクト | `WeaponRigBuilder.cs` が Unity 組み込みプリミティブで組み立て | プロジェクト自作 |
 
 ## フォント
