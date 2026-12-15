@@ -1,3 +1,4 @@
+using BuppaFes.Core;
 using UnityEngine;
 
 namespace BuppaFes.Feedback
@@ -44,7 +45,7 @@ namespace BuppaFes.Feedback
 
         void LateUpdate()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = RealTime.Delta; // recoil decides where the next shot goes, so it follows fixed-step capture too
             Trauma = Mathf.Max(0f, Trauma - recovery * dt);
 
             _kickVel += (-_kick * kickStiffness - _kickVel * kickDamping) * dt;

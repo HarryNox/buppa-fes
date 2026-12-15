@@ -17,7 +17,7 @@ namespace BuppaFes.Player
         [Tooltip("Damage per body slam.")]
         [SerializeField] float contactDamage = 8f;
         [Tooltip("Seconds of invulnerability after taking a hit.")]
-        [SerializeField] float invulnerability = 0.35f;
+        [SerializeField] float invulnerability = 0.5f;
         [Tooltip("Health restored per kill.")]
         [SerializeField] float healPerKill = 0.5f;
 
@@ -71,7 +71,9 @@ namespace BuppaFes.Player
 
         void OnEnemyKilled(EnemyKilledInfo info)
         {
-            Health.Heal(healPerKill);
+            Game game = Game.Instance;
+            float scale = game != null && game.Waves != null && game.Waves.Director != null ? game.Waves.Director.HealScale : 1f;
+            Health.Heal(healPerKill * scale);
         }
     }
 }

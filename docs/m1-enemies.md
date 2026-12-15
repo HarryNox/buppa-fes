@@ -104,6 +104,9 @@ unity command test run --mode playmode --include-explicit true --filter Difficul
 
 ## 統合後の難度（武器箱・祭り爆弾・フィーバー込み）
 
+> M3 で、このボットの時計がエディタのフレームレートで伸び縮みしていたこと（ヒットストップと反動が実時間で動くため）が分かった。
+> この節の分数は 2〜3 割長く出ている。直した測り方と M3 の調整は [balance.md](balance.md) を参照。
+
 main の武器 5 種・祭り・M2 アリーナを取り込んだあと、ボットを次のように広げて測り直した。
 
 - 手にしている武器（`WeaponArsenal.CurrentWeapon`）の引き金を引き続ける。

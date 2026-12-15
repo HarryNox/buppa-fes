@@ -162,6 +162,54 @@ namespace BuppaFes.Tests
         }
 
         [Test]
+        public void FirstWavesHitSofterThenRampAsBefore()
+        {
+            WaveSettings s = WaveSettings.Default;
+            s.EarlyWaves = 2;
+            s.EarlyDamageScale = 0.6f;
+            Assert.AreEqual(0.6f, WaveDirector.DamageScaleForWave(s, 1), 1e-4f, "wave 1");
+            Assert.AreEqual((1f + s.DamagePerWave) * 0.8f, WaveDirector.DamageScaleForWave(s, 2), 1e-4f, "wave 2 is halfway back");
+            Assert.AreEqual(1f + s.DamagePerWave * 2f, WaveDirector.DamageScaleForWave(s, 3), 1e-4f, "full ramp from wave 3");
+
+            s.EarlyWaves = 0;
+            Assert.AreEqual(1f, WaveDirector.DamageScaleForWave(s, 1), 1e-4f, "off when EarlyWaves is 0");
+        }
+
+        [Test]
+        public void LongRunsRampFasterFromTheLateWave()
+        {
+            WaveSettings s = WaveSettings.Default;
+            s.MaxDamageScale = 100f;
+            s.LateFromWave = 12;
+            s.LateDamagePerWave = 0.1f;
+            Assert.AreEqual(1f + s.DamagePerWave * 11f, WaveDirector.DamageScaleForWave(s, 12), 1e-4f, "unchanged up to the late wave");
+            Assert.AreEqual(1f + s.DamagePerWave * 14f + 0.3f, WaveDirector.DamageScaleForWave(s, 15), 1e-4f, "then 0.1 more per wave");
+            s.LateHealCutPerWave = 0.08f;
+            s.MinHealScale = 0.25f;
+            Assert.AreEqual(1f, WaveDirector.HealScaleForWave(s, 12), 1e-4f, "kills heal in full up to the late wave");
+            Assert.AreEqual(1f - 0.24f, WaveDirector.HealScaleForWave(s, 15), 1e-4f, "then a little less each wave");
+            Assert.AreEqual(0.25f, WaveDirector.HealScaleForWave(s, 40), 1e-4f, "never below MinHealScale");
+            s.LateFromWave = 0;
+            Assert.AreEqual(1f + s.DamagePerWave * 14f, WaveDirector.DamageScaleForWave(s, 15), 1e-4f, "off when LateFromWave is 0");
+            Assert.AreEqual(1f, WaveDirector.HealScaleForWave(s, 40), 1e-4f);
+        }
+
+        [Test]
+        public void BossWavesCanLeaveTheChargersOut()
+        {
+            WaveSettings s = WaveSettings.Default;
+            int bossWave = s.BossEvery;
+            s.BossWaveDashCut = 1f;
+            WaveComposition c = WaveDirector.CompositionForWave(s, bossWave);
+            Assert.AreEqual(1, c.Boss);
+            Assert.AreEqual(0, c.Dash, "no chargers alongside the boss");
+            Assert.Greater(c.Zako, 0, "the escort is still there");
+
+            s.BossWaveDashCut = 0f;
+            Assert.Greater(WaveDirector.CompositionForWave(s, bossWave).Dash, 0);
+        }
+
+        [Test]
         public void TakeKindHandsOutExactlyTheComposition()
         {
             WaveSettings s = Small;

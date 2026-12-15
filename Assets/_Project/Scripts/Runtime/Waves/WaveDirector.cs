@@ -34,6 +34,8 @@ namespace BuppaFes.Waves
         public float BossDelay;
         [Tooltip("Extra boss hit points per previous boss (0.5 = +50% each time).")]
         public float BossHpPerBoss;
+        [Tooltip("Share of the escort's chargers left out on a boss wave (1 = none come: dodging the boss and a charger at once is where early runs died).")]
+        [Range(0f, 1f)] public float BossWaveDashCut;
 
         [Header("Pacing")]
         [Tooltip("Max simultaneously alive enemies in wave 1.")] public int BaseConcurrent;
@@ -49,6 +51,15 @@ namespace BuppaFes.Waves
 
         [Tooltip("Body-slam damage grows by this fraction per wave (outpaces healing from kills).")] public float DamagePerWave;
         public float MaxDamageScale;
+        [Tooltip("The first waves hit softer while the player finds their feet: wave 1 takes EarlyDamageScale, rising evenly to full strength at wave EarlyWaves + 1.")]
+        public int EarlyWaves;
+        [Range(0f, 1f)] public float EarlyDamageScale;
+        [Tooltip("From this wave on, damage grows by LateDamagePerWave more per wave, so a long run ends instead of dragging on (0 = off).")]
+        public int LateFromWave;
+        public float LateDamagePerWave;
+        [Tooltip("From LateFromWave on, the health a kill gives back shrinks by this fraction per wave (down to MinHealScale). Bombs and fever kill by the hundred late on, and full healing kept the best runs going forever.")]
+        public float LateHealCutPerWave;
+        [Range(0f, 1f)] public float MinHealScale;
 
         public static WaveSettings Default => new WaveSettings
         {
@@ -57,7 +68,7 @@ namespace BuppaFes.Waves
             CountPerWave = 16,
             DashFromWave = 2,
             DashBase = 4,
-            DashPerWave = 5,
+            DashPerWave = 4,
             DekaFromWave = 3,
             DekaBase = 1,
             DekaPerWave = 1,
@@ -66,16 +77,23 @@ namespace BuppaFes.Waves
             BossEscortScale = 0.5f,
             BossDelay = 2.5f,
             BossHpPerBoss = 0.6f,
+            BossWaveDashCut = 1f,
             BaseConcurrent = 45,
-            ConcurrentPerWave = 26,
+            ConcurrentPerWave = 18,
             MaxConcurrent = 240,
             BaseSpawnRate = 9f,
             SpawnRatePerWave = 5f,
             MaxSpawnRate = 45f,
-            SpeedPerWave = 0.06f,
-            MaxSpeedScale = 1.9f,
-            DamagePerWave = 0.065f,
-            MaxDamageScale = 3f,
+            SpeedPerWave = 0.04f,
+            MaxSpeedScale = 1.6f,
+            DamagePerWave = 0.05f,
+            MaxDamageScale = 4f,
+            EarlyWaves = 3,
+            EarlyDamageScale = 0.35f,
+            LateFromWave = 12,
+            LateDamagePerWave = 0.15f,
+            LateHealCutPerWave = 0.12f,
+            MinHealScale = 0.25f,
         };
     }
 
@@ -133,6 +151,8 @@ namespace BuppaFes.Waves
         public float SpeedScale => SpeedScaleForWave(Settings, Wave);
         /// <summary>Body-slam damage multiplier for the current wave.</summary>
         public float DamageScale => DamageScaleForWave(Settings, Wave);
+        /// <summary>Multiplier on the health a kill gives back in the current wave.</summary>
+        public float HealScale => HealScaleForWave(Settings, Wave);
         /// <summary>Hit-point multiplier for the next boss.</summary>
         public float BossHpScale => 1f + Settings.BossHpPerBoss * BossesSpawned;
 
@@ -165,7 +185,7 @@ namespace BuppaFes.Waves
             if (IsBossWaveNumber(s, wave))
             {
                 c.Zako = Mathf.RoundToInt(c.Zako * s.BossEscortScale);
-                c.Dash = Mathf.RoundToInt(c.Dash * s.BossEscortScale);
+                c.Dash = Mathf.RoundToInt(c.Dash * s.BossEscortScale * (1f - Mathf.Clamp01(s.BossWaveDashCut)));
                 c.Deka = Mathf.RoundToInt(c.Deka * s.BossEscortScale);
                 c.Boss = 1;
             }
@@ -185,8 +205,21 @@ namespace BuppaFes.Waves
         public static float SpeedScaleForWave(in WaveSettings s, int wave) =>
             Mathf.Clamp(1f + s.SpeedPerWave * (Mathf.Max(1, wave) - 1), 0.1f, Mathf.Max(1f, s.MaxSpeedScale));
 
-        public static float DamageScaleForWave(in WaveSettings s, int wave) =>
-            Mathf.Clamp(1f + s.DamagePerWave * (Mathf.Max(1, wave) - 1), 0.1f, Mathf.Max(1f, s.MaxDamageScale));
+        public static float DamageScaleForWave(in WaveSettings s, int wave)
+        {
+            wave = Mathf.Max(1, wave);
+            float late = s.LateFromWave > 0 ? s.LateDamagePerWave * Mathf.Max(0, wave - s.LateFromWave) : 0f;
+            float ramp = Mathf.Clamp(1f + s.DamagePerWave * (wave - 1) + late, 0.1f, Mathf.Max(1f, s.MaxDamageScale));
+            if (s.EarlyWaves > 0 && wave <= s.EarlyWaves)
+                ramp *= Mathf.Lerp(Mathf.Clamp01(s.EarlyDamageScale), 1f, (wave - 1) / (float)s.EarlyWaves);
+            return ramp;
+        }
+
+        public static float HealScaleForWave(in WaveSettings s, int wave)
+        {
+            if (s.LateFromWave <= 0 || wave <= s.LateFromWave) return 1f;
+            return Mathf.Max(Mathf.Clamp01(s.MinHealScale), 1f - s.LateHealCutPerWave * (wave - s.LateFromWave));
+        }
 
         /// <summary>Begin from wave 1 after the intermission.</summary>
         public void Start()

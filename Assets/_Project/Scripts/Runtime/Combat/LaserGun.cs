@@ -78,7 +78,7 @@ namespace BuppaFes.Combat
             base.Update();
 
             float dt = Time.deltaTime;
-            float udt = Time.unscaledDeltaTime;
+            float udt = RealTime.Delta;
             bool held = TriggerHeld;
             if (held && !_wasHeld)
             {

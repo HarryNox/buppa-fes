@@ -138,7 +138,7 @@ namespace BuppaFes.Festival
             Game game = Game.Instance;
             if (game != null && game.State == GameState.Paused) return;
 
-            float dt = Time.unscaledDeltaTime;
+            float dt = RealTime.Delta;
             _t += dt;
 
             switch (State)

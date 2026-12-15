@@ -22,7 +22,7 @@ namespace BuppaFes.Combat
             Chance = 0.05f,
             PityKills = 28,
             FirstDropKills = 6,
-            MinInterval = 3.5f,
+            MinInterval = 12f,
             MaxOnField = 2,
         };
     }

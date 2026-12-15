@@ -10,7 +10,8 @@ namespace BuppaFes.Feedback
     public sealed class HitStopController : MonoBehaviour
     {
         [SerializeField] float frozenScale = 0.02f;
-        [SerializeField] float minInterval = 0.11f;
+        [Tooltip("Real seconds between the starts of two ordinary freezes. 0.11 froze a horde fight ~40% of the time (slow motion); forced freezes (boss, bomb, big multi-kills) ignore it.")]
+        [SerializeField] float minInterval = 0.25f;
 
         readonly HitStopTimer _timer = new HitStopTimer();
 
@@ -26,7 +27,7 @@ namespace BuppaFes.Feedback
 
         void Update()
         {
-            float scale = _timer.Tick(Time.unscaledDeltaTime);
+            float scale = _timer.Tick(RealTime.Delta);
             float baseScale = Game.Instance != null ? Game.Instance.BaseTimeScale : 1f;
             Time.timeScale = baseScale * scale;
         }

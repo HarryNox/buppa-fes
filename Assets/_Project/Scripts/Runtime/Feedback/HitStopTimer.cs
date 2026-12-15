@@ -14,7 +14,7 @@ namespace BuppaFes.Feedback
         public float FrozenScale { get; set; } = 0.02f;
 
         /// <summary>Minimum real time between the starts of two freezes.</summary>
-        public float MinInterval { get; set; } = 0.11f;
+        public float MinInterval { get; set; } = 0.25f;
 
         public float Remaining { get; private set; }
         public bool IsActive => Remaining > 0f;

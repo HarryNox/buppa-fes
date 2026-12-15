@@ -118,6 +118,23 @@ namespace BuppaFes.Tests
         }
 
         [UnityTest]
+        public IEnumerator AFarKillDropsItsCrateWithinReach()
+        {
+            StartIsolated();
+            _crates.Rule.Settings = new CrateDropSettings { Chance = 1f, FirstDropKills = 0, PityKills = 0, MinInterval = 0f, MaxOnField = 3 };
+            int id = Spawn(0f, 22f);
+            _enemies.ApplyHit(id, 99f, Vector3.zero, _enemies.Swarm.AimPoint(id), Vector3.back);
+            Assert.AreEqual(1, _crates.ActiveCount);
+            int slot = -1;
+            for (int c = 0; c < 64 && slot < 0; c++) if (_crates.IsAlive(c)) slot = c;
+            Vector3 p = _crates.CratePosition(slot);
+            Vector3 player = _controller.transform.position;
+            Assert.LessOrEqual(new Vector2(p.x - player.x, p.z - player.z).magnitude, 9.01f, "lands near the player, not 22 m out in the crowd");
+            Assert.Greater(p.z, player.z + 5f, "on the way to where the robot fell");
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator CrateWeaponRunsOutWithACountdownAndTheMachineGunReturns()
         {
             StartIsolated();

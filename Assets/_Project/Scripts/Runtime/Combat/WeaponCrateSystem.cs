@@ -26,9 +26,11 @@ namespace BuppaFes.Combat
         [Tooltip("Horizontal distance at which the player collects a crate.")]
         [SerializeField] float pickupRadius = 1.4f;
         [Tooltip("Within this distance the crate slides toward the player.")]
-        [SerializeField] float magnetRadius = 4f;
+        [SerializeField] float magnetRadius = 6f;
         [SerializeField] float magnetSpeed = 9f;
         [SerializeField] float keepInsideRadius = 25.5f;
+        [Tooltip("A crate from a far kill lands at most this far from the player, on the line to the kill (0 = where the robot fell). Far kills are deep in the crowd, where nobody can walk to.")]
+        [SerializeField] float maxDropDistance = 9f;
         [SerializeField] float gravity = 22f;
         [SerializeField] float hoverHeight = 0.55f;
 
@@ -91,7 +93,7 @@ namespace BuppaFes.Combat
         {
             Game game = Game.Instance;
             if (game != null && game.State != GameState.Playing) return;
-            if (_rule.OnKill(Time.time, ActiveCount)) Spawn(info.Position);
+            if (_rule.OnKill(Time.time, ActiveCount)) Spawn(NearPlayer(game, info.Position));
         }
 
         /// <summary>Drop a crate at <paramref name="position"/> (kills, tests).</summary>
@@ -231,6 +233,19 @@ namespace BuppaFes.Combat
             if (_visible[i] == visible) return;
             _visible[i] = visible;
             foreach (Renderer r in _renderers[i]) r.enabled = visible;
+        }
+
+        Vector3 NearPlayer(Game game, Vector3 p)
+        {
+            if (maxDropDistance <= 0f || game == null || game.PlayerController == null) return p;
+            Vector3 player = game.PlayerController.transform.position;
+            Vector3 d = p - player;
+            d.y = 0f;
+            float m = d.magnitude;
+            if (m <= maxDropDistance) return p;
+            Vector3 q = player + d * (maxDropDistance / m);
+            q.y = p.y;
+            return q;
         }
 
         Vector3 KeepInside(Vector3 p)
