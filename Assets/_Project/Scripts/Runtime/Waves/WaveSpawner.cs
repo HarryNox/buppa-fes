@@ -37,8 +37,8 @@ namespace BuppaFes.Waves
         [SerializeField] float bossLandingMaxRadius = 17f;
 
         [Header("Banners")]
-        [SerializeField] string waveClearText = "WAVE CLEAR!";
-        [SerializeField] string bossWarningText = "!! BOSS !!";
+        [SerializeField] string waveClearText = "ウェーブクリア！";
+        [SerializeField] string bossWarningText = "！！ボス襲来！！";
 
         public WaveDirector Director { get; private set; }
         public int Wave => Director.Wave;
@@ -58,6 +58,12 @@ namespace BuppaFes.Waves
             Director = new WaveDirector(settings);
             Director.WaveStarted += w => WaveStarted?.Invoke(w);
             Director.WaveCleared += OnDirectorWaveCleared;
+        }
+
+        void Start()
+        {
+            Game game = Game.Instance;
+            if (game != null && game.Hud != null) game.Hud.WarmBanner(waveClearText + bossWarningText + "ウェーブ 0123456789");
         }
 
         void OnEnable()

@@ -75,16 +75,16 @@ namespace BuppaFes.Festival
             new Color(0.4f, 0.9f, 1f),
         };
 
-        const string ReadyPrompt = "MATSURI BOMB READY!   R-CLICK / LT";
-        const string HiLabel = "HI";
-        const string NewHiLabel = "NEW HI!";
-        const string BombLaunchText = "MATSURI BOMB!!";
+        const string ReadyPrompt = "祭り爆弾 準備OK！  右クリック / LT";
+        const string HiLabel = "最高";
+        const string NewHiLabel = "新記録！";
+        const string BombLaunchText = "祭り爆弾！！";
 
         // Built when the HUD is created (scene load). Milestones and bomb tallies past these are
         // beyond any realistic run and fall back to a one-off string.
-        readonly FormattedNumbers _killBanner = new FormattedNumbers("", " KILL!", 2000);
-        readonly FormattedNumbers _bombKills = new FormattedNumbers("", " KILL!!", 1000);
-        readonly FormattedNumbers _multiplier = new FormattedNumbers("x", "", 32);
+        readonly FormattedNumbers _killBanner = new FormattedNumbers("", " コンボ！", 2000);
+        readonly FormattedNumbers _bombKills = new FormattedNumbers("", " 体撃破！！", 1000);
+        readonly FormattedNumbers _multiplier = new FormattedNumbers("×", "", 32);
 
         Game _game;
         FestivalMeter _meter;
@@ -111,6 +111,11 @@ namespace BuppaFes.Festival
         void Start()
         {
             FontWarmup.Warm(this);
+            FontWarmup.Warm(milestoneText, " コンボ！");
+            FontWarmup.Warm(bombBannerText, BombLaunchText + " 体撃破！！");
+            FontWarmup.Warm(readyText, ReadyPrompt);
+            FontWarmup.Warm(hiLabel, HiLabel + NewHiLabel);
+            FontWarmup.Warm(multiplierText, "×");
             _game = Game.Instance;
             if (director == null) director = FestivalDirector.Instance;
             if (director == null) return;

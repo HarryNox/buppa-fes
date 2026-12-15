@@ -474,13 +474,13 @@ namespace BuppaFes.Editor
 
         static void BuildHud(AssetFactory.Palette p, Hud hud, WeaponArsenal arsenal)
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = UiFonts.Body;
             RectTransform canvas = (RectTransform)hud.transform;
             WeaponHud wh = hud.gameObject.AddComponent<WeaponHud>();
 
             // Weapon panel (bottom right): name over a remaining-time bar, seconds at the end.
             RectTransform panel = Rect(canvas, "WeaponPanel", new Vector2(1f, 0f), new Vector2(-60f, 56f), new Vector2(440f, 90f), new Vector2(1f, 0f));
-            Text name = Txt(panel, "Name", font, "MACHINE GUN", 40, TextAnchor.LowerRight, Color.white);
+            Text name = Txt(panel, "Name", font, "マシンガン", 40, TextAnchor.LowerRight, Color.white);
             name.rectTransform.anchorMin = name.rectTransform.anchorMax = new Vector2(1f, 1f);
             name.rectTransform.pivot = new Vector2(1f, 1f);
             name.rectTransform.anchoredPosition = new Vector2(0f, 0f);

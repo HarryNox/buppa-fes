@@ -176,7 +176,7 @@ namespace BuppaFes.UI
             if (_fpsRefresh > 0f) return;
             _fpsRefresh = 0.25f;
             int alive = _game != null && _game.Enemies != null ? _game.Enemies.AliveCount : 0;
-            fpsText.text = $"{_fpsSmoothed:0} FPS  {dt * 1000f:0.0} ms  enemies {alive}";
+            fpsText.text = $"{_fpsSmoothed:0} FPS  {dt * 1000f:0.0} ms  敵 {alive}";
         }
 
         void OnFired()
@@ -205,6 +205,9 @@ namespace BuppaFes.UI
         }
 
         /// <summary>Big center banner (e.g. "WAVE CLEAR!", boss warning).</summary>
+        /// <summary>Load the glyphs of banners shown later into the font now, so the first one does not hitch.</summary>
+        public void WarmBanner(string characters) => FontWarmup.Warm(bannerText, characters);
+
         public void ShowBanner(string text)
         {
             if (bannerText != null) bannerText.text = text;
@@ -213,8 +216,8 @@ namespace BuppaFes.UI
 
         void OnWaveStarted(int wave)
         {
-            if (waveText != null) waveText.text = $"WAVE {wave}";
-            if (bannerText != null) bannerText.text = $"WAVE {wave}";
+            if (waveText != null) waveText.text = $"ウェーブ {wave}";
+            if (bannerText != null) bannerText.text = $"ウェーブ {wave}";
             _bannerTimer = 1.6f;
         }
 
@@ -225,10 +228,10 @@ namespace BuppaFes.UI
             switch (state)
             {
                 case GameState.Ready:
-                    SetMessage("BUPPA FES", "CLICK  /  PRESS (A) TO START\n\nMOVE  WASD / L-STICK      LOOK  MOUSE / R-STICK\nSHOOT  HOLD L-CLICK / RT      JUMP  SPACE / (A)\nMATSURI BOMB (WHEN THE GAUGE IS FULL)  R-CLICK / LT");
+                    SetMessage("ぶっぱフェス", "クリック／A ボタンでスタート\n\n移動  WASD／左スティック      視点  マウス／右スティック\n撃つ  左クリック長押し／RT      ジャンプ  Space／A\n祭り爆弾（ゲージ満タンで）  右クリック／LT");
                     break;
                 case GameState.Paused:
-                    SetMessage("PAUSED", "CLICK  /  PRESS (A) TO RESUME");
+                    SetMessage("一時停止", "クリック／A ボタンで再開");
                     break;
                 case GameState.GameOver:
                     messageGroup.alpha = 0f; // the result screen takes over

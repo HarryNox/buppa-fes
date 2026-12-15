@@ -42,8 +42,12 @@ namespace BuppaFes.Music
     /// (<see cref="AudioSource.PlayScheduled"/>) so position is known to the sample:
     /// <see cref="SwitchInTempo"/> swaps battle ⇄ fever on the next beat at the same bar, and
     /// <see cref="Play"/> crossfades any cue from its start (the result theme plays after a game
-    /// over; title and boss are wired up by whoever adds those scenes). Music runs on the audio clock, so pause, hit-stop and slow-mo
-    /// never bend it; pause only ducks the volume.
+    /// over; the title screen plays the title cue). Music runs on the audio clock, so hit-stop and
+    /// slow-mo never bend it. <see cref="SetPaused"/> stops it for the pause menu and shifts the
+    /// timeline by the paused time so beat positions and scheduled fades stay correct.
+    /// The decks ignore <see cref="AudioListener.volume"/> and <see cref="AudioListener.pause"/>
+    /// (those carry the effects volume and the effects pause); <see cref="SettingsVolume"/> is the
+    /// player's music level.
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
     {
@@ -63,6 +67,9 @@ namespace BuppaFes.Music
         [Tooltip("Crossfade between unrelated cues (seconds).")]
         [SerializeField] float crossFade = 0.8f;
         [SerializeField] float duckSpeed = 3f;
+
+        /// <summary>The player's music volume from the settings (master × BGM), 0..1.</summary>
+        [NonSerialized] public float SettingsVolume = 1f;
 
         sealed class Deck
         {
@@ -86,10 +93,13 @@ namespace BuppaFes.Music
         float _duck = 1f;
         float _duckTarget = 1f;
         long _lastBeat = -1;
+        bool _paused;
+        double _pausedAt;
 
         public MusicCue Current => _current != null ? _current.Cue : MusicCue.None;
         public MusicSwitchReport LastSwitch { get; private set; }
         public int SwitchCount { get; private set; }
+        public bool IsPaused => _paused;
 
         /// <summary>A beat of the current track has started (index within the loop).</summary>
         public event Action<long> Beat;
@@ -124,6 +134,8 @@ namespace BuppaFes.Music
             src.priority = 0;
             src.bypassReverbZones = true;
             src.dopplerLevel = 0f;
+            src.ignoreListenerVolume = true; // the listener volume is the effects volume
+            src.ignoreListenerPause = true;  // paused here, with the timeline shifted
             return new Deck { Source = src };
         }
 
@@ -225,6 +237,47 @@ namespace BuppaFes.Music
             _current = null;
         }
 
+        /// <summary>
+        /// Stop the music where it is (pause menu) or carry on from the same sample. The scheduled
+        /// timeline (start times, fades, a cue waiting to start) moves by the paused time.
+        /// </summary>
+        public void SetPaused(bool paused)
+        {
+            if (paused == _paused) return;
+            _paused = paused;
+            double now = AudioSettings.dspTime;
+            if (paused)
+            {
+                _pausedAt = now;
+                if (_a.Cue != MusicCue.None) _a.Source.Pause();
+                if (_b.Cue != MusicCue.None) _b.Source.Pause();
+                return;
+            }
+            double shift = now - _pausedAt;
+            ResumeDeck(_a, shift);
+            ResumeDeck(_b, shift);
+        }
+
+        void ResumeDeck(Deck d, double shift)
+        {
+            if (d.Cue == MusicCue.None) return;
+            bool waiting = d.StartDsp > _pausedAt; // scheduled but not yet audible when paused
+            d.StartDsp += shift;
+            if (d.FadeFrom != double.MaxValue)
+            {
+                d.FadeFrom += shift;
+                d.FadeTo += shift;
+            }
+            if (waiting)
+            {
+                d.Source.Stop();
+                d.Source.timeSamples = (int)BeatSync.Wrap(d.StartSample, d.Track.Clip.samples);
+                d.Source.PlayScheduled(d.StartDsp);
+            }
+            else d.Source.UnPause();
+            if (d.StopAfterFade) d.Source.SetScheduledEndTime(d.FadeTo + 0.05);
+        }
+
         /// <summary>Lower the music (1 = full) while paused or under a big blast.</summary>
         public void Duck(float level) => _duckTarget = Mathf.Clamp01(level);
 
@@ -306,10 +359,11 @@ namespace BuppaFes.Music
             else d.Gain = gainFrom; // a fade-in starts silent
         }
 
-        float Volume(Deck d) => d.Track == null ? 0f : d.Track.Volume * MasterVolume * d.Gain * _duck;
+        float Volume(Deck d) => d.Track == null ? 0f : d.Track.Volume * MasterVolume * SettingsVolume * d.Gain * _duck;
 
         void Update()
         {
+            if (_paused) return; // the timeline is frozen; fades and beats resume with it
             float dt = Time.unscaledDeltaTime;
             _duck = Mathf.MoveTowards(_duck, _duckTarget, dt * duckSpeed);
             double now = AudioSettings.dspTime;

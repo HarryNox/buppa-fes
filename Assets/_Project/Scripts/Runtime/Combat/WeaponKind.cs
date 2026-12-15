@@ -23,14 +23,14 @@ namespace BuppaFes.Combat
             WeaponKind.Hanabi,
         };
 
-        /// <summary>HUD label. ASCII only: the M1 HUD font has no Japanese glyphs (M2 swaps the font).</summary>
+        /// <summary>HUD label (the M2 UI font is a subset: run Tools/Fonts/subset_fonts.py after changing these).</summary>
         public static string DisplayName(WeaponKind kind) => kind switch
         {
-            WeaponKind.Shotgun => "SHOTGUN",
-            WeaponKind.Rocket => "ROCKET",
-            WeaponKind.Laser => "LASER",
-            WeaponKind.Hanabi => "HANABI",
-            _ => "MACHINE GUN",
+            WeaponKind.Shotgun => "ショットガン",
+            WeaponKind.Rocket => "ロケット",
+            WeaponKind.Laser => "レーザー",
+            WeaponKind.Hanabi => "花火砲",
+            _ => "マシンガン",
         };
     }
 }

@@ -154,7 +154,7 @@ namespace BuppaFes.Tests
             Assert.AreEqual(0, tier, "small jingle");
             Text text = GameObject.Find("FestivalHUD/Milestone/Text").GetComponent<Text>();
             CanvasGroup group = GameObject.Find("FestivalHUD/Milestone").GetComponent<CanvasGroup>();
-            Assert.AreEqual("10 KILL!", text.text);
+            Assert.AreEqual("10 コンボ！", text.text);
             Assert.Greater(group.alpha, 0.5f);
         }
 

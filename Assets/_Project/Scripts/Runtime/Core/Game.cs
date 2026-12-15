@@ -59,6 +59,13 @@ namespace BuppaFes.Core
         public HitStopController HitStop { get; private set; }
         public Hud Hud { get; private set; }
 
+        /// <summary>
+        /// Set by the menus (title / pause / result screens in UI/Menus): they then handle the input
+        /// of every state but Playing and call <see cref="BeginPlay"/>, <see cref="Resume"/>,
+        /// <see cref="Restart"/> and <see cref="ReturnToTitle"/> themselves.
+        /// </summary>
+        public bool MenusHandleInput { get; set; }
+
         public event Action<GameState> StateChanged;
         public event Action<int> KillsChanged;
 
@@ -154,9 +161,18 @@ namespace BuppaFes.Core
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        /// <summary>Reload the scene into the title screen (no retry shortcut).</summary>
+        public void ReturnToTitle()
+        {
+            s_retryPending = false;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         void HandleMetaInput()
         {
             if (Input == null) return;
+            if (MenusHandleInput && State != GameState.Playing) return;
 
             switch (State)
             {
