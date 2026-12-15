@@ -137,7 +137,7 @@ namespace BuppaFes.UI
             {
                 if (expired)
                 {
-                    bannerText.text = "TIME UP!";
+                    bannerText.text = "時間切れ！";
                     bannerText.color = Color.white;
                 }
                 else

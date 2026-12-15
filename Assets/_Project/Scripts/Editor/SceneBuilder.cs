@@ -47,6 +47,7 @@ namespace BuppaFes.Editor
             BuildHud(p);
             WeaponRigBuilder.Build(p);
             FestivalSceneBuilder.Build(p);
+            MenuSceneBuilder.Build(p);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -210,7 +211,7 @@ namespace BuppaFes.Editor
 
         static void BuildHud(AssetFactory.Palette p)
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = UiFonts.Body;
 
             var canvasGo = new GameObject("HUD");
             Canvas canvas = canvasGo.AddComponent<Canvas>();
@@ -268,7 +269,7 @@ namespace BuppaFes.Editor
             Image fill = Img(hp, "Fill", p.WhiteSprite, new Color(0.5f, 0.95f, 0.4f));
             Stretch(fill.rectTransform);
             Filled(fill);
-            Text hpLabel = Txt(hp, "Label", font, "HP", 30, TextAnchor.LowerLeft, Color.white);
+            Text hpLabel = Txt(hp, "Label", font, "体力", 30, TextAnchor.LowerLeft, Color.white);
             hpLabel.rectTransform.anchorMin = hpLabel.rectTransform.anchorMax = new Vector2(0f, 1f);
             hpLabel.rectTransform.pivot = new Vector2(0f, 0f);
             hpLabel.rectTransform.anchoredPosition = new Vector2(0f, 8f);
@@ -278,7 +279,7 @@ namespace BuppaFes.Editor
 
             // Kills (top-right).
             RectTransform kills = UiRect(root, "Kills", new Vector2(1f, 1f), new Vector2(-160f, -130f), new Vector2(260f, 110f));
-            Text killsLabel = Txt(kills, "Label", font, "KILLS", 28, TextAnchor.UpperCenter, new Color(1f, 0.85f, 0.3f));
+            Text killsLabel = Txt(kills, "Label", font, "撃破数", 28, TextAnchor.UpperCenter, new Color(1f, 0.85f, 0.3f));
             killsLabel.rectTransform.anchoredPosition = new Vector2(0f, 62f);
             killsLabel.rectTransform.sizeDelta = new Vector2(260f, 40f);
             Text killsValue = Txt(kills, "Value", font, "0", 84, TextAnchor.MiddleCenter, Color.white);
@@ -293,7 +294,7 @@ namespace BuppaFes.Editor
 
             RectTransform bannerRoot = UiRect(root, "WaveBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(1000f, 160f));
             CanvasGroup bannerGroup = bannerRoot.gameObject.AddComponent<CanvasGroup>();
-            Text banner = Txt(bannerRoot, "Text", font, "WAVE 1", 120, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.3f));
+            Text banner = Txt(bannerRoot, "Text", font, "ウェーブ 1", 120, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.3f));
             Stretch(banner.rectTransform);
             AddOutline(banner.gameObject, 4f, new Color(0.45f, 0.08f, 0.25f, 1f));
 
@@ -303,7 +304,7 @@ namespace BuppaFes.Editor
             CanvasGroup msgGroup = msg.gameObject.AddComponent<CanvasGroup>();
             Image dim = Img(msg, "Dim", p.WhiteSprite, new Color(0.05f, 0.02f, 0.12f, 0.6f));
             Stretch(dim.rectTransform);
-            Text title = Txt(msg, "Title", font, "BUPPA FES", 150, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.3f));
+            Text title = Txt(msg, "Title", font, "ぶっぱフェス", 150, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.3f));
             title.rectTransform.sizeDelta = new Vector2(1600f, 200f);
             title.rectTransform.anchoredPosition = new Vector2(0f, 110f);
             AddOutline(title.gameObject, 5f, new Color(0.55f, 0.1f, 0.3f, 1f));

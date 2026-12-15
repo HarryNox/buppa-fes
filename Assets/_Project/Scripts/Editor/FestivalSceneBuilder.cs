@@ -89,7 +89,7 @@ namespace BuppaFes.Editor
             Set(director, "arsenal", arsenal);
 
             // ---------------------------------------------------------------- HUD + result
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = UiFonts.Body;
             Sprite frame = BuildFeverFrameSprite();
             BuildHud(p, font, frame, director);
             BuildResult(p, font, director);
@@ -229,11 +229,11 @@ namespace BuppaFes.Editor
 
             // Score (top left).
             RectTransform score = Rect(canvas, "Score", new Vector2(0f, 1f), new Vector2(60f, -36f), new Vector2(460f, 150f), new Vector2(0f, 1f));
-            Text scoreLabel = Txt(score, "Label", font, "SCORE", 28, TextAnchor.UpperLeft, Gold);
+            Text scoreLabel = Txt(score, "Label", font, "スコア", 28, TextAnchor.UpperLeft, Gold);
             TopLeft(scoreLabel.rectTransform, new Vector2(0f, 0f), new Vector2(200f, 36f));
             RectTransform scoreRow = Rect(score, "Digits", new Vector2(0f, 1f), new Vector2(0f, -34f), new Vector2(8 * 46f, 76f), new Vector2(0f, 1f));
             ScoreDigits scoreDigits = Digits(scoreRow, font, 8, 46f, 68, Color.white);
-            Text hiLabel = Txt(score, "HiLabel", font, "HI", 24, TextAnchor.MiddleLeft, Color.white);
+            Text hiLabel = Txt(score, "HiLabel", font, "最高", 24, TextAnchor.MiddleLeft, Color.white);
             TopLeft(hiLabel.rectTransform, new Vector2(0f, -112f), new Vector2(120f, 30f));
             RectTransform hiRow = Rect(score, "HiDigits", new Vector2(0f, 1f), new Vector2(110f, -110f), new Vector2(8 * 20f, 34f), new Vector2(0f, 1f));
             ScoreDigits hiDigits = Digits(hiRow, font, 8, 20f, 28, Color.white);
@@ -242,12 +242,12 @@ namespace BuppaFes.Editor
             RectTransform combo = Rect(canvas, "Combo", new Vector2(1f, 0.5f), new Vector2(-190f, 90f), new Vector2(300f, 260f));
             CanvasGroup comboGroup = combo.gameObject.AddComponent<CanvasGroup>();
             RectTransform comboPunch = Rect(combo, "Punch", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 260f));
-            Text comboLabel = Txt(comboPunch, "Label", font, "COMBO", 30, TextAnchor.MiddleCenter, Gold);
+            Text comboLabel = Txt(comboPunch, "Label", font, "コンボ", 30, TextAnchor.MiddleCenter, Gold);
             Place(comboLabel.rectTransform, new Vector2(0f, 100f), new Vector2(300f, 40f));
             Text comboValue = Txt(comboPunch, "Value", font, "0", 118, TextAnchor.MiddleCenter, Color.white);
             Place(comboValue.rectTransform, new Vector2(0f, 22f), new Vector2(300f, 130f));
             Outline(comboValue.gameObject, 4f, OutlineDark);
-            Text mult = Txt(comboPunch, "Multiplier", font, "x1", 54, TextAnchor.MiddleCenter, Color.white);
+            Text mult = Txt(comboPunch, "Multiplier", font, "×1", 54, TextAnchor.MiddleCenter, Color.white);
             Place(mult.rectTransform, new Vector2(0f, -66f), new Vector2(300f, 64f));
             Outline(mult.gameObject, 3f, OutlineDark);
             Image holdBack = Img(combo, "HoldBack", p.WhiteSprite, new Color(0.05f, 0.02f, 0.1f, 0.6f));
@@ -259,7 +259,7 @@ namespace BuppaFes.Editor
             // Fever tag + timer (under the combo).
             RectTransform feverTag = Rect(canvas, "FeverTag", new Vector2(1f, 0.5f), new Vector2(-190f, -80f), new Vector2(300f, 80f));
             CanvasGroup feverTagGroup = feverTag.gameObject.AddComponent<CanvasGroup>();
-            Text feverTagText = Txt(feverTag, "Text", font, "FEVER x2", 44, TextAnchor.MiddleCenter, Gold);
+            Text feverTagText = Txt(feverTag, "Text", font, "フィーバー ×2", 44, TextAnchor.MiddleCenter, Gold);
             Place(feverTagText.rectTransform, new Vector2(0f, 14f), new Vector2(300f, 50f));
             Outline(feverTagText.gameObject, 3f, new Color(0.55f, 0.2f, 0.02f, 1f));
             Image feverBack = Img(feverTag, "TimerBack", p.WhiteSprite, new Color(0.05f, 0.02f, 0.1f, 0.6f));
@@ -283,7 +283,7 @@ namespace BuppaFes.Editor
                 tick.rectTransform.anchorMin = tick.rectTransform.anchorMax = new Vector2(i / 4f, 0.5f);
                 tick.rectTransform.sizeDelta = new Vector2(3f, 30f);
             }
-            Text gaugeLabel = Txt(gauge, "Label", font, "MATSURI", 30, TextAnchor.LowerLeft, Color.white);
+            Text gaugeLabel = Txt(gauge, "Label", font, "祭りゲージ", 30, TextAnchor.LowerLeft, Color.white);
             gaugeLabel.rectTransform.anchorMin = gaugeLabel.rectTransform.anchorMax = new Vector2(0f, 1f);
             gaugeLabel.rectTransform.pivot = new Vector2(0f, 0f);
             gaugeLabel.rectTransform.anchoredPosition = new Vector2(0f, 8f);
@@ -304,7 +304,7 @@ namespace BuppaFes.Editor
             // Fever banner.
             RectTransform feverBanner = Rect(canvas, "FeverBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1400f, 220f));
             CanvasGroup feverBannerGroup = feverBanner.gameObject.AddComponent<CanvasGroup>();
-            Text feverText = Txt(feverBanner, "Text", font, "FEVER!!", 176, TextAnchor.MiddleCenter, Gold);
+            Text feverText = Txt(feverBanner, "Text", font, "フィーバー！！", 150, TextAnchor.MiddleCenter, Gold);
             Stretch(feverText.rectTransform);
             Outline(feverText.gameObject, 7f, new Color(0.55f, 0.15f, 0.02f, 1f));
 
@@ -364,11 +364,11 @@ namespace BuppaFes.Editor
             Image border = Img(panel, "Border", p.WhiteSprite, Gold);
             Place(border.rectTransform, new Vector2(0f, 285f), new Vector2(1080f, 4f));
 
-            Text title = Txt(panel, "Title", font, "RESULT", 112, TextAnchor.MiddleCenter, Gold);
+            Text title = Txt(panel, "Title", font, "リザルト", 104, TextAnchor.MiddleCenter, Gold);
             Place(title.rectTransform, new Vector2(0f, 350f), new Vector2(1000f, 120f));
             Outline(title.gameObject, 5f, new Color(0.55f, 0.1f, 0.3f, 1f));
 
-            Text scoreLabel = Txt(panel, "ScoreLabel", font, "SCORE", 40, TextAnchor.MiddleCenter, Color.white);
+            Text scoreLabel = Txt(panel, "ScoreLabel", font, "スコア", 40, TextAnchor.MiddleCenter, Color.white);
             Place(scoreLabel.rectTransform, new Vector2(0f, 240f), new Vector2(400f, 50f));
             RectTransform scoreRow = Rect(panel, "ScoreDigits", new Vector2(0.5f, 0.5f), new Vector2(0f, 145f), new Vector2(8 * 92f, 150f));
             ScoreDigits scoreDigits = Digits(scoreRow, font, 8, 92f, 140, Color.white);
@@ -376,17 +376,17 @@ namespace BuppaFes.Editor
             RectTransform record = Rect(panel, "NewRecord", new Vector2(0.5f, 0.5f), new Vector2(0f, 35f), new Vector2(620f, 90f));
             record.localRotation = Quaternion.Euler(0f, 0f, -4f);
             CanvasGroup recordGroup = record.gameObject.AddComponent<CanvasGroup>();
-            Text recordText = Txt(record, "Text", font, "NEW RECORD!", 68, TextAnchor.MiddleCenter, Gold);
+            Text recordText = Txt(record, "Text", font, "新記録！", 68, TextAnchor.MiddleCenter, Gold);
             Stretch(recordText.rectTransform);
             Outline(recordText.gameObject, 5f, new Color(0.6f, 0.05f, 0.2f, 1f));
 
             // Two columns of label (left-aligned) and value (right-aligned).
             RectTransform stats = Rect(panel, "Stats", new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), new Vector2(960f, 200f));
             CanvasGroup statsGroup = stats.gameObject.AddComponent<CanvasGroup>();
-            Text kills = StatRow(stats, font, "KILLS", -260f, 45f);
-            Text wave = StatRow(stats, font, "WAVE", 260f, 45f);
-            Text combo = StatRow(stats, font, "MAX COMBO", -260f, -45f);
-            Text bestLabel = Txt(stats, "BestLabel", font, "BEST", 40, TextAnchor.MiddleLeft, Gold);
+            Text kills = StatRow(stats, font, "撃破数", -260f, 45f);
+            Text wave = StatRow(stats, font, "ウェーブ", 260f, 45f);
+            Text combo = StatRow(stats, font, "最大コンボ", -260f, -45f);
+            Text bestLabel = Txt(stats, "BestLabel", font, "最高", 40, TextAnchor.MiddleLeft, Gold);
             ColumnCell(bestLabel.rectTransform, 260f - 200f, -45f, 0f);
             RectTransform bestRow = Rect(stats, "BestDigits", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(8 * 30f, 56f));
             ColumnCell(bestRow, 260f + 200f, -45f, 1f);
@@ -395,7 +395,7 @@ namespace BuppaFes.Editor
 
             RectTransform prompt = Rect(panel, "Prompt", new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(1100f, 70f));
             CanvasGroup promptGroup = prompt.gameObject.AddComponent<CanvasGroup>();
-            Text promptText = Txt(prompt, "Text", font, "CLICK  /  PRESS (A)  TO PLAY AGAIN", 44, TextAnchor.MiddleCenter, Color.white);
+            Text promptText = Txt(prompt, "Text", font, "クリック／A ボタンでもう一度", 44, TextAnchor.MiddleCenter, Color.white);
             Stretch(promptText.rectTransform);
 
             Set(screen, "director", director);

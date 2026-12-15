@@ -10,7 +10,13 @@ namespace BuppaFes.Scoring
     /// </summary>
     public static class FontWarmup
     {
-        const string Glyphs = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?/()+-.,:x";
+        // Digits and the symbols counters use, plus every character of the text the HUD sets while
+        // playing (combo / bomb banners, the bomb prompt, weapon names, "time up", waves). Latin
+        // letters are left out on purpose: the UI is Japanese, and each glyph is rasterised once
+        // per font size, so the atlas stays small.
+        const string Glyphs = "0123456789 !?/()+-.,:%x×！？／LTOK" +
+                              "祭り爆弾準備右クリック最高新記録コンボ体撃破フィーバー" +
+                              "マシンガンショットロケットレーザー花火砲時間切れウェーブ";
 
         public static void Warm(Component root)
         {

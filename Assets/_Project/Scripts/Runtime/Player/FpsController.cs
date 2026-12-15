@@ -35,6 +35,11 @@ namespace BuppaFes.Player
         [SerializeField] float stickExponent = 2f;
         [SerializeField] float pitchLimit = 85f;
 
+        /// <summary>Player settings: multipliers on the tuned mouse / stick speeds, and inverted pitch.</summary>
+        [System.NonSerialized] public float MouseSensitivityScale = 1f;
+        [System.NonSerialized] public float StickSensitivityScale = 1f;
+        [System.NonSerialized] public bool InvertY;
+
         CharacterController _cc;
         Vector3 _velocity;
         float _yaw;
@@ -118,7 +123,7 @@ namespace BuppaFes.Player
         void Look()
         {
             Vector2 delta = Vector2.zero;
-            if (CursorLock.IsLocked) delta += input.LookPointerDelta * mouseSensitivity;
+            if (CursorLock.IsLocked) delta += input.LookPointerDelta * (mouseSensitivity * MouseSensitivityScale);
 
             Vector2 stick = input.LookStick;
             float mag = stick.magnitude;
@@ -126,8 +131,9 @@ namespace BuppaFes.Player
             {
                 Vector2 curved = stick / mag * Mathf.Pow(Mathf.Clamp01(mag), stickExponent);
                 // Unscaled so aiming stays responsive through hit-stop.
-                delta += Vector2.Scale(curved, stickSpeed) * Time.unscaledDeltaTime;
+                delta += Vector2.Scale(curved, stickSpeed) * (StickSensitivityScale * Time.unscaledDeltaTime);
             }
+            if (InvertY) delta.y = -delta.y;
 
             _yaw += delta.x;
             _pitch = Mathf.Clamp(_pitch - delta.y, -pitchLimit, pitchLimit);

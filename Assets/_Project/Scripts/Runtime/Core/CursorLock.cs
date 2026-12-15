@@ -9,12 +9,14 @@ namespace BuppaFes.Core
     public static class CursorLock
     {
         static bool _wantLocked;
+        static bool _gotLock;
 
         public static bool IsLocked => Cursor.lockState == CursorLockMode.Locked;
 
         public static void Acquire()
         {
             _wantLocked = true;
+            _gotLock = false;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
@@ -22,6 +24,7 @@ namespace BuppaFes.Core
         public static void Release()
         {
             _wantLocked = false;
+            _gotLock = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -29,12 +32,21 @@ namespace BuppaFes.Core
         /// <summary>
         /// True once when the browser/OS released the lock on its own (e.g. Esc in WebGL, where the
         /// key never reaches the game). In the Editor the Game view releases it whenever focus moves,
-        /// so we don't treat that as a pause request there.
+        /// so we don't treat that as a pause request there. A browser grants the lock a frame or more
+        /// after the request (or refuses it, e.g. right after the player left it with Esc), so only a
+        /// lock that was actually held counts as lost; a refused request just leaves the cursor free.
         /// </summary>
         public static bool WasLostOutsideEditor()
         {
-            if (Application.isEditor || !_wantLocked || IsLocked) return false;
+            if (Application.isEditor || !_wantLocked) return false;
+            if (IsLocked)
+            {
+                _gotLock = true;
+                return false;
+            }
+            if (!_gotLock) return false;
             _wantLocked = false;
+            _gotLock = false;
             return true;
         }
     }
