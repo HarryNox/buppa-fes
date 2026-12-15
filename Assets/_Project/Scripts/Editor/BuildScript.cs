@@ -16,7 +16,14 @@ namespace BuppaFes.Editor
     public static class BuildScript
     {
         [MenuItem("BuppaFes/Build/WebGL")]
-        public static void BuildWebGL() => Build(BuildTarget.WebGL, BuildTargetGroup.WebGL, "Builds/WebGL");
+        public static void BuildWebGL()
+        {
+            ConfigureWebGL();
+            Build(BuildTarget.WebGL, BuildTargetGroup.WebGL, WebGLLocation);
+        }
+
+        const string WebGLLocation = "Builds/WebGL";
+        public const string WebGLTemplate = "PROJECT:BuppaFes";
 
         [MenuItem("BuppaFes/Build/macOS")]
         public static void BuildMac() => Build(BuildTarget.StandaloneOSX, BuildTargetGroup.Standalone, "Builds/macOS/BuppaFes.app");
@@ -31,6 +38,9 @@ namespace BuppaFes.Editor
 
             string dir = Path.GetDirectoryName(location);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            // The WebGL folder is uploaded as-is: start empty so files a previous build or
+            // template left behind (old images, renamed bundles) don't ship.
+            if (target == BuildTarget.WebGL && Directory.Exists(location)) Directory.Delete(location, true);
 
             var options = new BuildPlayerOptions
             {
@@ -43,7 +53,11 @@ namespace BuppaFes.Editor
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
-            if (summary.result == BuildResult.Succeeded) CopyLicenses(location);
+            if (summary.result == BuildResult.Succeeded)
+            {
+                CopyLicenses(location);
+                if (target == BuildTarget.WebGL) MoveBurstDebugInfoOut(location);
+            }
             Debug.Log($"[BuildScript] {target}: {summary.result}, {summary.totalSize / (1024f * 1024f):0.0} MB, " +
                       $"{summary.totalErrors} errors, {summary.totalWarnings} warnings, {summary.totalTime.TotalSeconds:0}s -> {location}");
 
@@ -52,6 +66,67 @@ namespace BuppaFes.Editor
                 EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
             else if (summary.result != BuildResult.Succeeded)
                 throw new Exception($"Build {target} failed: {summary.result}");
+        }
+
+        /// <summary>
+        /// Browser settings that must hold for every hosting option (itch.io, GitHub Pages, a plain
+        /// static server): gzip with the decompression fallback, so the build starts even where the
+        /// server can't send <c>Content-Encoding: gzip</c> (GitHub Pages can't); the page template
+        /// with the title, loading screen and full-screen button; WebGL 2 only (URP needs it).
+        /// </summary>
+        public static void ConfigureWebGL()
+        {
+            PlayerSettings.WebGL.template = WebGLTemplate;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.HighPerformance;
+            PlayerSettings.WebGL.showDiagnostics = false;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.WebGL, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.WebGL, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
+            SetDefaultQuality("WebGL", WebGLQualityLevel);
+        }
+
+        /// <summary>
+        /// The quality level (and so the URP asset) the browser runs on: the same as the desktop
+        /// builds. The URP template's "Mobile" level strips the shader variants differently, and on
+        /// WebGL that left lit materials with a live additional-light shadow sampler bound to a
+        /// colour texture, so WebGL refused those draws (GL_INVALID_OPERATION, objects missing).
+        /// </summary>
+        public const string WebGLQualityLevel = "PC";
+
+        /// <summary>Sets a platform's default quality level (no public API for this one).</summary>
+        static void SetDefaultQuality(string platform, string levelName)
+        {
+            int level = Array.IndexOf(QualitySettings.names, levelName);
+            if (level < 0) throw new Exception($"No quality level named {levelName}");
+            var asset = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0];
+            var so = new SerializedObject(asset);
+            SerializedProperty map = so.FindProperty("m_PerPlatformDefaultQuality");
+            for (int i = 0; i < map.arraySize; i++)
+            {
+                SerializedProperty entry = map.GetArrayElementAtIndex(i);
+                if (entry.FindPropertyRelative("first").stringValue != platform) continue;
+                SerializedProperty value = entry.FindPropertyRelative("second");
+                if (value.intValue == level) return;
+                value.intValue = level;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+                return;
+            }
+            throw new Exception($"No default quality entry for {platform}");
+        }
+
+        /// <summary>Burst writes its debug info inside the output folder; it must not be uploaded.</summary>
+        static void MoveBurstDebugInfoOut(string location)
+        {
+            foreach (string debugDir in Directory.GetDirectories(location, "*_BurstDebugInformation_DoNotShip"))
+            {
+                string dest = location.TrimEnd('/') + "_BurstDebugInformation_DoNotShip";
+                if (Directory.Exists(dest)) Directory.Delete(dest, true);
+                Directory.Move(debugDir, dest);
+            }
         }
 
         /// <summary>
