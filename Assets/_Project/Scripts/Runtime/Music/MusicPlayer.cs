@@ -41,8 +41,8 @@ namespace BuppaFes.Music
     /// Background music on two decks. Every start is scheduled on the audio clock
     /// (<see cref="AudioSource.PlayScheduled"/>) so position is known to the sample:
     /// <see cref="SwitchInTempo"/> swaps battle ⇄ fever on the next beat at the same bar, and
-    /// <see cref="Play"/> crossfades any cue from its start (title / boss / result are wired up by
-    /// whoever adds those scenes). Music runs on the audio clock, so pause, hit-stop and slow-mo
+    /// <see cref="Play"/> crossfades any cue from its start (the result theme plays after a game
+    /// over; title and boss are wired up by whoever adds those scenes). Music runs on the audio clock, so pause, hit-stop and slow-mo
     /// never bend it; pause only ducks the volume.
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
@@ -134,8 +134,13 @@ namespace BuppaFes.Music
 
         // ------------------------------------------------------------------ control
 
-        /// <summary>Start <paramref name="cue"/> from its top, crossfading out whatever plays now.</summary>
-        public void Play(MusicCue cue, float fadeIn = 0f)
+        /// <summary>
+        /// Start <paramref name="cue"/> from its top, crossfading out whatever plays now. With a
+        /// <paramref name="delay"/> the old track starts fading at once (over
+        /// <paramref name="fadeOut"/> seconds, or the fade-in / crossfade time when negative) and the
+        /// new one comes in after the delay, e.g. the result theme after the game-over sting.
+        /// </summary>
+        public void Play(MusicCue cue, float fadeIn = 0f, float delay = 0f, float fadeOut = -1f)
         {
             if (_current != null && _current.Cue == cue) return;
             MusicTrack track = TrackFor(cue);
@@ -144,12 +149,18 @@ namespace BuppaFes.Music
                 Stop(crossFade);
                 return;
             }
+            Preload(track);
 
-            double start = AudioSettings.dspTime + scheduleLead;
+            double now = AudioSettings.dspTime;
+            double start = now + scheduleLead + Mathf.Max(0f, delay);
             Deck next = Other(_current);
             StartDeck(next, cue, track, start, 0);
             if (fadeIn > 0f) SetFade(next, start, fadeIn, 0f, 1f, false);
-            if (_current != null) SetFade(_current, start, fadeIn > 0f ? fadeIn : crossFade, _current.Gain, 0f, true);
+            if (_current != null)
+            {
+                float outTime = fadeOut >= 0f ? fadeOut : (fadeIn > 0f ? fadeIn : crossFade);
+                SetFade(_current, delay > 0f ? now : start, outTime, _current.Gain, 0f, true);
+            }
             _current = next;
         }
 

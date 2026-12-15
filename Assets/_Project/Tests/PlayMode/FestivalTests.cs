@@ -307,8 +307,9 @@ namespace BuppaFes.Tests
             ResultScreen screen = Object.FindAnyObjectByType<ResultScreen>();
             yield return WaitFor(() => screen.VisibleFor > 0.3f, 3f);
             Assert.IsTrue(screen.IsShowing);
-            yield return WaitFor(() => _director.Music.Current == MusicCue.None, 1f);
-            Assert.AreEqual(MusicCue.None, _director.Music.Current, "battle music fades out");
+            Assert.AreEqual(MusicCue.Result, _director.Music.Current, "the result theme takes over from the battle music");
+            yield return WaitFor(() => _director.Music.IsSourcePlaying && _director.Music.PositionSamples > 0, 4f);
+            Assert.IsTrue(_director.Music.IsSourcePlaying, "the result theme is audible");
         }
 
         [UnityTest]
