@@ -70,3 +70,6 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# WebGL Burst build output written to project root
+/Data/
