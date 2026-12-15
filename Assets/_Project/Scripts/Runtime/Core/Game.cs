@@ -1,0 +1,219 @@
+using System;
+using BuppaFes.Enemies;
+using BuppaFes.Feedback;
+using BuppaFes.Player;
+using BuppaFes.UI;
+using BuppaFes.Waves;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace BuppaFes.Core
+{
+    public enum GameState
+    {
+        Ready,
+        Playing,
+        Paused,
+        GameOver,
+    }
+
+    /// <summary>
+    /// Root of a run: owns the game state machine, the kill counter and the global time scale,
+    /// and gives systems a single place to find each other.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class Game : MonoBehaviour
+    {
+        public static Game Instance { get; private set; }
+
+        [Tooltip("Skip the 'click to start' prompt (also enabled by the -autostart command-line flag).")]
+        [SerializeField] bool autoStart;
+
+        [Tooltip("Time scale while the game-over screen is up (slow-mo finish).")]
+        [SerializeField] float gameOverTimeScale = 0.25f;
+
+        [Tooltip("Real seconds the game-over screen ignores the restart button.")]
+        [SerializeField] float restartDelay = 1.2f;
+
+        float _stateSince;
+
+        public GameState State { get; private set; } = GameState.Ready;
+        public int Kills { get; private set; }
+        public float PlayTime { get; private set; }
+
+        public PlayerInputReader Input { get; private set; }
+        public FpsController PlayerController { get; private set; }
+        public PlayerHealth PlayerHealth { get; private set; }
+        public EnemySystem Enemies { get; private set; }
+        public WaveSpawner Waves { get; private set; }
+        public FxSystem Fx { get; private set; }
+        public SfxPlayer Sfx { get; private set; }
+        public CameraShake Shake { get; private set; }
+        public HitStopController HitStop { get; private set; }
+        public Hud Hud { get; private set; }
+
+        public event Action<GameState> StateChanged;
+        public event Action<int> KillsChanged;
+
+        void Awake()
+        {
+            Instance = this;
+            Time.timeScale = 1f;
+
+            Input = FindAnyObjectByType<PlayerInputReader>();
+            PlayerController = FindAnyObjectByType<FpsController>();
+            PlayerHealth = FindAnyObjectByType<PlayerHealth>();
+            Enemies = FindAnyObjectByType<EnemySystem>();
+            Waves = FindAnyObjectByType<WaveSpawner>();
+            Fx = FindAnyObjectByType<FxSystem>();
+            Sfx = FindAnyObjectByType<SfxPlayer>();
+            Shake = FindAnyObjectByType<CameraShake>();
+            HitStop = FindAnyObjectByType<HitStopController>();
+            Hud = FindAnyObjectByType<Hud>();
+        }
+
+        void Start()
+        {
+            if (PlayerHealth != null)
+            {
+                PlayerHealth.Died += OnPlayerDied;
+                PlayerHealth.Hurt += OnPlayerHurt;
+            }
+            if (Enemies != null) Enemies.EnemyKilled += OnEnemyKilled;
+            if (Waves != null) Waves.WaveStarted += OnWaveStarted;
+
+            StateChanged?.Invoke(State);
+            if (autoStart || HasCommandLineFlag("-autostart")) BeginPlay();
+        }
+
+        void OnDestroy()
+        {
+            if (PlayerHealth != null)
+            {
+                PlayerHealth.Died -= OnPlayerDied;
+                PlayerHealth.Hurt -= OnPlayerHurt;
+            }
+            if (Enemies != null) Enemies.EnemyKilled -= OnEnemyKilled;
+            if (Waves != null) Waves.WaveStarted -= OnWaveStarted;
+            if (Instance == this) Instance = null;
+            Time.timeScale = 1f;
+        }
+
+        void Update()
+        {
+            if (State == GameState.Playing) PlayTime += Time.deltaTime;
+            HandleMetaInput();
+        }
+
+        /// <summary>Time scale before hit-stop is applied.</summary>
+        public float BaseTimeScale => State switch
+        {
+            GameState.Paused => 0f,
+            GameState.GameOver => gameOverTimeScale,
+            _ => 1f,
+        };
+
+        public void BeginPlay()
+        {
+            if (State != GameState.Ready) return;
+            SetState(GameState.Playing);
+            if (Waves != null) Waves.Begin();
+        }
+
+        public void Pause()
+        {
+            if (State != GameState.Playing) return;
+            SetState(GameState.Paused);
+            CursorLock.Release();
+        }
+
+        public void Resume()
+        {
+            if (State != GameState.Paused) return;
+            SetState(GameState.Playing);
+        }
+
+        public void Restart()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        void HandleMetaInput()
+        {
+            if (Input == null) return;
+
+            switch (State)
+            {
+                case GameState.Ready:
+                    if (Input.ConfirmPressed)
+                    {
+                        if (Input.ConfirmFromMouse) CursorLock.Acquire();
+                        BeginPlay();
+                    }
+                    break;
+
+                case GameState.Playing:
+                    if (Input.PausePressed || CursorLock.WasLostOutsideEditor()) Pause();
+                    else if (Input.ConfirmFromMouse && !CursorLock.IsLocked) CursorLock.Acquire();
+                    break;
+
+                case GameState.Paused:
+                    if (Input.ConfirmPressed || Input.PausePressed)
+                    {
+                        if (Input.ConfirmFromMouse) CursorLock.Acquire();
+                        Resume();
+                    }
+                    break;
+
+                case GameState.GameOver:
+                    // Short grace period so a held trigger doesn't skip the result screen.
+                    if (Time.unscaledTime - _stateSince > restartDelay && Input.RestartPressed) Restart();
+                    break;
+            }
+        }
+
+        void OnEnemyKilled(EnemyKilledInfo info)
+        {
+            if (State == GameState.GameOver) return;
+            Kills++;
+            KillsChanged?.Invoke(Kills);
+        }
+
+        void OnPlayerHurt(float damage, Vector3 direction)
+        {
+            if (Sfx != null) Sfx.PlayHurt();
+            if (Shake != null) Shake.AddTrauma(0.5f);
+            if (HitStop != null) HitStop.Request(0.06f, force: true);
+        }
+
+        void OnWaveStarted(int wave)
+        {
+            if (Sfx != null) Sfx.PlayWaveStart();
+        }
+
+        void OnPlayerDied()
+        {
+            if (State == GameState.GameOver) return;
+            SetState(GameState.GameOver);
+            if (Waves != null) Waves.Stop();
+            if (Sfx != null) Sfx.PlayGameOver();
+            CursorLock.Release();
+        }
+
+        void SetState(GameState next)
+        {
+            if (State == next) return;
+            State = next;
+            _stateSince = Time.unscaledTime;
+            StateChanged?.Invoke(next);
+        }
+
+        static bool HasCommandLineFlag(string flag)
+        {
+            foreach (string arg in Environment.GetCommandLineArgs())
+                if (string.Equals(arg, flag, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+    }
+}
