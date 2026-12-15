@@ -63,12 +63,12 @@ namespace BuppaFes.UI
         float _fpsSmoothed = 60f;
         float _fpsRefresh;
         Game _game;
-        Weapon _weapon;
+        WeaponArsenal _weapon;
 
         void Start()
         {
             _game = Game.Instance;
-            _weapon = FindAnyObjectByType<Weapon>();
+            _weapon = FindAnyObjectByType<WeaponArsenal>(); // relays shots of whichever gun is held
             if (_game == null) return;
 
             _game.KillsChanged += OnKills;
