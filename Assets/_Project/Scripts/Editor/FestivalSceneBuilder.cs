@@ -138,29 +138,30 @@ namespace BuppaFes.Editor
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, path);
 
-            // Warm the whole picture towards gold but keep the night's contrast: a dark sky
-            // multiplied by a strong gold filter turns flat mustard, so the gold lives in the
-            // white balance, the highlights (bloom) and the screen edges (vignette).
+            // Warm the picture towards gold but keep the night, the robots and the crosshair
+            // readable: a strong gold filter or gold bloom turns the whole frame into one yellow
+            // smear (M1 screenshot), so the gold is a light warm shift, a slightly hotter bloom on
+            // what already glows, and a gold rim at the screen edges that leaves the centre clear.
             WhiteBalance white = profile.Add<WhiteBalance>(true);
-            white.temperature.Override(38f);
-            white.tint.Override(8f);
+            white.temperature.Override(14f);
+            white.tint.Override(3f);
 
             ColorAdjustments color = profile.Add<ColorAdjustments>(true);
-            color.colorFilter.Override(new Color(1f, 0.95f, 0.84f));
-            color.postExposure.Override(0.15f);
-            color.saturation.Override(22f);
-            color.contrast.Override(16f);
+            color.colorFilter.Override(new Color(1f, 0.97f, 0.9f));
+            color.postExposure.Override(0f);
+            color.saturation.Override(14f);
+            color.contrast.Override(12f);
 
             Bloom bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(0.9f);
-            bloom.intensity.Override(1.9f);
-            bloom.scatter.Override(0.7f);
-            bloom.tint.Override(new Color(1f, 0.82f, 0.45f));
+            bloom.threshold.Override(1.1f);
+            bloom.intensity.Override(0.95f);
+            bloom.scatter.Override(0.55f);
+            bloom.tint.Override(new Color(1f, 0.88f, 0.62f));
 
             Vignette vignette = profile.Add<Vignette>(true);
-            vignette.color.Override(new Color(1f, 0.62f, 0.08f));
-            vignette.intensity.Override(0.42f);
-            vignette.smoothness.Override(0.6f);
+            vignette.color.Override(new Color(1f, 0.6f, 0.1f));
+            vignette.intensity.Override(0.24f);
+            vignette.smoothness.Override(0.42f);
 
             foreach (VolumeComponent c in profile.components)
             {
