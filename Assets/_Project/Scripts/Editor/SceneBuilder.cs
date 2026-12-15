@@ -48,6 +48,7 @@ namespace BuppaFes.Editor
             BuildSystems(p);
             BuildHud(p);
             WeaponRigBuilder.Build(p);
+            FestivalSceneBuilder.Build(p);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -361,7 +362,7 @@ namespace BuppaFes.Editor
             sfx.Shell.Volume = 0.45f;
             sfx.Hurt.Clips = Clips("sfx_hurt");
             sfx.WaveStart.Clips = Clips("sfx_wave_start");
-            sfx.GameOver.Clips = Clips("sfx_game_over");
+            sfx.GameOver.Clips = Clips("Library/sfx_event_gameover_01");
             EditorUtility.SetDirty(sfx);
         }
 

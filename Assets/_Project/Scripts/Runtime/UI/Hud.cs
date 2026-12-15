@@ -2,6 +2,7 @@ using BuppaFes.Combat;
 using BuppaFes.Core;
 using BuppaFes.Enemies;
 using BuppaFes.Player;
+using BuppaFes.Scoring;
 using BuppaFes.Waves;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -194,7 +195,7 @@ namespace BuppaFes.UI
 
         void OnKills(int kills)
         {
-            if (killsText != null) killsText.text = kills.ToString();
+            if (killsText != null) killsText.text = NumberText.Get(kills);
             if (kills > 0) _killPunch = 1f;
         }
 
@@ -217,15 +218,13 @@ namespace BuppaFes.UI
             switch (state)
             {
                 case GameState.Ready:
-                    SetMessage("BUPPA FES", "CLICK  /  PRESS (A) TO START\n\nMOVE  WASD / L-STICK      LOOK  MOUSE / R-STICK\nSHOOT  HOLD L-CLICK / RT      JUMP  SPACE / (A)");
+                    SetMessage("BUPPA FES", "CLICK  /  PRESS (A) TO START\n\nMOVE  WASD / L-STICK      LOOK  MOUSE / R-STICK\nSHOOT  HOLD L-CLICK / RT      JUMP  SPACE / (A)\nMATSURI BOMB (WHEN THE GAUGE IS FULL)  R-CLICK / LT");
                     break;
                 case GameState.Paused:
                     SetMessage("PAUSED", "CLICK  /  PRESS (A) TO RESUME");
                     break;
                 case GameState.GameOver:
-                    int wave = _game != null && _game.Waves != null ? _game.Waves.Wave : 0;
-                    int kills = _game != null ? _game.Kills : 0;
-                    SetMessage("GAME OVER", $"KILLS  {kills}      WAVE  {wave}\n\nCLICK  /  PRESS (A)  TO PLAY AGAIN");
+                    messageGroup.alpha = 0f; // the result screen takes over
                     break;
                 default:
                     messageGroup.alpha = 0f;
