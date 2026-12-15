@@ -104,8 +104,11 @@ tako queue $U -batchmode -quit -projectPath $P -logFile Logs/mac.log -executeMet
 var st = InputSystem.settings;
 st.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
 st.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.W));
+var keyboard = InputSystem.AddDevice<Keyboard>();   // 終わったら InputSystem.RemoveDevice
+InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
 InputSystem.QueueStateEvent(InputSystem.AddDevice<Gamepad>(), new GamepadState { rightTrigger = 1f });
 ```
+
+キーボードも `Keyboard.current` を使わず、設定を変えた後に足したものへ入れる。もとのキーボードは、フォーカスのないまま Play に入った時点で無効にされていて、設定を `IgnoreFocus` に変えても有効に戻らない（入れたイベントは捨てられる）。
 
 マウス視点はカーソルがロックされているときだけ効く（ウィンドウのないバッチモードではロックできない）。
