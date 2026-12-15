@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using BuppaFes.Core;
+using BuppaFes.Enemies;
 using BuppaFes.UI.Menus;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -15,7 +16,7 @@ namespace BuppaFes.Diagnostics
     /// The page drives it with <c>unityInstance.SendMessage("WebBench", method, arg)</c>:</para>
     /// <list type="bullet">
     /// <item><c>Horde "150"</c>: keep at least that many robots alive (topped up in a ring around the
-    /// arena) and keep the player alive, so a full-load scene can be measured for as long as needed.
+    /// arena, every kind mixed in, boss included) and keep the player alive, so a full-load scene can be measured for as long as needed.
     /// <c>"0"</c> stops.</item>
     /// <item><c>Quality "Low" | "Medium" | "High"</c>: same as picking it in the settings menu.</item>
     /// </list>
@@ -115,6 +116,26 @@ namespace BuppaFes.Diagnostics
             Debug.Log($"[WebBench] screenshot {path}");
         }
 
+        /// <summary>
+        /// Keeps <see cref="_horde"/> robots alive in the same mix a late wave brings: one boss,
+        /// a tenth drum tanks, a fifth chargers, the rest grunts.
+        /// </summary>
+        void TopUpHorde(Game game)
+        {
+            EnemySwarm swarm = game.Enemies.Swarm;
+            if (swarm.CountOf(EnemyKind.Boss) == 0) game.Waves.LaunchBoss();
+            TopUp(game, swarm, EnemyKind.Deka, _horde / 10);
+            TopUp(game, swarm, EnemyKind.Dash, _horde / 5);
+            int missing = _horde - game.Enemies.AliveCount;
+            if (missing > 0) game.Waves.SpawnBurst(missing, EnemyKind.Zako);
+        }
+
+        static void TopUp(Game game, EnemySwarm swarm, EnemyKind kind, int target)
+        {
+            int missing = target - swarm.CountOf(kind);
+            if (missing > 0) game.Waves.SpawnBurst(missing, kind);
+        }
+
         static string Arg(string[] args, string name)
         {
             int i = Array.IndexOf(args, name);
@@ -157,8 +178,7 @@ namespace BuppaFes.Diagnostics
             }
             if (_horde > 0 && game != null && game.State == GameState.Playing)
             {
-                int missing = _horde - game.Enemies.AliveCount;
-                if (missing > 0) game.Waves.SpawnBurst(missing);
+                TopUpHorde(game);
                 game.PlayerHealth.Health.Heal(game.PlayerHealth.Max);
             }
 
