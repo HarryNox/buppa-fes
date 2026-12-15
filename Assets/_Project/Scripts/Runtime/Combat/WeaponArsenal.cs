@@ -54,6 +54,20 @@ namespace BuppaFes.Combat
 
         public Weapon Get(WeaponKind kind) => weapons[(int)kind];
 
+        /// <summary>Fire-rate multiplier for every gun (fever).</summary>
+        public float FireRateMultiplier
+        {
+            get => _fireRateMultiplier;
+            set
+            {
+                _fireRateMultiplier = Mathf.Max(0.1f, value);
+                foreach (Weapon w in weapons)
+                    if (w != null) w.FireRateMultiplier = _fireRateMultiplier;
+            }
+        }
+
+        float _fireRateMultiplier = 1f;
+
         void Awake()
         {
             Loadout = new WeaponLoadout(duration, warningTime);

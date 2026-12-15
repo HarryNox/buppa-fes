@@ -45,6 +45,9 @@ namespace BuppaFes.Combat
             set => fireRate = Mathf.Max(0.1f, value);
         }
 
+        /// <summary>Festival fever speeds every gun up (1 = normal).</summary>
+        public float FireRateMultiplier { get; set; } = 1f;
+
         public int ShotsFired { get; private set; }
 
         public Transform Muzzle => muzzle;
@@ -76,7 +79,7 @@ namespace BuppaFes.Combat
                 ShotsFired++;
                 shots++;
                 Fired?.Invoke();
-                _cooldown += 1f / Mathf.Max(0.1f, fireRate);
+                _cooldown += 1f / Mathf.Max(0.1f, fireRate * FireRateMultiplier);
             }
             if (_cooldown < 0f) _cooldown = 0f;
         }

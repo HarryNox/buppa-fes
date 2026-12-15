@@ -20,6 +20,7 @@ namespace BuppaFes.Player
         InputAction _confirmMouse;
         InputAction _confirmOther;
         InputAction _restart;
+        InputAction _bomb;
 
         public Vector2 Move { get; private set; }
         /// <summary>Mouse movement this frame, in pixels.</summary>
@@ -34,6 +35,8 @@ namespace BuppaFes.Player
         public bool ConfirmPressed { get; private set; }
         public bool ConfirmFromMouse { get; private set; }
         public bool RestartPressed { get; private set; }
+        /// <summary>Matsuri bomb (right click / left trigger).</summary>
+        public bool BombPressed { get; private set; }
         /// <summary>True when the most recent input came from a gamepad (used for aim-assist tuning).</summary>
         public bool UsingGamepad { get; private set; }
 
@@ -77,6 +80,10 @@ namespace BuppaFes.Player
             _restart.AddBinding("<Mouse>/leftButton");
             _restart.AddBinding("<Gamepad>/buttonSouth");
             _restart.AddBinding("<Gamepad>/start");
+
+            _bomb = new InputAction("Bomb", InputActionType.Button);
+            _bomb.AddBinding("<Mouse>/rightButton");
+            _bomb.AddBinding("<Gamepad>/leftTrigger");
         }
 
         void OnEnable()
@@ -88,7 +95,7 @@ namespace BuppaFes.Player
         {
             foreach (InputAction a in All()) a.Disable();
             Move = LookPointerDelta = LookStick = Vector2.zero;
-            FireHeld = JumpPressed = JumpHeld = PausePressed = ConfirmPressed = ConfirmFromMouse = RestartPressed = false;
+            FireHeld = JumpPressed = JumpHeld = PausePressed = ConfirmPressed = ConfirmFromMouse = RestartPressed = BombPressed = false;
         }
 
         void OnDestroy()
@@ -108,6 +115,7 @@ namespace BuppaFes.Player
             ConfirmFromMouse = _confirmMouse.WasPressedThisFrame();
             ConfirmPressed = ConfirmFromMouse || _confirmOther.WasPressedThisFrame();
             RestartPressed = _restart.WasPressedThisFrame();
+            BombPressed = _bomb.WasPressedThisFrame();
 
             InputDevice last = LastDevice(_move, _fire, _lookStick, _lookPointer, _jump);
             if (last is Gamepad) UsingGamepad = true;
@@ -131,6 +139,6 @@ namespace BuppaFes.Player
             return best;
         }
 
-        InputAction[] All() => new[] { _move, _lookPointer, _lookStick, _fire, _jump, _pause, _confirmMouse, _confirmOther, _restart };
+        InputAction[] All() => new[] { _move, _lookPointer, _lookStick, _fire, _jump, _pause, _confirmMouse, _confirmOther, _restart, _bomb };
     }
 }
