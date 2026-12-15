@@ -1,4 +1,5 @@
 using System;
+using BuppaFes.Arena;
 using BuppaFes.Core;
 using BuppaFes.Enemies;
 using UnityEngine;
@@ -6,9 +7,10 @@ using UnityEngine;
 namespace BuppaFes.Waves
 {
     /// <summary>
-    /// Turns <see cref="WaveDirector"/> decisions into enemies: packs of robots that pour in from
-    /// the four sides of the plaza, and a boss that drops out of the sky every few waves (it is far
-    /// too tall for the gates).
+    /// Turns <see cref="WaveDirector"/> decisions into enemies: packs of robots that appear at the
+    /// spawn points outside the arena's eight gates (<see cref="ArenaLayout"/>) and march in along the
+    /// paths, and a boss that drops out of the sky every few waves (it is far too tall for the gates).
+    /// Without an arena in the scene, packs appear on a ring inside the plaza instead.
     /// </summary>
     public sealed class WaveSpawner : MonoBehaviour
     {
@@ -18,11 +20,15 @@ namespace BuppaFes.Waves
         [SerializeField] EnemySystem enemies;
 
         [Header("Placement")]
+        [Tooltip("Ring the packs appear on when the scene has no ArenaLayout (and for SpawnBurst).")]
         [SerializeField] float spawnRadius = 25.5f;
         [SerializeField] float packSpread = 3.2f;
+        [Tooltip("Sideways scatter of a pack on its path outside a gate (m).")]
+        [SerializeField] float laneSpread = 1.8f;
         [SerializeField] Vector2Int packSize = new Vector2Int(5, 10);
-        [Tooltip("Random angle (degrees) added to the four gate directions.")]
+        [Tooltip("Without an arena: random angle (degrees) added to the four sides.")]
         [SerializeField] float gateJitter = 35f;
+        [Tooltip("A gate this close to the player is skipped, so robots never pop out right beside them.")]
         [SerializeField] float minDistanceFromPlayer = 9f;
 
         [Header("Boss drop")]
@@ -43,6 +49,7 @@ namespace BuppaFes.Waves
         public event Action<int> BossIncoming;
 
         float _packAngle;
+        int _packGate;
         int _packLeft;
 
         void Awake()
@@ -79,7 +86,8 @@ namespace BuppaFes.Waves
             {
                 EnemyKind kind = Director.TakeKind(UnityEngine.Random.value);
                 int variant = kind == EnemyKind.Zako ? UnityEngine.Random.Range(0, enemies.VariantCount) : 0;
-                if (enemies.Spawn(kind, NextSpawnPoint(), variant, DirectorTag, true, speed) < 0)
+                Vector3 p = NextSpawnPoint(out Vector3 lane);
+                if (enemies.Spawn(kind, p, lane, variant, DirectorTag, true, speed) < 0)
                 {
                     // Pool exhausted: report it so the wave can still finish.
                     Director.NotifyKilled();
@@ -163,8 +171,32 @@ namespace BuppaFes.Waves
             return p;
         }
 
-        Vector3 NextSpawnPoint()
+        Vector3 NextSpawnPoint(out Vector3 lane)
         {
+            ArenaLayout arena = ArenaLayout.Instance;
+            if (arena != null && arena.SpawnCount > 0)
+            {
+                if (_packLeft <= 0)
+                {
+                    _packLeft = UnityEngine.Random.Range(packSize.x, packSize.y + 1);
+                    _packGate = UnityEngine.Random.Range(0, arena.SpawnCount);
+                    // Never out of the gate the player is standing in: take the one across the plaza.
+                    if (arena.GateCount > 0 && Vector3.Distance(PlayerPosition(), Flat(arena.Gate(_packGate).position)) < minDistanceFromPlayer)
+                    {
+                        Vector3 sp = arena.Spawn(_packGate).position;
+                        _packGate = arena.NearestSpawn(Mathf.Atan2(-sp.x, -sp.z) * Mathf.Rad2Deg);
+                    }
+                }
+                _packLeft--;
+
+                Vector3 spawn = Flat(arena.Spawn(_packGate).position);
+                lane = spawn.sqrMagnitude > 1e-4f ? spawn.normalized : Vector3.forward;
+                Vector3 side = new Vector3(lane.z, 0f, -lane.x);
+                // Strung out down the path, most of the pack behind the first robot.
+                return spawn + lane * UnityEngine.Random.Range(0f, packSpread * 2f) + side * UnityEngine.Random.Range(-laneSpread, laneSpread);
+            }
+
+            lane = Vector3.zero;
             if (_packLeft <= 0)
             {
                 _packLeft = UnityEngine.Random.Range(packSize.x, packSize.y + 1);
@@ -179,6 +211,8 @@ namespace BuppaFes.Waves
             Vector2 jitter = UnityEngine.Random.insideUnitCircle * packSpread;
             return AngleToPoint(_packAngle, spawnRadius) + new Vector3(jitter.x, 0f, jitter.y);
         }
+
+        static Vector3 Flat(Vector3 p) => new Vector3(p.x, 0f, p.z);
 
         static Vector3 AngleToPoint(float degrees, float radius)
         {

@@ -17,6 +17,10 @@ namespace BuppaFes.Enemies
         [Header("Arena")]
         [Tooltip("Enemy centres are kept inside this radius around the origin (big enemies a bit further in).")]
         public float ArenaRadius;
+        [Tooltip("Enemies may start this far out (the spawn points outside the gates) and walk in along a lane.")]
+        public float OuterRadius;
+        [Tooltip("Half width of the path an entering enemy keeps to until it is inside the arena (clears the stalls).")]
+        public float LaneHalfWidth;
 
         [Header("Movement")]
         [Range(0f, 0.9f)] public float SpeedJitter;
@@ -58,6 +62,8 @@ namespace BuppaFes.Enemies
         public static SwarmSettings Default => new SwarmSettings
         {
             ArenaRadius = 27f,
+            OuterRadius = 50f,
+            LaneHalfWidth = 2.2f,
             SpeedJitter = 0.3f,
             Acceleration = 9f,
             SpawnTime = 0.35f,
@@ -117,6 +123,9 @@ namespace BuppaFes.Enemies
         public float LiftSpeed;
         /// <summary>Distance travelled; drives walk cycles and wheel spin.</summary>
         public float Stride;
+        /// <summary>Still outside the arena, walking in along <see cref="Lane"/> (unit vector from the centre out through the gate).</summary>
+        public bool Entering;
+        public Vector3 Lane;
     }
 
     /// <summary>
@@ -171,7 +180,7 @@ namespace BuppaFes.Enemies
             _rng = new System.Random(seed);
 
             _cellSize = Mathf.Max(0.5f, settings.SeparationRadius);
-            float extent = Mathf.Max(1f, settings.ArenaRadius) + 2f;
+            float extent = Mathf.Max(1f, Mathf.Max(settings.ArenaRadius, settings.OuterRadius)) + 2f;
             _gridDim = Mathf.CeilToInt(extent * 2f / _cellSize) + 1;
             _gridOrigin = -extent;
             _cellStart = new int[_gridDim * _gridDim];
@@ -200,6 +209,15 @@ namespace BuppaFes.Enemies
 
         /// <returns>The slot id, or -1 when the swarm is full.</returns>
         public int Spawn(Vector3 position, int variant = 0, int tag = 0, EnemyKind kind = EnemyKind.Zako,
+            float speedScale = 1f, float hpScale = 1f) =>
+            Spawn(position, Vector3.zero, variant, tag, kind, speedScale, hpScale);
+
+        /// <summary>
+        /// Spawn, possibly outside the arena: with a non-zero <paramref name="lane"/> (the direction from the
+        /// centre out through an entrance) the enemy starts where it is put, up to <see cref="SwarmSettings.OuterRadius"/>,
+        /// and walks in along that lane before it joins the fight. Bosses ignore the lane.
+        /// </summary>
+        public int Spawn(Vector3 position, Vector3 lane, int variant = 0, int tag = 0, EnemyKind kind = EnemyKind.Zako,
             float speedScale = 1f, float hpScale = 1f)
         {
             if (_freeCount == 0) return -1;
@@ -211,10 +229,15 @@ namespace BuppaFes.Enemies
             Vector3 toCenter = -position;
             float heading = toCenter.sqrMagnitude > 1e-4f ? Mathf.Atan2(toCenter.x, toCenter.z) * Mathf.Rad2Deg : 0f;
             float hp = Mathf.Max(0.01f, stats.MaxHp * Mathf.Max(0.01f, hpScale));
+            lane.y = 0f;
+            bool entering = kind != EnemyKind.Boss && lane.sqrMagnitude > 1e-4f &&
+                            position.sqrMagnitude > ArenaLimit(stats.BodyRadius) * ArenaLimit(stats.BodyRadius);
 
             _states[id] = new EnemyState
             {
-                Position = ClampToArena(position, stats.BodyRadius),
+                Position = entering ? ClampToLane(ClampToOuter(position), lane.normalized) : ClampToArena(position, stats.BodyRadius),
+                Entering = entering,
+                Lane = entering ? lane.normalized : Vector3.zero,
                 Hp = hp,
                 MaxHp = hp,
                 Speed = stats.MoveSpeed * jitter * Mathf.Max(0f, speedScale),
@@ -375,9 +398,10 @@ namespace BuppaFes.Enemies
                 {
                     case EnemyMode.Walk:
                         if (spawning) break;
-                        desired = toN * s.Speed;
+                        // Outside the arena: follow the lane inwards, not a beeline through the stalls.
+                        desired = (s.Entering ? -s.Lane : toN) * s.Speed;
                         if (!EnemyKinds.IsBig(s.Kind)) desired += Separation(id, s.Position, sepR, sepR2) * Settings.SeparationStrength;
-                        if (s.Kind == EnemyKind.Dash)
+                        if (s.Kind == EnemyKind.Dash && !s.Entering)
                         {
                             s.ModeTimer -= dt;
                             if (s.ModeTimer <= 0f && dist < Settings.DashTriggerRange && dist > stats.ContactRange)
@@ -429,11 +453,18 @@ namespace BuppaFes.Enemies
                 float fpLen = fromPlayer.magnitude;
                 if (fpLen < minDist && fpLen > 1e-4f) s.Position = playerFlat + fromPlayer / fpLen * minDist;
 
-                Vector3 clamped = ClampToArena(s.Position, stats.BodyRadius);
+                if (s.Entering)
+                {
+                    // In through the gate; from then on the arena fence holds as usual.
+                    float limit = ArenaLimit(stats.BodyRadius);
+                    if (s.Position.x * s.Position.x + s.Position.z * s.Position.z <= limit * limit) s.Entering = false;
+                    else s.Position = ClampToLane(ClampToOuter(s.Position), s.Lane);
+                }
+                Vector3 clamped = s.Entering ? s.Position : ClampToArena(s.Position, stats.BodyRadius);
                 if (s.Mode == EnemyMode.Charge && (clamped - s.Position).sqrMagnitude > 1e-6f) BeginRecover(ref s); // hit the fence
                 s.Position = clamped;
 
-                Vector3 face = s.Mode == EnemyMode.Windup || s.Mode == EnemyMode.Charge ? s.ChargeDir : toN;
+                Vector3 face = s.Mode == EnemyMode.Windup || s.Mode == EnemyMode.Charge ? s.ChargeDir : s.Entering ? -s.Lane : toN;
                 if (face.sqrMagnitude > 1e-6f)
                 {
                     float targetHeading = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg;
@@ -581,10 +612,32 @@ namespace BuppaFes.Enemies
             }
         }
 
+        float ArenaLimit(float bodyRadius) => Settings.ArenaRadius - Mathf.Max(0f, bodyRadius - 0.7f);
+
+        Vector3 ClampToOuter(Vector3 p)
+        {
+            p.y = 0f;
+            float r = Mathf.Max(Settings.ArenaRadius, Settings.OuterRadius);
+            float m2 = p.x * p.x + p.z * p.z;
+            if (m2 > r * r) p *= r / Mathf.Sqrt(m2);
+            return p;
+        }
+
+        /// <summary>Keep an entering enemy within <see cref="SwarmSettings.LaneHalfWidth"/> of its lane's centre line.</summary>
+        Vector3 ClampToLane(Vector3 p, Vector3 lane)
+        {
+            float along = p.x * lane.x + p.z * lane.z;
+            Vector3 side = p - lane * along;
+            side.y = 0f;
+            float w = Settings.LaneHalfWidth;
+            if (w > 0f && side.sqrMagnitude > w * w) side *= w / side.magnitude;
+            return lane * along + side;
+        }
+
         Vector3 ClampToArena(Vector3 p, float bodyRadius)
         {
             p.y = 0f;
-            float r = Settings.ArenaRadius - Mathf.Max(0f, bodyRadius - 0.7f);
+            float r = ArenaLimit(bodyRadius);
             float m2 = p.x * p.x + p.z * p.z;
             if (m2 > r * r)
             {

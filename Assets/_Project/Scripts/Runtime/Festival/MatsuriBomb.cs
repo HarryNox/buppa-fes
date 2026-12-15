@@ -185,7 +185,7 @@ namespace BuppaFes.Festival
             _strike = BombStrike.Begin(enemies);
             TargetsAtBurst = BombStrike.CountTargets(enemies);
             // The front runs until it has crossed the whole plaza (or the reach, if smaller).
-            float arena = enemies != null ? enemies.Settings.ArenaRadius : 27f;
+            float arena = enemies != null ? Mathf.Max(enemies.Settings.ArenaRadius, enemies.Settings.OuterRadius) : 50f; // robots still on the paths too
             _maxDist = Mathf.Min(reach, arena + new Vector2(player.x, player.z).magnitude + 2f);
 
             if (fx != null) fx.Shockwave(player, Mathf.Max(_maxDist, 26f));

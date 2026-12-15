@@ -179,11 +179,17 @@ namespace BuppaFes.Enemies
         /// <param name="hpScale">Difficulty multiplier on hit points.</param>
         /// <returns>The enemy id, or -1 if the pool is full.</returns>
         public int Spawn(EnemyKind kind, Vector3 position, int variant = 0, int tag = 0, bool puff = true,
+            float speedScale = 1f, float hpScale = 1f) =>
+            Spawn(kind, position, Vector3.zero, variant, tag, puff, speedScale, hpScale);
+
+        /// <param name="lane">Direction from the centre out through the entrance the enemy walks in by
+        /// (zero: appear inside the arena). See <see cref="EnemySwarm.Spawn(Vector3, Vector3, int, int, EnemyKind, float, float)"/>.</param>
+        public int Spawn(EnemyKind kind, Vector3 position, Vector3 lane, int variant = 0, int tag = 0, bool puff = true,
             float speedScale = 1f, float hpScale = 1f)
         {
             int variants = _renderer.HasKind(kind) ? _renderer.VariantCount(kind) : 1;
             variant = Mathf.Clamp(variant, 0, variants - 1);
-            int id = Swarm.Spawn(position, variant, tag, kind, speedScale, hpScale);
+            int id = Swarm.Spawn(position, lane, variant, tag, kind, speedScale, hpScale);
             if (id < 0) return -1;
 
             _flashUntil[id] = 0f;

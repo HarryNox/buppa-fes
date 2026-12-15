@@ -257,5 +257,47 @@ namespace BuppaFes.Tests
             Assert.AreEqual(boss, hit);
             Assert.AreEqual(s.Boss.HitRadius, swarm.HitRadius(boss));
         }
+
+        [Test]
+        public void EnemiesFromOutsideWalkInAlongTheirLaneThenStayInTheArena()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(2, s);
+            // Outside the north gate, off the path's centre line, player off to the east of the plaza.
+            int id = swarm.Spawn(new Vector3(1.5f, 0f, 46f), Vector3.forward);
+            int inside = swarm.Spawn(new Vector3(0f, 0f, 46f));
+            Assert.IsTrue(swarm.Get(id).Entering);
+            Assert.AreEqual(46f, swarm.Get(id).Position.z, 1e-3f, "starts where it was put, past the fence");
+            Assert.LessOrEqual(swarm.Get(inside).Position.magnitude, s.ArenaRadius + 1e-3f, "no lane: clamped inside as before");
+
+            var contacts = new List<int>();
+            Vector3 player = new Vector3(20f, 0f, 0f);
+            float maxSide = 0f;
+            for (int i = 0; i < 600 && swarm.Get(id).Entering; i++)
+            {
+                swarm.Step(1f / 60f, player, contacts);
+                maxSide = Mathf.Max(maxSide, Mathf.Abs(swarm.Get(id).Position.x));
+            }
+            Assert.IsFalse(swarm.Get(id).Entering, "made it through the gate");
+            Assert.LessOrEqual(maxSide, s.LaneHalfWidth + 1e-3f, "kept to the path instead of cutting the corner through the stalls");
+
+            for (int i = 0; i < 600; i++) swarm.Step(1f / 60f, player, contacts);
+            Assert.LessOrEqual(new Vector2(swarm.Get(id).Position.x, swarm.Get(id).Position.z).magnitude, s.ArenaRadius + 1e-3f);
+            Assert.Less(Vector3.Distance(swarm.Get(id).Position, player), 3f, "then chases the player like everyone else");
+        }
+
+        [Test]
+        public void KnockbackCannotThrowAnEnteringEnemyOffItsPath()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(1, s);
+            int id = swarm.Spawn(new Vector3(0f, 0f, 44f), Vector3.forward);
+            swarm.ApplyDamage(id, 0.1f, new Vector3(30f, 0f, 0f));
+            var contacts = new List<int>();
+            for (int i = 0; i < 30; i++) swarm.Step(1f / 60f, Vector3.zero, contacts);
+            Assert.IsTrue(swarm.Get(id).Entering);
+            Assert.LessOrEqual(Mathf.Abs(swarm.Get(id).Position.x), s.LaneHalfWidth + 1e-3f);
+            Assert.LessOrEqual(swarm.Get(id).Position.magnitude, s.OuterRadius + 1e-3f);
+        }
     }
 }

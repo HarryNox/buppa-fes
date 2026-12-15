@@ -339,7 +339,7 @@ namespace BuppaFes.Festival
             _framePulse = Mathf.MoveTowards(_framePulse, 0f, dt * 3.5f);
 
             if (goldFrame != null)
-                goldFrame.color = new Color(Gold.r, Gold.g, Gold.b, _feverAlpha * (0.45f + 0.4f * _framePulse));
+                goldFrame.color = new Color(Gold.r, Gold.g, Gold.b, _feverAlpha * (0.28f + 0.4f * _framePulse));
             SetAlpha(feverTagGroup, _feverAlpha);
             if (feverTimerFill != null)
             {

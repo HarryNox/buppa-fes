@@ -51,6 +51,9 @@ namespace BuppaFes.Festival
         [SerializeField] float pauseDuck = 0.35f;
         [SerializeField] float bombDuck = 0.45f;
         [SerializeField] float gameOverFade = 1.5f;
+        [Tooltip("Seconds after the fall before the result theme starts (lets the game-over sting play).")]
+        [SerializeField] float resultDelay = 2.6f;
+        [SerializeField] float resultFadeIn = 1.2f;
 
         /// <summary>Tests swap in an in-memory store so they never touch the player's real record.</summary>
         public static IScoreStorage StorageOverride;
@@ -216,7 +219,9 @@ namespace BuppaFes.Festival
                 case GameState.GameOver:
                     if (festivalAudio != null) festivalAudio.SetPaused(false);
                     Meter.EndFever();
-                    if (music != null) music.Stop(gameOverFade);
+                    // Battle music fades under the game-over sting; the result theme comes in
+                    // as the result panel lands.
+                    if (music != null) music.Play(MusicCue.Result, resultFadeIn, resultDelay, gameOverFade);
                     EndRun();
                     break;
             }
