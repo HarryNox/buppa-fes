@@ -124,12 +124,103 @@ namespace BuppaFes.Tests
             WaveSettings s = WaveSettings.Default;
             for (int w = 1; w < 30; w++)
             {
-                Assert.GreaterOrEqual(WaveDirector.CountForWave(s, w + 1), WaveDirector.CountForWave(s, w));
+                // Boss waves trade escorts for the boss, so compare regular waves with regular waves.
+                int next = w + 1;
+                while (WaveDirector.IsBossWaveNumber(s, next)) next++;
+                if (!WaveDirector.IsBossWaveNumber(s, w))
+                    Assert.GreaterOrEqual(WaveDirector.CountForWave(s, next), WaveDirector.CountForWave(s, w));
                 Assert.GreaterOrEqual(WaveDirector.ConcurrentForWave(s, w + 1), WaveDirector.ConcurrentForWave(s, w));
                 Assert.LessOrEqual(WaveDirector.ConcurrentForWave(s, w), s.MaxConcurrent);
                 Assert.LessOrEqual(WaveDirector.SpawnRateForWave(s, w), s.MaxSpawnRate);
+                Assert.GreaterOrEqual(WaveDirector.SpeedScaleForWave(s, w + 1), WaveDirector.SpeedScaleForWave(s, w));
+                Assert.LessOrEqual(WaveDirector.SpeedScaleForWave(s, w), s.MaxSpeedScale);
+                Assert.GreaterOrEqual(WaveDirector.DamageScaleForWave(s, w + 1), WaveDirector.DamageScaleForWave(s, w));
+                Assert.LessOrEqual(WaveDirector.DamageScaleForWave(s, w), s.MaxDamageScale);
             }
             Assert.GreaterOrEqual(WaveDirector.ConcurrentForWave(s, 5), 100, "100+ robots on screen by wave 5");
+        }
+
+        [Test]
+        public void KindsArriveOnSchedule()
+        {
+            WaveSettings s = WaveSettings.Default;
+            WaveComposition w1 = WaveDirector.CompositionForWave(s, 1);
+            Assert.Greater(w1.Zako, 0);
+            Assert.AreEqual(0, w1.Dash + w1.Deka + w1.Boss, "wave 1 is grunts only");
+
+            WaveComposition dash = WaveDirector.CompositionForWave(s, s.DashFromWave);
+            Assert.Greater(dash.Dash, 0, "chargers join");
+            WaveComposition deka = WaveDirector.CompositionForWave(s, s.DekaFromWave);
+            Assert.Greater(deka.Deka, 0, "drum tanks join");
+
+            for (int w = 1; w <= 12; w++)
+            {
+                WaveComposition c = WaveDirector.CompositionForWave(s, w);
+                Assert.AreEqual(w % s.BossEvery == 0 ? 1 : 0, c.Boss, $"wave {w}");
+                Assert.LessOrEqual(c.Deka, s.MaxDeka);
+            }
+        }
+
+        [Test]
+        public void TakeKindHandsOutExactlyTheComposition()
+        {
+            WaveSettings s = Small;
+            s.BaseConcurrent = 1000;
+            s.MaxConcurrent = 1000;
+            s.BaseCount = 20;
+            s.DashFromWave = 1;
+            s.DashBase = 7;
+            s.DekaFromWave = 1;
+            s.DekaBase = 3;
+            s.MaxDeka = 10;
+            var d = new WaveDirector(s);
+            d.Start();
+            d.Tick(1.1f, 0);
+
+            WaveComposition c = d.Composition;
+            Assert.AreEqual(30, c.Total);
+            var counts = new int[4];
+            var rng = new System.Random(3);
+            int spawned = 0;
+            for (int guard = 0; guard < 100 && spawned < c.Total; guard++)
+            {
+                int n = d.Tick(1f, 0);
+                for (int i = 0; i < n; i++) counts[(int)d.TakeKind((float)rng.NextDouble())]++;
+                spawned += n;
+            }
+            Assert.AreEqual(c.Zako, counts[0]);
+            Assert.AreEqual(c.Dash, counts[1]);
+            Assert.AreEqual(c.Deka, counts[2]);
+            Assert.AreEqual(0, d.Tick(1f, 0), "no regular spawns beyond the composition");
+        }
+
+        [Test]
+        public void BossWaveDropsTheBossAfterTheDelayAndNeedsItKilled()
+        {
+            WaveSettings s = Small;
+            s.BossEvery = 1;
+            s.BossEscortScale = 0f; // boss only (composition keeps it non-empty)
+            s.BossDelay = 2f;
+            s.BossHpPerBoss = 0.5f;
+            var d = new WaveDirector(s);
+            int cleared = 0;
+            d.WaveCleared += w => cleared = w;
+            d.Start();
+            d.Tick(1.1f, 0);
+
+            Assert.IsTrue(d.IsBossWave);
+            Assert.AreEqual(1, d.TotalThisWave);
+            Assert.IsFalse(d.BossDue, "telegraphed after a delay");
+            Assert.IsFalse(d.TakeBoss());
+            d.Tick(2.1f, 0);
+            Assert.IsTrue(d.BossDue);
+            Assert.AreEqual(1f, d.BossHpScale);
+            Assert.IsTrue(d.TakeBoss());
+            Assert.IsFalse(d.BossDue, "only one boss");
+            Assert.AreEqual(1.5f, d.BossHpScale, 1e-4f, "the next boss is tougher");
+
+            d.NotifyKilled();
+            Assert.AreEqual(1, cleared, "killing the boss clears its wave");
         }
     }
 }
