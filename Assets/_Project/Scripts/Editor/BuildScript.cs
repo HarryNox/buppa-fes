@@ -46,7 +46,8 @@ namespace BuppaFes.Editor
             Debug.Log($"[BuildScript] {target}: {summary.result}, {summary.totalSize / (1024f * 1024f):0.0} MB, " +
                       $"{summary.totalErrors} errors, {summary.totalWarnings} warnings, {summary.totalTime.TotalSeconds:0}s -> {location}");
 
-            if (Application.isBatchMode)
+            // Only a one-shot `-executeMethod` run should quit; a long-lived batch editor driven by tools must survive.
+            if (Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(), "-executeMethod") >= 0)
                 EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
             else if (summary.result != BuildResult.Succeeded)
                 throw new Exception($"Build {target} failed: {summary.result}");
