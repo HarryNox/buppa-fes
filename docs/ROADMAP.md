@@ -114,7 +114,7 @@
 
 1. **難易度調整**：5 分前後で「スカッとした」と感じて終われる曲線。死に方が理不尽でないこと。
 2. **性能確認**：敵 100 体以上・最大演出で 60fps。Win / Mac / WebGL それぞれで実測（ブラウザは Chrome / Safari / Firefox）。
-   - 途中（2026-12-16）：WebGL を Chrome（M4）で実測。中・低は 150 体で 60fps、高は Retina の実ピクセルで 25fps（README の表）。macOS ビルドは起動と表示のみ確認（画面ロック中で fps 未計測）。残り：Windows、Safari / Firefox、macOS の fps、Intel / 内蔵 GPU 級の PC。
+   - 途中（2026-12-16）：M1 の新しい敵を入れた状態で WebGL を Chrome（M4）で実測。中・低は 150 体で 60fps（中の余力は 60 前後まで減った）、高は Retina の実ピクセルで 39fps（README の表）。macOS 版で画質「中」が真っ黒になる不具合を直し、表示を確認（画面ロック中のため fps は参考値）。残り：Windows、Safari / Firefox、macOS の実画面での fps、Intel / 内蔵 GPU 級の PC。
 3. **設定**：マウス感度、パッド感度、音量、画面揺れの強さ（`CameraShake.Intensity`）。
    - 済み（2026-12-16、M2 のメニューと一緒に）：上記に加えて上下反転・BGM／効果音の音量・画質（低・中・高＝MSAA と描画スケール。高解像度の画面では中が既定）・FPS 表示。PlayerPrefs に保存（WebGL は IndexedDB）。
 4. **配布用ビルドと公開**：WebGL（itch.io か GitHub Pages）、Windows（zip）、macOS（.app／署名の扱いを決める）。README に遊び方とダウンロード先。

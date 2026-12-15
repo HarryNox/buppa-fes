@@ -83,6 +83,7 @@ tako queue $U -batchmode -quit -projectPath $P -logFile Logs/mac.log -executeMet
 
 - `BuildScript.BuildWebGL` は WebGL の設定をコードで固定する：ページは `Assets/WebGLTemplates/BuppaFes`（タイトル・読み込み画面・全画面ボタン・16:9 で余白なく収める配置）、gzip 圧縮＋Decompression Fallback（`Content-Encoding` を付けられない GitHub Pages でも起動する）、WebGL 2 のみ、品質レベルはデスクトップと同じ「PC」。
 - 品質レベルを「Mobile」に戻さない。Mobile の URP 設定ではシェーダーのバリアントが変わり、WebGL では照明付きの描画が `GL_INVALID_OPERATION`（影用サンプラーに色テクスチャ）で拒否されて物が消える。
+- `PC_RPAsset` の MSAA（と品質レベル PC の Anti Aliasing）は画質「中」と同じ 2x のままにする。4x で作られたパイプラインを実行中に 2x へ下げると、macOS のプレイヤーでは何も描かれず真っ黒になる（エラーも出ない。テスト `ThePipelineStartsAtTheMediumMsaa` が見張る）。
 - ローカル配信：`python3 Tools/WebGL/serve.py`（GitHub Pages 相当）、`--gzip` で `Content-Encoding: gzip` 付き（itch.io など設定済みのホスト相当）。`http://127.0.0.1:8000/`。
 - URL に `?fps` でブラウザ側のフレームレート表示、`?bench` で計測用の `WebBench`（`unityInstance.SendMessage("WebBench", "Horde", "150")` で敵 150 体を維持、`"Quality", "Low"` で画質切り替え。状態と fps をコンソールに出す）。どちらも付けなければ何も出ない。
 - デスクトップのビルドは `-bench` で同じ計測ができる（自動で開始・敵を維持・`-bench-shot` で HUD 込みの画像を保存・`-bench-quit-after` で終了。画面がロック中でも撮れる）。
