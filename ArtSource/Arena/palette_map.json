@@ -1,0 +1,1325 @@
+{
+ "texture_size": 256,
+ "cell_px": 16,
+ "slots": [
+  "M_Arena_Palette",
+  "M_Arena_Emissive",
+  "M_Arena_Sky"
+ ],
+ "cells": {
+  "navy_deep": {
+   "cell": [
+    0,
+    0
+   ],
+   "hex": "#0b1033",
+   "kind": "opaque",
+   "uv": [
+    0.03125,
+    0.96875
+   ]
+  },
+  "navy": {
+   "cell": [
+    1,
+    0
+   ],
+   "hex": "#1a2460",
+   "kind": "opaque",
+   "uv": [
+    0.09375,
+    0.96875
+   ]
+  },
+  "indigo": {
+   "cell": [
+    2,
+    0
+   ],
+   "hex": "#2b2d6e",
+   "kind": "opaque",
+   "uv": [
+    0.15625,
+    0.96875
+   ]
+  },
+  "dusk_purple": {
+   "cell": [
+    3,
+    0
+   ],
+   "hex": "#4a2f73",
+   "kind": "opaque",
+   "uv": [
+    0.21875,
+    0.96875
+   ]
+  },
+  "mtn_far": {
+   "cell": [
+    4,
+    0
+   ],
+   "hex": "#343a80",
+   "kind": "opaque",
+   "uv": [
+    0.28125,
+    0.96875
+   ]
+  },
+  "mtn_far_lit": {
+   "cell": [
+    5,
+    0
+   ],
+   "hex": "#3d4590",
+   "kind": "opaque",
+   "uv": [
+    0.34375,
+    0.96875
+   ]
+  },
+  "mtn_near": {
+   "cell": [
+    6,
+    0
+   ],
+   "hex": "#1f2352",
+   "kind": "opaque",
+   "uv": [
+    0.40625,
+    0.96875
+   ]
+  },
+  "mtn_near_lit": {
+   "cell": [
+    7,
+    0
+   ],
+   "hex": "#282d63",
+   "kind": "opaque",
+   "uv": [
+    0.46875,
+    0.96875
+   ]
+  },
+  "house_wall": {
+   "cell": [
+    8,
+    0
+   ],
+   "hex": "#56527a",
+   "kind": "opaque",
+   "uv": [
+    0.53125,
+    0.96875
+   ]
+  },
+  "house_wall_lit": {
+   "cell": [
+    9,
+    0
+   ],
+   "hex": "#6a6690",
+   "kind": "opaque",
+   "uv": [
+    0.59375,
+    0.96875
+   ]
+  },
+  "house_roof": {
+   "cell": [
+    10,
+    0
+   ],
+   "hex": "#28263f",
+   "kind": "opaque",
+   "uv": [
+    0.65625,
+    0.96875
+   ]
+  },
+  "house_roof_lit": {
+   "cell": [
+    11,
+    0
+   ],
+   "hex": "#34314f",
+   "kind": "opaque",
+   "uv": [
+    0.71875,
+    0.96875
+   ]
+  },
+  "grass_dark": {
+   "cell": [
+    12,
+    0
+   ],
+   "hex": "#1f4a39",
+   "kind": "opaque",
+   "uv": [
+    0.78125,
+    0.96875
+   ]
+  },
+  "grass": {
+   "cell": [
+    13,
+    0
+   ],
+   "hex": "#2a5e45",
+   "kind": "opaque",
+   "uv": [
+    0.84375,
+    0.96875
+   ]
+  },
+  "grass_light": {
+   "cell": [
+    14,
+    0
+   ],
+   "hex": "#3a7650",
+   "kind": "opaque",
+   "uv": [
+    0.90625,
+    0.96875
+   ]
+  },
+  "moss": {
+   "cell": [
+    15,
+    0
+   ],
+   "hex": "#4a8a55",
+   "kind": "opaque",
+   "uv": [
+    0.96875,
+    0.96875
+   ]
+  },
+  "leaf_dark": {
+   "cell": [
+    0,
+    1
+   ],
+   "hex": "#1d5a3e",
+   "kind": "opaque",
+   "uv": [
+    0.03125,
+    0.90625
+   ]
+  },
+  "leaf": {
+   "cell": [
+    1,
+    1
+   ],
+   "hex": "#2b7a48",
+   "kind": "opaque",
+   "uv": [
+    0.09375,
+    0.90625
+   ]
+  },
+  "leaf_light": {
+   "cell": [
+    2,
+    1
+   ],
+   "hex": "#4ea35d",
+   "kind": "opaque",
+   "uv": [
+    0.15625,
+    0.90625
+   ]
+  },
+  "leaf_pop": {
+   "cell": [
+    3,
+    1
+   ],
+   "hex": "#6cc46a",
+   "kind": "opaque",
+   "uv": [
+    0.21875,
+    0.90625
+   ]
+  },
+  "cedar": {
+   "cell": [
+    4,
+    1
+   ],
+   "hex": "#1e4d3f",
+   "kind": "opaque",
+   "uv": [
+    0.28125,
+    0.90625
+   ]
+  },
+  "cedar_light": {
+   "cell": [
+    5,
+    1
+   ],
+   "hex": "#2c6a52",
+   "kind": "opaque",
+   "uv": [
+    0.34375,
+    0.90625
+   ]
+  },
+  "bark": {
+   "cell": [
+    6,
+    1
+   ],
+   "hex": "#4f3424",
+   "kind": "opaque",
+   "uv": [
+    0.40625,
+    0.90625
+   ]
+  },
+  "bark_light": {
+   "cell": [
+    7,
+    1
+   ],
+   "hex": "#6b4a33",
+   "kind": "opaque",
+   "uv": [
+    0.46875,
+    0.90625
+   ]
+  },
+  "sand": {
+   "cell": [
+    8,
+    1
+   ],
+   "hex": "#e3c491",
+   "kind": "opaque",
+   "uv": [
+    0.53125,
+    0.90625
+   ]
+  },
+  "sand_dark": {
+   "cell": [
+    9,
+    1
+   ],
+   "hex": "#cfa874",
+   "kind": "opaque",
+   "uv": [
+    0.59375,
+    0.90625
+   ]
+  },
+  "sand_light": {
+   "cell": [
+    10,
+    1
+   ],
+   "hex": "#f0d7a8",
+   "kind": "opaque",
+   "uv": [
+    0.65625,
+    0.90625
+   ]
+  },
+  "dirt": {
+   "cell": [
+    11,
+    1
+   ],
+   "hex": "#ad8a62",
+   "kind": "opaque",
+   "uv": [
+    0.71875,
+    0.90625
+   ]
+  },
+  "stone": {
+   "cell": [
+    12,
+    1
+   ],
+   "hex": "#b8b1aa",
+   "kind": "opaque",
+   "uv": [
+    0.78125,
+    0.90625
+   ]
+  },
+  "stone_dark": {
+   "cell": [
+    13,
+    1
+   ],
+   "hex": "#8d8890",
+   "kind": "opaque",
+   "uv": [
+    0.84375,
+    0.90625
+   ]
+  },
+  "stone_light": {
+   "cell": [
+    14,
+    1
+   ],
+   "hex": "#d9d3c9",
+   "kind": "opaque",
+   "uv": [
+    0.90625,
+    0.90625
+   ]
+  },
+  "curb": {
+   "cell": [
+    15,
+    1
+   ],
+   "hex": "#9f9aa3",
+   "kind": "opaque",
+   "uv": [
+    0.96875,
+    0.90625
+   ]
+  },
+  "wood": {
+   "cell": [
+    0,
+    2
+   ],
+   "hex": "#96633b",
+   "kind": "opaque",
+   "uv": [
+    0.03125,
+    0.84375
+   ]
+  },
+  "wood_dark": {
+   "cell": [
+    1,
+    2
+   ],
+   "hex": "#5f3c25",
+   "kind": "opaque",
+   "uv": [
+    0.09375,
+    0.84375
+   ]
+  },
+  "wood_light": {
+   "cell": [
+    2,
+    2
+   ],
+   "hex": "#c99158",
+   "kind": "opaque",
+   "uv": [
+    0.15625,
+    0.84375
+   ]
+  },
+  "wood_pale": {
+   "cell": [
+    3,
+    2
+   ],
+   "hex": "#e2b77d",
+   "kind": "opaque",
+   "uv": [
+    0.21875,
+    0.84375
+   ]
+  },
+  "vermilion": {
+   "cell": [
+    4,
+    2
+   ],
+   "hex": "#ea4a2e",
+   "kind": "opaque",
+   "uv": [
+    0.28125,
+    0.84375
+   ]
+  },
+  "vermilion_dark": {
+   "cell": [
+    5,
+    2
+   ],
+   "hex": "#b3321f",
+   "kind": "opaque",
+   "uv": [
+    0.34375,
+    0.84375
+   ]
+  },
+  "red": {
+   "cell": [
+    6,
+    2
+   ],
+   "hex": "#dc2c3c",
+   "kind": "opaque",
+   "uv": [
+    0.40625,
+    0.84375
+   ]
+  },
+  "red_dark": {
+   "cell": [
+    7,
+    2
+   ],
+   "hex": "#9d1d2c",
+   "kind": "opaque",
+   "uv": [
+    0.46875,
+    0.84375
+   ]
+  },
+  "white": {
+   "cell": [
+    8,
+    2
+   ],
+   "hex": "#f7f3eb",
+   "kind": "opaque",
+   "uv": [
+    0.53125,
+    0.84375
+   ]
+  },
+  "cream": {
+   "cell": [
+    9,
+    2
+   ],
+   "hex": "#fff0cf",
+   "kind": "opaque",
+   "uv": [
+    0.59375,
+    0.84375
+   ]
+  },
+  "canvas": {
+   "cell": [
+    10,
+    2
+   ],
+   "hex": "#f1e7d3",
+   "kind": "opaque",
+   "uv": [
+    0.65625,
+    0.84375
+   ]
+  },
+  "black": {
+   "cell": [
+    11,
+    2
+   ],
+   "hex": "#1d1a23",
+   "kind": "opaque",
+   "uv": [
+    0.71875,
+    0.84375
+   ]
+  },
+  "charcoal": {
+   "cell": [
+    12,
+    2
+   ],
+   "hex": "#36313e",
+   "kind": "opaque",
+   "uv": [
+    0.78125,
+    0.84375
+   ]
+  },
+  "grey": {
+   "cell": [
+    13,
+    2
+   ],
+   "hex": "#6d6a77",
+   "kind": "opaque",
+   "uv": [
+    0.84375,
+    0.84375
+   ]
+  },
+  "roof_tile": {
+   "cell": [
+    14,
+    2
+   ],
+   "hex": "#3b3653",
+   "kind": "opaque",
+   "uv": [
+    0.90625,
+    0.84375
+   ]
+  },
+  "roof_tile_light": {
+   "cell": [
+    15,
+    2
+   ],
+   "hex": "#544d70",
+   "kind": "opaque",
+   "uv": [
+    0.96875,
+    0.84375
+   ]
+  },
+  "pink": {
+   "cell": [
+    0,
+    3
+   ],
+   "hex": "#ff5aa8",
+   "kind": "opaque",
+   "uv": [
+    0.03125,
+    0.78125
+   ]
+  },
+  "pink_light": {
+   "cell": [
+    1,
+    3
+   ],
+   "hex": "#ffb6d8",
+   "kind": "opaque",
+   "uv": [
+    0.09375,
+    0.78125
+   ]
+  },
+  "cyan": {
+   "cell": [
+    2,
+    3
+   ],
+   "hex": "#2fd3e6",
+   "kind": "opaque",
+   "uv": [
+    0.15625,
+    0.78125
+   ]
+  },
+  "cyan_light": {
+   "cell": [
+    3,
+    3
+   ],
+   "hex": "#aef1f8",
+   "kind": "opaque",
+   "uv": [
+    0.21875,
+    0.78125
+   ]
+  },
+  "yellow": {
+   "cell": [
+    4,
+    3
+   ],
+   "hex": "#ffd23f",
+   "kind": "opaque",
+   "uv": [
+    0.28125,
+    0.78125
+   ]
+  },
+  "orange": {
+   "cell": [
+    5,
+    3
+   ],
+   "hex": "#ff8a2a",
+   "kind": "opaque",
+   "uv": [
+    0.34375,
+    0.78125
+   ]
+  },
+  "green_pop": {
+   "cell": [
+    6,
+    3
+   ],
+   "hex": "#4fd26a",
+   "kind": "opaque",
+   "uv": [
+    0.40625,
+    0.78125
+   ]
+  },
+  "blue_pop": {
+   "cell": [
+    7,
+    3
+   ],
+   "hex": "#3d7dff",
+   "kind": "opaque",
+   "uv": [
+    0.46875,
+    0.78125
+   ]
+  },
+  "blue_light": {
+   "cell": [
+    8,
+    3
+   ],
+   "hex": "#9fc6ff",
+   "kind": "opaque",
+   "uv": [
+    0.53125,
+    0.78125
+   ]
+  },
+  "purple_pop": {
+   "cell": [
+    9,
+    3
+   ],
+   "hex": "#9b5cff",
+   "kind": "opaque",
+   "uv": [
+    0.59375,
+    0.78125
+   ]
+  },
+  "purple_light": {
+   "cell": [
+    10,
+    3
+   ],
+   "hex": "#cfb3ff",
+   "kind": "opaque",
+   "uv": [
+    0.65625,
+    0.78125
+   ]
+  },
+  "gold": {
+   "cell": [
+    11,
+    3
+   ],
+   "hex": "#e9b43c",
+   "kind": "opaque",
+   "uv": [
+    0.71875,
+    0.78125
+   ]
+  },
+  "water": {
+   "cell": [
+    12,
+    3
+   ],
+   "hex": "#47c4ea",
+   "kind": "opaque",
+   "uv": [
+    0.78125,
+    0.78125
+   ]
+  },
+  "water_deep": {
+   "cell": [
+    13,
+    3
+   ],
+   "hex": "#2389c4",
+   "kind": "opaque",
+   "uv": [
+    0.84375,
+    0.78125
+   ]
+  },
+  "fish_orange": {
+   "cell": [
+    14,
+    3
+   ],
+   "hex": "#ff6a1f",
+   "kind": "opaque",
+   "uv": [
+    0.90625,
+    0.78125
+   ]
+  },
+  "fish_red": {
+   "cell": [
+    15,
+    3
+   ],
+   "hex": "#f23a2a",
+   "kind": "opaque",
+   "uv": [
+    0.96875,
+    0.78125
+   ]
+  },
+  "takoyaki": {
+   "cell": [
+    0,
+    4
+   ],
+   "hex": "#b8722f",
+   "kind": "opaque",
+   "uv": [
+    0.03125,
+    0.71875
+   ]
+  },
+  "sauce": {
+   "cell": [
+    1,
+    4
+   ],
+   "hex": "#5a2a14",
+   "kind": "opaque",
+   "uv": [
+    0.09375,
+    0.71875
+   ]
+  },
+  "apple_red": {
+   "cell": [
+    2,
+    4
+   ],
+   "hex": "#e3172f",
+   "kind": "opaque",
+   "uv": [
+    0.15625,
+    0.71875
+   ]
+  },
+  "ice": {
+   "cell": [
+    3,
+    4
+   ],
+   "hex": "#eef8ff",
+   "kind": "opaque",
+   "uv": [
+    0.21875,
+    0.71875
+   ]
+  },
+  "syrup_red": {
+   "cell": [
+    4,
+    4
+   ],
+   "hex": "#ff3b5c",
+   "kind": "opaque",
+   "uv": [
+    0.28125,
+    0.71875
+   ]
+  },
+  "syrup_blue": {
+   "cell": [
+    5,
+    4
+   ],
+   "hex": "#3aa6ff",
+   "kind": "opaque",
+   "uv": [
+    0.34375,
+    0.71875
+   ]
+  },
+  "syrup_green": {
+   "cell": [
+    6,
+    4
+   ],
+   "hex": "#6ee06e",
+   "kind": "opaque",
+   "uv": [
+    0.40625,
+    0.71875
+   ]
+  },
+  "rope": {
+   "cell": [
+    7,
+    4
+   ],
+   "hex": "#eadcae",
+   "kind": "opaque",
+   "uv": [
+    0.46875,
+    0.71875
+   ]
+  },
+  "mask_white": {
+   "cell": [
+    8,
+    4
+   ],
+   "hex": "#fbf8f2",
+   "kind": "opaque",
+   "uv": [
+    0.53125,
+    0.71875
+   ]
+  },
+  "plush_brown": {
+   "cell": [
+    9,
+    4
+   ],
+   "hex": "#b07a4f",
+   "kind": "opaque",
+   "uv": [
+    0.59375,
+    0.71875
+   ]
+  },
+  "can_silver": {
+   "cell": [
+    10,
+    4
+   ],
+   "hex": "#c9ccd6",
+   "kind": "opaque",
+   "uv": [
+    0.65625,
+    0.71875
+   ]
+  },
+  "box_teal": {
+   "cell": [
+    11,
+    4
+   ],
+   "hex": "#2bb3a0",
+   "kind": "opaque",
+   "uv": [
+    0.71875,
+    0.71875
+   ]
+  },
+  "lantern_red": {
+   "cell": [
+    0,
+    8
+   ],
+   "hex": "#ff3a2a",
+   "kind": "emissive",
+   "uv": [
+    0.03125,
+    0.46875
+   ]
+  },
+  "lantern_orange": {
+   "cell": [
+    1,
+    8
+   ],
+   "hex": "#ff9533",
+   "kind": "emissive",
+   "uv": [
+    0.09375,
+    0.46875
+   ]
+  },
+  "lantern_warm": {
+   "cell": [
+    2,
+    8
+   ],
+   "hex": "#ffd98a",
+   "kind": "emissive",
+   "uv": [
+    0.15625,
+    0.46875
+   ]
+  },
+  "lantern_pink": {
+   "cell": [
+    3,
+    8
+   ],
+   "hex": "#ff6eb4",
+   "kind": "emissive",
+   "uv": [
+    0.21875,
+    0.46875
+   ]
+  },
+  "bulb": {
+   "cell": [
+    4,
+    8
+   ],
+   "hex": "#fff0b3",
+   "kind": "emissive",
+   "uv": [
+    0.28125,
+    0.46875
+   ]
+  },
+  "neon_pink": {
+   "cell": [
+    5,
+    8
+   ],
+   "hex": "#ff2e9a",
+   "kind": "emissive",
+   "uv": [
+    0.34375,
+    0.46875
+   ]
+  },
+  "neon_cyan": {
+   "cell": [
+    6,
+    8
+   ],
+   "hex": "#29f0ff",
+   "kind": "emissive",
+   "uv": [
+    0.40625,
+    0.46875
+   ]
+  },
+  "neon_yellow": {
+   "cell": [
+    7,
+    8
+   ],
+   "hex": "#ffe14d",
+   "kind": "emissive",
+   "uv": [
+    0.46875,
+    0.46875
+   ]
+  },
+  "sign_white": {
+   "cell": [
+    8,
+    8
+   ],
+   "hex": "#fff5e1",
+   "kind": "emissive",
+   "uv": [
+    0.53125,
+    0.46875
+   ]
+  },
+  "sign_yellow": {
+   "cell": [
+    9,
+    8
+   ],
+   "hex": "#ffd34d",
+   "kind": "emissive",
+   "uv": [
+    0.59375,
+    0.46875
+   ]
+  },
+  "sign_pink": {
+   "cell": [
+    10,
+    8
+   ],
+   "hex": "#ffc2df",
+   "kind": "emissive",
+   "uv": [
+    0.65625,
+    0.46875
+   ]
+  },
+  "sign_cyan": {
+   "cell": [
+    11,
+    8
+   ],
+   "hex": "#bdf6ff",
+   "kind": "emissive",
+   "uv": [
+    0.71875,
+    0.46875
+   ]
+  },
+  "window_warm": {
+   "cell": [
+    12,
+    8
+   ],
+   "hex": "#ffc35a",
+   "kind": "emissive",
+   "uv": [
+    0.78125,
+    0.46875
+   ]
+  },
+  "window_orange": {
+   "cell": [
+    13,
+    8
+   ],
+   "hex": "#ff9440",
+   "kind": "emissive",
+   "uv": [
+    0.84375,
+    0.46875
+   ]
+  },
+  "window_cool": {
+   "cell": [
+    14,
+    8
+   ],
+   "hex": "#a6e4ff",
+   "kind": "emissive",
+   "uv": [
+    0.90625,
+    0.46875
+   ]
+  },
+  "e_red": {
+   "cell": [
+    15,
+    8
+   ],
+   "hex": "#ff2e3f",
+   "kind": "emissive",
+   "uv": [
+    0.96875,
+    0.46875
+   ]
+  },
+  "e_white": {
+   "cell": [
+    0,
+    9
+   ],
+   "hex": "#ffffff",
+   "kind": "emissive",
+   "uv": [
+    0.03125,
+    0.40625
+   ]
+  },
+  "e_orange": {
+   "cell": [
+    1,
+    9
+   ],
+   "hex": "#ff7a1a",
+   "kind": "emissive",
+   "uv": [
+    0.09375,
+    0.40625
+   ]
+  },
+  "e_green": {
+   "cell": [
+    2,
+    9
+   ],
+   "hex": "#5ee86e",
+   "kind": "emissive",
+   "uv": [
+    0.15625,
+    0.40625
+   ]
+  },
+  "e_blue": {
+   "cell": [
+    3,
+    9
+   ],
+   "hex": "#3f7dff",
+   "kind": "emissive",
+   "uv": [
+    0.21875,
+    0.40625
+   ]
+  },
+  "e_brown": {
+   "cell": [
+    4,
+    9
+   ],
+   "hex": "#a85a22",
+   "kind": "emissive",
+   "uv": [
+    0.28125,
+    0.40625
+   ]
+  },
+  "e_black": {
+   "cell": [
+    5,
+    9
+   ],
+   "hex": "#2a1f2a",
+   "kind": "emissive",
+   "uv": [
+    0.34375,
+    0.40625
+   ]
+  },
+  "e_purple": {
+   "cell": [
+    6,
+    9
+   ],
+   "hex": "#b06bff",
+   "kind": "emissive",
+   "uv": [
+    0.40625,
+    0.40625
+   ]
+  },
+  "e_gold": {
+   "cell": [
+    7,
+    9
+   ],
+   "hex": "#ffc43d",
+   "kind": "emissive",
+   "uv": [
+    0.46875,
+    0.40625
+   ]
+  },
+  "star": {
+   "cell": [
+    0,
+    12
+   ],
+   "hex": "#ffffff",
+   "kind": "sky",
+   "uv": [
+    0.03125,
+    0.21875
+   ]
+  },
+  "star_warm": {
+   "cell": [
+    1,
+    12
+   ],
+   "hex": "#fff1c9",
+   "kind": "sky",
+   "uv": [
+    0.09375,
+    0.21875
+   ]
+  },
+  "star_blue": {
+   "cell": [
+    2,
+    12
+   ],
+   "hex": "#c9dcff",
+   "kind": "sky",
+   "uv": [
+    0.15625,
+    0.21875
+   ]
+  },
+  "moon": {
+   "cell": [
+    3,
+    12
+   ],
+   "hex": "#fff4cc",
+   "kind": "sky",
+   "uv": [
+    0.21875,
+    0.21875
+   ]
+  },
+  "moon_shade": {
+   "cell": [
+    4,
+    12
+   ],
+   "hex": "#e9dcae",
+   "kind": "sky",
+   "uv": [
+    0.28125,
+    0.21875
+   ]
+  },
+  "moon_halo": {
+   "cell": [
+    5,
+    12
+   ],
+   "hex": "#33397a",
+   "kind": "sky",
+   "uv": [
+    0.34375,
+    0.21875
+   ]
+  },
+  "moon_halo2": {
+   "cell": [
+    6,
+    12
+   ],
+   "hex": "#262c66",
+   "kind": "sky",
+   "uv": [
+    0.40625,
+    0.21875
+   ]
+  }
+ },
+ "sky_gradient": {
+  "rows": [
+   14,
+   15
+  ],
+  "u_horizon": 0.03,
+  "u_zenith": 0.97,
+  "stops": [
+   [
+    "0.00",
+    "#8a4383"
+   ],
+   [
+    "0.07",
+    "#5e3a86"
+   ],
+   [
+    "0.20",
+    "#2e3277"
+   ],
+   [
+    "0.45",
+    "#16205a"
+   ],
+   [
+    "1.00",
+    "#080c28"
+   ]
+  ]
+ }
+}

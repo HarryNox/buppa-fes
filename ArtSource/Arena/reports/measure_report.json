@@ -1,0 +1,2418 @@
+{
+ "parts": {
+  "SM_Arena_Backdrop": {
+   "tris": 3950,
+   "verts": 8146,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -244.0,
+    -244.0,
+    -8.0
+   ],
+   "max": [
+    244.0,
+    244.0,
+    67.503
+   ],
+   "size": [
+    488.0,
+    488.0,
+    75.503
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    18.117,
+    7.711,
+    5.158
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Arena_Ground": {
+   "tris": 6120,
+   "verts": 12360,
+   "materials": [
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -159.945,
+    -159.945,
+    -0.122
+   ],
+   "max": [
+    159.945,
+    159.945,
+    10.049
+   ],
+   "size": [
+    319.89,
+    319.89,
+    10.171
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Arena_SkyDome": {
+   "tris": 1260,
+   "verts": 3124,
+   "materials": [
+    "M_Arena_Sky"
+   ],
+   "min": [
+    -419.744,
+    -419.744,
+    -101.607
+   ],
+   "max": [
+    419.744,
+    419.744,
+    420.0
+   ],
+   "size": [
+    839.488,
+    839.488,
+    521.607
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Bush": {
+   "tris": 40,
+   "verts": 120,
+   "materials": [
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.021,
+    -0.459,
+    -0.056
+   ],
+   "max": [
+    0.717,
+    0.848,
+    0.947
+   ],
+   "size": [
+    1.738,
+    1.306,
+    1.003
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Entrance_Arch": {
+   "tris": 1042,
+   "verts": 2176,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -3.55,
+    -0.55,
+    -0.0
+   ],
+   "max": [
+    3.55,
+    0.55,
+    5.05
+   ],
+   "size": [
+    7.1,
+    1.1,
+    5.05
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.0,
+    0.0,
+    4.01
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Entrance_Torii": {
+   "tris": 634,
+   "verts": 1212,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -4.809,
+    -1.008,
+    -0.0
+   ],
+   "max": [
+    4.809,
+    0.27,
+    5.62
+   ],
+   "size": [
+    9.617,
+    1.279,
+    5.62
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.0,
+    -0.599,
+    1.544
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Fence_7m": {
+   "tris": 112,
+   "verts": 224,
+   "materials": [
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -3.67,
+    -0.07,
+    -0.0
+   ],
+   "max": [
+    3.67,
+    0.07,
+    1.15
+   ],
+   "size": [
+    7.34,
+    0.14,
+    1.15
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Lantern": {
+   "tris": 76,
+   "verts": 144,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -0.215,
+    -0.215,
+    -0.52
+   ],
+   "max": [
+    0.215,
+    0.215,
+    0.0
+   ],
+   "size": [
+    0.43,
+    0.43,
+    0.52
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    -0.0,
+    -0.0,
+    -0.265
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_LanternPole": {
+   "tris": 20,
+   "verts": 40,
+   "materials": [
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -0.09,
+    -0.09,
+    -0.0
+   ],
+   "max": [
+    0.09,
+    0.09,
+    5.26
+   ],
+   "size": [
+    0.18,
+    0.18,
+    5.26
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_LanternPole_Tall": {
+   "tris": 184,
+   "verts": 352,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -0.672,
+    -0.172,
+    -0.0
+   ],
+   "max": [
+    0.672,
+    0.172,
+    9.68
+   ],
+   "size": [
+    1.344,
+    0.344,
+    9.68
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.0,
+    0.0,
+    8.888
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_LanternRow_12m": {
+   "tris": 704,
+   "verts": 1344,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -6.09,
+    -0.215,
+    -0.0
+   ],
+   "max": [
+    6.09,
+    0.215,
+    5.26
+   ],
+   "size": [
+    12.18,
+    0.43,
+    5.26
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    -0.0,
+    0.0,
+    4.457
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_LanternStand": {
+   "tris": 140,
+   "verts": 272,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -0.408,
+    -0.408,
+    -0.0
+   ],
+   "max": [
+    0.408,
+    0.409,
+    2.1
+   ],
+   "size": [
+    0.817,
+    0.817,
+    2.1
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.0,
+    0.0,
+    1.544
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Nobori": {
+   "tris": 126,
+   "verts": 240,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -0.035,
+    -0.035,
+    -0.0
+   ],
+   "max": [
+    0.75,
+    0.035,
+    4.3
+   ],
+   "size": [
+    0.785,
+    0.07,
+    4.3
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.375,
+    0.0,
+    2.8
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Stall_Kakigori": {
+   "tris": 1226,
+   "verts": 2500,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.911,
+    -1.54,
+    -0.0
+   ],
+   "max": [
+    1.911,
+    1.22,
+    3.32
+   ],
+   "size": [
+    3.822,
+    2.76,
+    3.32
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.001,
+    -1.321,
+    2.441
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Stall_Kingyo": {
+   "tris": 979,
+   "verts": 2195,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.911,
+    -1.7,
+    -0.0
+   ],
+   "max": [
+    1.911,
+    1.22,
+    3.32
+   ],
+   "size": [
+    3.822,
+    2.92,
+    3.32
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.043,
+    -1.32,
+    2.477
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Stall_Omen": {
+   "tris": 1191,
+   "verts": 2413,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.911,
+    -1.54,
+    -0.0
+   ],
+   "max": [
+    1.911,
+    1.22,
+    3.32
+   ],
+   "size": [
+    3.822,
+    2.76,
+    3.32
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.0,
+    -1.321,
+    2.456
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Stall_RingoAme": {
+   "tris": 1225,
+   "verts": 2717,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.911,
+    -1.54,
+    -0.0
+   ],
+   "max": [
+    1.911,
+    1.22,
+    3.32
+   ],
+   "size": [
+    3.822,
+    2.76,
+    3.32
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    -0.002,
+    -1.32,
+    2.481
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Stall_Shateki": {
+   "tris": 1176,
+   "verts": 2576,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.911,
+    -1.54,
+    -0.0
+   ],
+   "max": [
+    1.911,
+    1.22,
+    3.32
+   ],
+   "size": [
+    3.822,
+    2.76,
+    3.32
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.001,
+    -1.319,
+    2.523
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Stall_Takoyaki": {
+   "tris": 878,
+   "verts": 1840,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.911,
+    -1.54,
+    -0.0
+   ],
+   "max": [
+    1.911,
+    1.22,
+    3.32
+   ],
+   "size": [
+    3.822,
+    2.76,
+    3.32
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.001,
+    -1.316,
+    2.54
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_StoneLantern": {
+   "tris": 44,
+   "verts": 92,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -0.3,
+    -0.3,
+    -0.0
+   ],
+   "max": [
+    0.3,
+    0.3,
+    1.58
+   ],
+   "size": [
+    0.6,
+    0.6,
+    1.58
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.0,
+    0.0,
+    1.125
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Torii": {
+   "tris": 354,
+   "verts": 668,
+   "materials": [
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -4.55,
+    -0.27,
+    -0.0
+   ],
+   "max": [
+    4.55,
+    0.27,
+    5.62
+   ],
+   "size": [
+    9.1,
+    0.54,
+    5.62
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Tree_Cedar": {
+   "tris": 61,
+   "verts": 137,
+   "materials": [
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -1.524,
+    -1.466,
+    -0.0
+   ],
+   "max": [
+    1.412,
+    1.506,
+    8.017
+   ],
+   "size": [
+    2.936,
+    2.972,
+    8.017
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Tree_Round": {
+   "tris": 136,
+   "verts": 390,
+   "materials": [
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -2.229,
+    -1.995,
+    -0.0
+   ],
+   "max": [
+    1.872,
+    2.164,
+    5.582
+   ],
+   "size": [
+    4.101,
+    4.159,
+    5.582
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": null,
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "SM_Yagura": {
+   "tris": 2958,
+   "verts": 5766,
+   "materials": [
+    "M_Arena_Emissive",
+    "M_Arena_Palette"
+   ],
+   "min": [
+    -3.5,
+    -5.211,
+    -0.0
+   ],
+   "max": [
+    3.5,
+    3.5,
+    7.619
+   ],
+   "size": [
+    7.0,
+    8.711,
+    7.619
+   ],
+   "objects": 1,
+   "rotation_deg": [
+    90.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "header": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0,
+    "OriginalUnitScaleFactor": 100.0,
+    "version": 7400
+   },
+   "emissive_centroid": [
+    0.0,
+    -0.525,
+    4.87
+   ],
+   "fbx_local": {
+    "translation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "arena": {
+  "tris": 89524,
+  "verts": 189582,
+  "materials": [
+   "M_Arena_Emissive",
+   "M_Arena_Palette",
+   "M_Arena_Sky"
+  ],
+  "min": [
+   -419.744,
+   -419.744,
+   -101.607
+  ],
+  "max": [
+   419.744,
+   419.744,
+   420.0
+  ],
+  "size": [
+   839.488,
+   839.488,
+   521.607
+  ],
+  "objects": {
+   "Arena_Backdrop": "MESH",
+   "Arena_Ground": "MESH",
+   "Arena_OverheadLanterns": "MESH",
+   "Arena_Sector_00": "MESH",
+   "Arena_Sector_01": "MESH",
+   "Arena_Sector_02": "MESH",
+   "Arena_Sector_03": "MESH",
+   "Arena_Sector_04": "MESH",
+   "Arena_Sector_05": "MESH",
+   "Arena_Sector_06": "MESH",
+   "Arena_Sector_07": "MESH",
+   "Arena_Sky": "MESH",
+   "Marker_Gate_00_Main": "EMPTY",
+   "Marker_Gate_01_Side": "EMPTY",
+   "Marker_Gate_02_Main": "EMPTY",
+   "Marker_Gate_03_Side": "EMPTY",
+   "Marker_Gate_04_Main": "EMPTY",
+   "Marker_Gate_05_Side": "EMPTY",
+   "Marker_Gate_06_Main": "EMPTY",
+   "Marker_Gate_07_Side": "EMPTY",
+   "Marker_PlayerStart": "EMPTY",
+   "Marker_Spawn_00": "EMPTY",
+   "Marker_Spawn_01": "EMPTY",
+   "Marker_Spawn_02": "EMPTY",
+   "Marker_Spawn_03": "EMPTY",
+   "Marker_Spawn_04": "EMPTY",
+   "Marker_Spawn_05": "EMPTY",
+   "Marker_Spawn_06": "EMPTY",
+   "Marker_Spawn_07": "EMPTY",
+   "Marker_Yagura": "EMPTY",
+   "Arena": "EMPTY"
+  },
+  "per_object": {
+   "Arena_Backdrop": {
+    "tris": 3950,
+    "verts": 8146,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Ground": {
+    "tris": 6120,
+    "verts": 12360,
+    "materials": [
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_OverheadLanterns": {
+    "tris": 10460,
+    "verts": 20304,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_00": {
+    "tris": 8523,
+    "verts": 18861,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_01": {
+    "tris": 8997,
+    "verts": 18883,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_02": {
+    "tris": 7914,
+    "verts": 17130,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_03": {
+    "tris": 8140,
+    "verts": 17256,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_04": {
+    "tris": 8550,
+    "verts": 18392,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_05": {
+    "tris": 8293,
+    "verts": 18715,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_06": {
+    "tris": 8797,
+    "verts": 18109,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sector_07": {
+    "tris": 8520,
+    "verts": 18302,
+    "materials": [
+     "M_Arena_Emissive",
+     "M_Arena_Palette"
+    ]
+   },
+   "Arena_Sky": {
+    "tris": 1260,
+    "verts": 3124,
+    "materials": [
+     "M_Arena_Sky"
+    ]
+   }
+  },
+  "header": {
+   "UpAxis": 1,
+   "UpAxisSign": 1,
+   "FrontAxis": 2,
+   "FrontAxisSign": 1,
+   "CoordAxis": 0,
+   "CoordAxisSign": 1,
+   "UnitScaleFactor": 100.0,
+   "OriginalUnitScaleFactor": 100.0,
+   "version": 7400
+  },
+  "draw_calls_upper_bound": 22
+ },
+ "collision": {
+  "COL_Ground": 48,
+  "COL_PlayerBoundary": 384,
+  "COL_Props": 3108
+ },
+ "checks": [
+  {
+   "check": "SM_Arena_Backdrop stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Arena_Backdrop FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Arena_Ground stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Arena_Ground FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Arena_SkyDome stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Arena_SkyDome FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Bush stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Bush FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Entrance_Arch stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Entrance_Arch FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Entrance_Torii stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Entrance_Torii FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Fence_7m stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Fence_7m FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Lantern stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Lantern FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_LanternPole stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_LanternPole FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_LanternPole_Tall stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_LanternPole_Tall FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_LanternRow_12m stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_LanternRow_12m FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_LanternStand stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_LanternStand FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Nobori stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Nobori FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Stall_Kakigori height 2.5-3.5 m",
+   "pass": true,
+   "detail": "3.32 m"
+  },
+  {
+   "check": "SM_Stall_Kakigori faces -Y in Blender (= +Z forward in Unity)",
+   "pass": true,
+   "detail": "sign centroid y=-1.32"
+  },
+  {
+   "check": "SM_Stall_Kakigori sits on the ground",
+   "pass": true,
+   "detail": "min z=-0.0"
+  },
+  {
+   "check": "SM_Stall_Kakigori stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Stall_Kakigori FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Stall_Kingyo height 2.5-3.5 m",
+   "pass": true,
+   "detail": "3.32 m"
+  },
+  {
+   "check": "SM_Stall_Kingyo faces -Y in Blender (= +Z forward in Unity)",
+   "pass": true,
+   "detail": "sign centroid y=-1.32"
+  },
+  {
+   "check": "SM_Stall_Kingyo sits on the ground",
+   "pass": true,
+   "detail": "min z=-0.0"
+  },
+  {
+   "check": "SM_Stall_Kingyo stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Stall_Kingyo FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Stall_Omen height 2.5-3.5 m",
+   "pass": true,
+   "detail": "3.32 m"
+  },
+  {
+   "check": "SM_Stall_Omen faces -Y in Blender (= +Z forward in Unity)",
+   "pass": true,
+   "detail": "sign centroid y=-1.32"
+  },
+  {
+   "check": "SM_Stall_Omen sits on the ground",
+   "pass": true,
+   "detail": "min z=-0.0"
+  },
+  {
+   "check": "SM_Stall_Omen stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Stall_Omen FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Stall_RingoAme height 2.5-3.5 m",
+   "pass": true,
+   "detail": "3.32 m"
+  },
+  {
+   "check": "SM_Stall_RingoAme faces -Y in Blender (= +Z forward in Unity)",
+   "pass": true,
+   "detail": "sign centroid y=-1.32"
+  },
+  {
+   "check": "SM_Stall_RingoAme sits on the ground",
+   "pass": true,
+   "detail": "min z=-0.0"
+  },
+  {
+   "check": "SM_Stall_RingoAme stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Stall_RingoAme FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Stall_Shateki height 2.5-3.5 m",
+   "pass": true,
+   "detail": "3.32 m"
+  },
+  {
+   "check": "SM_Stall_Shateki faces -Y in Blender (= +Z forward in Unity)",
+   "pass": true,
+   "detail": "sign centroid y=-1.32"
+  },
+  {
+   "check": "SM_Stall_Shateki sits on the ground",
+   "pass": true,
+   "detail": "min z=-0.0"
+  },
+  {
+   "check": "SM_Stall_Shateki stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Stall_Shateki FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Stall_Takoyaki height 2.5-3.5 m",
+   "pass": true,
+   "detail": "3.32 m"
+  },
+  {
+   "check": "SM_Stall_Takoyaki faces -Y in Blender (= +Z forward in Unity)",
+   "pass": true,
+   "detail": "sign centroid y=-1.32"
+  },
+  {
+   "check": "SM_Stall_Takoyaki sits on the ground",
+   "pass": true,
+   "detail": "min z=-0.0"
+  },
+  {
+   "check": "SM_Stall_Takoyaki stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Stall_Takoyaki FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_StoneLantern stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_StoneLantern FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Torii stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Torii FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Tree_Cedar stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Tree_Cedar FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Tree_Round stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Tree_Round FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "SM_Yagura stored with identity transform (Unity: rotation 0, scale 1)",
+   "pass": true,
+   "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)"
+  },
+  {
+   "check": "SM_Yagura FBX axes Y-up / unit 1 m",
+   "pass": true,
+   "detail": "UpAxis=1 Front=2+ UnitScale=100.0"
+  },
+  {
+   "check": "arena meshes stored with rotation 0 / scale 1",
+   "pass": true,
+   "detail": "12 meshes, bad: []"
+  },
+  {
+   "check": "markers stored as pure yaw (Unity up = world up, forward = towards the centre)",
+   "pass": true,
+   "detail": "tilted: []"
+  },
+  {
+   "check": "arena triangles <= 100k",
+   "pass": true,
+   "detail": "89524 tris"
+  },
+  {
+   "check": "arena materials <= 10",
+   "pass": true,
+   "detail": "3: M_Arena_Emissive, M_Arena_Palette, M_Arena_Sky"
+  },
+  {
+   "check": "every mesh < 65k vertices (16-bit index buffers)",
+   "pass": true,
+   "detail": "largest 20304"
+  },
+  {
+   "check": "mesh x material sub-meshes (draw-call upper bound before batching)",
+   "pass": true,
+   "detail": "22"
+  },
+  {
+   "check": "ground flat (|z| = 0) inside r <= 62 m",
+   "pass": true,
+   "detail": "max |z| = 0.000005 over 9240 vertices"
+  },
+  {
+   "check": "no prop geometry inside r < 28.0 m below 5 m",
+   "pass": true,
+   "detail": "0 vertices"
+  },
+  {
+   "check": "overhead lanterns over the plaza (r < 28.0 m) stay >= 5 m up",
+   "pass": true,
+   "detail": "lowest point 5.31 m"
+  },
+  {
+   "check": "entrances (straight clear paths from the centre to r = 45 m, >= 2 m wide)",
+   "pass": true,
+   "detail": "8 openings: 45.0° (5.29 m), 90.0° (5.56 m), 135.0° (5.29 m), 180.0° (5.56 m), 225.0° (5.29 m), 270.0° (5.56 m), 315.0° (5.29 m), 0.0° (5.56 m)"
+  },
+  {
+   "check": "markers exported (player start, gates, spawns)",
+   "pass": true,
+   "detail": "18 markers"
+  },
+  {
+   "check": "player start at the origin",
+   "pass": true,
+   "detail": "(0.0, 0.0, 0.0)"
+  },
+  {
+   "check": "collision FBX has ground, props and boundary",
+   "pass": true,
+   "detail": "COL_Ground=48, COL_PlayerBoundary=384, COL_Props=3108"
+  },
+  {
+   "check": "palette textures present",
+   "pass": true,
+   "detail": "T_Arena_Palette.png, T_Arena_Palette_Emission.png"
+  }
+ ],
+ "fbx_marker_samples": {
+  "Marker_Gate_00_Main": {
+   "translation": [
+    31.1,
+    0.0,
+    0.0
+   ],
+   "rotation_deg": [
+    -0.0,
+    -90.0,
+    0.0
+   ]
+  },
+  "Marker_Spawn_00": {
+   "translation": [
+    46.0,
+    0.0,
+    0.0
+   ],
+   "rotation_deg": [
+    -0.0,
+    -90.0,
+    0.0
+   ]
+  }
+ },
+ "entrances": [
+  {
+   "center_deg": 7.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 38.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 45.0,
+   "width_deg": 9.75,
+   "clear_width_at_31m": 5.29
+  },
+  {
+   "center_deg": 51.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 82.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 90.0,
+   "width_deg": 10.25,
+   "clear_width_at_31m": 5.56
+  },
+  {
+   "center_deg": 97.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 128.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 135.0,
+   "width_deg": 9.75,
+   "clear_width_at_31m": 5.29
+  },
+  {
+   "center_deg": 141.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 172.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 180.0,
+   "width_deg": 10.25,
+   "clear_width_at_31m": 5.56
+  },
+  {
+   "center_deg": 187.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 218.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 225.0,
+   "width_deg": 9.75,
+   "clear_width_at_31m": 5.29
+  },
+  {
+   "center_deg": 240.25,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 241.38,
+   "width_deg": 1.5,
+   "clear_width_at_31m": 0.81
+  },
+  {
+   "center_deg": 253.88,
+   "width_deg": 2.0,
+   "clear_width_at_31m": 1.09
+  },
+  {
+   "center_deg": 262.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 270.0,
+   "width_deg": 10.25,
+   "clear_width_at_31m": 5.56
+  },
+  {
+   "center_deg": 277.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 308.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 315.0,
+   "width_deg": 9.75,
+   "clear_width_at_31m": 5.29
+  },
+  {
+   "center_deg": 321.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 352.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 0.0,
+   "width_deg": 10.25,
+   "clear_width_at_31m": 5.56
+  }
+ ],
+ "narrow_gaps": [
+  {
+   "center_deg": 7.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 38.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 51.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 82.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 97.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 128.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 141.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 172.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 187.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 218.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 240.25,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 241.38,
+   "width_deg": 1.5,
+   "clear_width_at_31m": 0.81
+  },
+  {
+   "center_deg": 253.88,
+   "width_deg": 2.0,
+   "clear_width_at_31m": 1.09
+  },
+  {
+   "center_deg": 262.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 277.12,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  },
+  {
+   "center_deg": 308.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 321.5,
+   "width_deg": 0.25,
+   "clear_width_at_31m": 0.14
+  },
+  {
+   "center_deg": 352.88,
+   "width_deg": 1.0,
+   "clear_width_at_31m": 0.54
+  }
+ ],
+ "markers": [
+  "Marker_Gate_00_Main",
+  "Marker_Gate_01_Side",
+  "Marker_Gate_02_Main",
+  "Marker_Gate_03_Side",
+  "Marker_Gate_04_Main",
+  "Marker_Gate_05_Side",
+  "Marker_Gate_06_Main",
+  "Marker_Gate_07_Side",
+  "Marker_PlayerStart",
+  "Marker_Spawn_00",
+  "Marker_Spawn_01",
+  "Marker_Spawn_02",
+  "Marker_Spawn_03",
+  "Marker_Spawn_04",
+  "Marker_Spawn_05",
+  "Marker_Spawn_06",
+  "Marker_Spawn_07",
+  "Marker_Yagura"
+ ],
+ "textures": [
+  "T_Arena_Palette.png",
+  "T_Arena_Palette_Emission.png"
+ ]
+}
