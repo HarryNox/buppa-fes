@@ -292,11 +292,19 @@ namespace BuppaFes.Tests
 
             QualityPreset low = QualityPresets.For(GraphicsQuality.Low, Screen.width, Screen.height);
             Assert.AreEqual(1, SettingsApplier.ActiveMsaa);
+            Assert.AreEqual(0, QualitySettings.antiAliasing, "the back buffer follows (0 = off)");
             Assert.AreEqual(low.RenderScale, SettingsApplier.ActiveRenderScale, 1e-4f);
+
+            // 中 is the one that went black on macOS: 2x MSAA into a back buffer still at 4x.
+            s.SetQuality(GraphicsQuality.Medium);
+            yield return null;
+            Assert.AreEqual(2, SettingsApplier.ActiveMsaa);
+            Assert.AreEqual(2, QualitySettings.antiAliasing, "the back buffer follows the camera's MSAA");
 
             s.SetQuality(GraphicsQuality.High);
             yield return null;
             Assert.AreEqual(4, SettingsApplier.ActiveMsaa);
+            Assert.AreEqual(4, QualitySettings.antiAliasing);
             Assert.AreEqual(1f, SettingsApplier.ActiveRenderScale, 1e-4f);
         }
 
