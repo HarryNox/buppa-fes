@@ -68,6 +68,9 @@ namespace BuppaFes.Enemies
         [SerializeField] EnemyKindVisual[] kinds = new EnemyKindVisual[EnemyKinds.Count];
         [Tooltip("Replaces every part's material for a moment when hit.")]
         [SerializeField] Material flashMaterial;
+        [Tooltip("The boss's hit flash: a warm red instead of white, so the huge model reads as 'hurt' rather than turning into a white silhouette.")]
+        [SerializeField] Material bossFlashMaterial;
+        [Tooltip("Real-time seconds (hit-stop does not stretch it).")]
         [SerializeField] float flashDuration = 0.07f;
         [Tooltip("Minimum dark time between two flashes, so a laser or a hail of bullets makes the robot blink instead of turning into a white silhouette.")]
         [SerializeField] float flashGap = 0.06f;
@@ -141,6 +144,7 @@ namespace BuppaFes.Enemies
         public float BossMassDamageFraction => bossMassDamageFraction;
         readonly List<int> _contacts = new List<int>(32);
         readonly List<int> _landed = new List<int>(4);
+        readonly List<int> _slams = new List<int>(4);
         readonly Blast[] _blasts = new Blast[64];
         int _blastCount;
         int _fxFrame = -1;
@@ -162,7 +166,8 @@ namespace BuppaFes.Enemies
             {
                 EnemyKindVisual v = kinds[k];
                 if (v.Model == null || v.Materials == null || v.Materials.Length == 0) continue;
-                _renderer.SetKind((EnemyKind)k, EnemyRig.FromModel(v.Model), v.Materials, flashMaterial, capacity, ArenaBounds);
+                Material flash = (EnemyKind)k == EnemyKind.Boss && bossFlashMaterial != null ? bossFlashMaterial : flashMaterial;
+                _renderer.SetKind((EnemyKind)k, EnemyRig.FromModel(v.Model), v.Materials, flash, capacity, ArenaBounds);
                 if (v.Debris != null) _debris.SetKind((EnemyKind)k, EnemyRig.FromModel(v.Debris), v.Materials, ArenaBounds);
             }
 
@@ -404,7 +409,9 @@ namespace BuppaFes.Enemies
 
             if (result == HitResult.Damaged)
             {
-                if (Time.time >= _flashUntil[id] + flashGap) _flashUntil[id] = Time.time + flashDuration;
+                // Real time: during a hit-stop (time scale 0.02) game time would hold the flash for seconds.
+                float now = Time.unscaledTime;
+                if (now >= _flashUntil[id] + flashGap) _flashUntil[id] = now + flashDuration;
                 _hitPunch[id] = 1f;
                 if (game != null && _hitFxThisFrame++ < maxHitFxPerFrame)
                 {
@@ -539,6 +546,25 @@ namespace BuppaFes.Enemies
             }
         }
 
+        /// <summary>A boss brought its arms down (hit or miss): ground shock so the tell has a pay-off.</summary>
+        void OnBossSlam(int id)
+        {
+            ref readonly EnemyState s = ref Swarm.Get(id);
+            Vector3 front = s.Position + s.ChargeDir * (settings.Boss.BodyRadius + 0.6f);
+            Game game = Game.Instance;
+            if (game == null) return;
+            if (game.Fx != null)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    float a = i * Mathf.PI * 2f / 6f;
+                    game.Fx.SpawnPuff(front + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 1.4f);
+                }
+            }
+            if (game.Sfx != null) game.Sfx.Play(game.Sfx.Explode, front, 0.55f);
+            AddShake(game, front, 0.55f);
+        }
+
         void OnBossLanded(int id)
         {
             Vector3 feet = Swarm.Get(id).Position;
@@ -581,9 +607,11 @@ namespace BuppaFes.Enemies
             float dt = Time.deltaTime;
             _contacts.Clear();
             _landed.Clear();
-            Swarm.Step(dt, player, _contacts, _landed);
+            _slams.Clear();
+            Swarm.Step(dt, player, _contacts, _landed, _slams);
 
             for (int i = 0; i < _landed.Count; i++) OnBossLanded(_landed[i]);
+            for (int i = 0; i < _slams.Count; i++) OnBossSlam(_slams[i]);
 
             if (game != null && game.State == GameState.Playing && game.PlayerHealth != null)
             {
@@ -603,7 +631,7 @@ namespace BuppaFes.Enemies
 
         void LateUpdate()
         {
-            float now = Time.time;
+            float now = Time.unscaledTime; // flashes run on real time (see Hit)
             float dt = Time.deltaTime;
 
             _renderer.BeginFrame();
@@ -615,6 +643,7 @@ namespace BuppaFes.Enemies
                 _renderer.Add(s.Kind, s.Variant, now < _flashUntil[id], RootMatrix(id, s), s, id);
 
                 if (s.Mode == EnemyMode.Drop && warningMesh != null && warningMaterial != null) DrawWarning(s);
+                if (s.Kind == EnemyKind.Boss && s.Mode == EnemyMode.Windup && warningMesh != null && warningMaterial != null) DrawSlamWarning(s);
             }
             _renderer.Draw();
             _debris.Draw();
@@ -627,6 +656,37 @@ namespace BuppaFes.Enemies
             float size = settings.Boss.BodyRadius * 2.6f * pulse * grow;
             Matrix4x4 m = Matrix4x4.TRS(s.Position + Vector3.up * 0.06f, Quaternion.Euler(90f, Time.time * 40f, 0f), new Vector3(size, size, 1f));
             Graphics.RenderMesh(_warningParams, warningMesh, 0, m);
+        }
+
+        /// <summary>Red glow on the ground over the slam's reach, swelling as the arms come up.</summary>
+        void DrawSlamWarning(in EnemyState s)
+        {
+            float windup01 = 1f - Mathf.Clamp01(s.ModeTimer / Mathf.Max(0.01f, settings.BossSlamWindup));
+            float pulse = 1f + Mathf.Sin(Time.unscaledTime * 22f) * 0.06f;
+            float size = (settings.Boss.ContactRange + settings.BossSlamRange) * 2.3f * Mathf.Lerp(0.6f, 1f, windup01) * pulse;
+            Vector3 center = s.Position + s.ChargeDir * (settings.Boss.BodyRadius * 0.5f) + Vector3.up * 0.07f;
+            Matrix4x4 m = Matrix4x4.TRS(center, Quaternion.Euler(90f, 0f, 0f), new Vector3(size, size, 1f));
+            Graphics.RenderMesh(_warningParams, warningMesh, 0, m);
+        }
+
+        /// <summary>True while the enemy shows its hit flash (real time).</summary>
+        public bool IsFlashing(int id) => Swarm.IsAlive(id) && Time.unscaledTime < _flashUntil[id];
+
+        /// <summary>
+        /// Combined health of the bosses that have landed (for the boss bar). False when none is on the ground.
+        /// </summary>
+        public bool TryGetBossHealth(out float hp, out float maxHp)
+        {
+            hp = maxHp = 0f;
+            if (Swarm.CountOf(EnemyKind.Boss) == 0) return false;
+            for (int i = 0; i < Swarm.AliveCount; i++)
+            {
+                ref readonly EnemyState s = ref Swarm.Get(Swarm.ActiveId(i));
+                if (s.Kind != EnemyKind.Boss || s.Mode == EnemyMode.Drop) continue;
+                hp += s.Hp;
+                maxHp += s.MaxHp;
+            }
+            return maxHp > 0f;
         }
 
         Matrix4x4 RootMatrix(int id, in EnemyState s)

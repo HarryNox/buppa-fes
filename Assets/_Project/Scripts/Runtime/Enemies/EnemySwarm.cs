@@ -21,6 +21,8 @@ namespace BuppaFes.Enemies
         public float OuterRadius;
         [Tooltip("Half width of the path an entering enemy keeps to until it is inside the arena (clears the stalls).")]
         public float LaneHalfWidth;
+        [Tooltip("Speed multiplier while walking in along the path outside the arena, so a new wave reaches the plaza quickly.")]
+        public float EnterSpeedScale;
 
         [Header("Movement")]
         [Range(0f, 0.9f)] public float SpeedJitter;
@@ -53,6 +55,16 @@ namespace BuppaFes.Enemies
         [Tooltip("Seconds of walking before the next charge.")]
         public float DashCooldown;
 
+        [Header("Boss slam")]
+        [Tooltip("The boss stops and raises its arms once the player is this much beyond its contact range.")]
+        public float BossSlamReach;
+        [Tooltip("Seconds of wind-up (arms raised, warning ring) before the slam comes down.")]
+        public float BossSlamWindup;
+        [Tooltip("The slam hits if the player is still within contact range plus this when it lands (more than the reach, so standing still is always hit and only stepping back avoids it).")]
+        public float BossSlamRange;
+        [Tooltip("Seconds the boss stands after a slam before it walks again.")]
+        public float BossSlamRecover;
+
         [Header("Boss entrance")]
         public float DropHeight;
         [Tooltip("Seconds the landing spot is telegraphed before the boss starts falling.")]
@@ -64,6 +76,7 @@ namespace BuppaFes.Enemies
             ArenaRadius = 27f,
             OuterRadius = 50f,
             LaneHalfWidth = 2.2f,
+            EnterSpeedScale = 1.8f,
             SpeedJitter = 0.3f,
             Acceleration = 9f,
             SpawnTime = 0.35f,
@@ -81,6 +94,10 @@ namespace BuppaFes.Enemies
             DashDuration = 1.0f,
             DashRecover = 0.8f,
             DashCooldown = 2.2f,
+            BossSlamReach = 0.6f,
+            BossSlamWindup = 0.75f,
+            BossSlamRange = 1.2f,
+            BossSlamRecover = 0.6f,
             DropHeight = 42f,
             DropWarning = 1.7f,
             DropGravity = 48f,
@@ -359,9 +376,10 @@ namespace BuppaFes.Enemies
 
         /// <summary>
         /// Advance the swarm. Ids of enemies that body-slammed the player are appended to <paramref name="contacts"/>;
-        /// ids of bosses that touched down this step are appended to <paramref name="landed"/>.
+        /// ids of bosses that touched down this step are appended to <paramref name="landed"/>, and of
+        /// bosses whose slam came down (hit or miss) to <paramref name="slams"/>.
         /// </summary>
-        public void Step(float dt, Vector3 playerPosition, List<int> contacts, List<int> landed = null)
+        public void Step(float dt, Vector3 playerPosition, List<int> contacts, List<int> landed = null, List<int> slams = null)
         {
             if (dt <= 0f || _activeCount == 0) return;
 
@@ -373,6 +391,11 @@ namespace BuppaFes.Enemies
             float knockDecay = Mathf.Exp(-Settings.KnockbackDecay * dt);
             float maxDelta = Settings.Acceleration * dt;
             Vector3 playerFlat = new Vector3(playerPosition.x, 0f, playerPosition.z);
+            // The player can walk out past the robots' fence (up a gate path, or onto the strip in
+            // front of the stalls). Then the robots may follow along the player's line, so standing
+            // out there is never safe.
+            float playerOut = playerFlat.magnitude;
+            Vector3 playerOutDir = playerOut > 1e-3f ? playerFlat / playerOut : Vector3.zero;
 
             for (int i = 0; i < _activeCount; i++)
             {
@@ -399,8 +422,15 @@ namespace BuppaFes.Enemies
                     case EnemyMode.Walk:
                         if (spawning) break;
                         // Outside the arena: follow the lane inwards, not a beeline through the stalls.
-                        desired = (s.Entering ? -s.Lane : toN) * s.Speed;
+                        desired = s.Entering ? -s.Lane * s.Speed * Mathf.Max(1f, Settings.EnterSpeedScale) : toN * s.Speed;
                         if (!EnemyKinds.IsBig(s.Kind)) desired += Separation(id, s.Position, sepR, sepR2) * Settings.SeparationStrength;
+                        if (s.Kind == EnemyKind.Boss && s.ContactCooldown <= 0f && dist <= stats.ContactRange + Settings.BossSlamReach)
+                        {
+                            // Telegraphed: stop, raise both arms (ring on the ground), then slam.
+                            s.Mode = EnemyMode.Windup;
+                            s.ModeTimer = Settings.BossSlamWindup;
+                            s.ChargeDir = toN;
+                        }
                         if (s.Kind == EnemyKind.Dash && !s.Entering)
                         {
                             s.ModeTimer -= dt;
@@ -417,6 +447,17 @@ namespace BuppaFes.Enemies
                         // Keep tracking the player while revving so the charge is aimed at where they are now.
                         if (dist > 1e-3f) s.ChargeDir = toN;
                         s.ModeTimer -= dt;
+                        if (s.Kind == EnemyKind.Boss)
+                        {
+                            if (s.ModeTimer > 0f) break;
+                            // The slam lands only on a player who stayed close.
+                            s.Mode = EnemyMode.Recover;
+                            s.ModeTimer = Settings.BossSlamRecover;
+                            s.ContactCooldown = Settings.ContactCooldown;
+                            if (dist <= stats.ContactRange + Settings.BossSlamRange) contacts?.Add(id);
+                            slams?.Add(id);
+                            break;
+                        }
                         if (s.ModeTimer <= 0f)
                         {
                             s.Mode = EnemyMode.Charge;
@@ -460,7 +501,7 @@ namespace BuppaFes.Enemies
                     if (s.Position.x * s.Position.x + s.Position.z * s.Position.z <= limit * limit) s.Entering = false;
                     else s.Position = ClampToLane(ClampToOuter(s.Position), s.Lane);
                 }
-                Vector3 clamped = s.Entering ? s.Position : ClampToArena(s.Position, stats.BodyRadius);
+                Vector3 clamped = s.Entering ? s.Position : ClampToArena(s.Position, stats.BodyRadius, playerOut, playerOutDir);
                 if (s.Mode == EnemyMode.Charge && (clamped - s.Position).sqrMagnitude > 1e-6f) BeginRecover(ref s); // hit the fence
                 s.Position = clamped;
 
@@ -472,7 +513,7 @@ namespace BuppaFes.Enemies
                     s.Heading = Mathf.MoveTowardsAngle(s.Heading, targetHeading, turnRate * dt);
                 }
 
-                if (!spawning && dist <= stats.ContactRange && s.ContactCooldown <= 0f)
+                if (!spawning && s.Kind != EnemyKind.Boss && dist <= stats.ContactRange && s.ContactCooldown <= 0f)
                 {
                     s.ContactCooldown = Settings.ContactCooldown;
                     s.Knockback = -toN * stats.ContactBounce;
@@ -632,6 +673,24 @@ namespace BuppaFes.Enemies
             float w = Settings.LaneHalfWidth;
             if (w > 0f && side.sqrMagnitude > w * w) side *= w / side.magnitude;
             return lane * along + side;
+        }
+
+        /// <summary>
+        /// Inside the arena fence, except on the player's own line when the player stands out past it:
+        /// there the robots may go as far out as the player, within <see cref="SwarmSettings.LaneHalfWidth"/> of the line.
+        /// </summary>
+        Vector3 ClampToArena(Vector3 p, float bodyRadius, float playerOut, Vector3 playerOutDir)
+        {
+            float limit = ArenaLimit(bodyRadius);
+            if (playerOut <= limit) return ClampToArena(p, bodyRadius);
+            float along = p.x * playerOutDir.x + p.z * playerOutDir.z;
+            float sideX = p.x - playerOutDir.x * along, sideZ = p.z - playerOutDir.z * along;
+            float w = Settings.LaneHalfWidth;
+            if (along <= 0f || sideX * sideX + sideZ * sideZ > w * w) return ClampToArena(p, bodyRadius);
+            p.y = 0f;
+            float m2 = p.x * p.x + p.z * p.z;
+            if (m2 > playerOut * playerOut) p *= playerOut / Mathf.Sqrt(m2);
+            return p;
         }
 
         Vector3 ClampToArena(Vector3 p, float bodyRadius)

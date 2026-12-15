@@ -212,6 +212,22 @@ namespace BuppaFes.Enemies
                 {
                     bool dropping = s.Mode == EnemyMode.Drop;
                     float slam = Mathf.Max(0f, Mathf.Sin(t * 1.7f));
+                    if (s.Mode == EnemyMode.Windup || s.Mode == EnemyMode.Recover)
+                    {
+                        // Slam: both arms up and shaking (the tell), then down hard in front.
+                        bool up = s.Mode == EnemyMode.Windup;
+                        float shake = up ? Mathf.Sin(t * 38f) * 6f : 0f;
+                        switch (role)
+                        {
+                            case PartRole.Body: return Quaternion.Euler(up ? -9f : 10f, 0f, shake * 0.3f);
+                            case PartRole.Head: return Quaternion.Euler(up ? -12f : 8f, 0f, shake * 0.5f);
+                            case PartRole.Jaw: return Quaternion.Euler(up ? 30f : 8f, 0f, 0f);
+                            case PartRole.ArmL: return Quaternion.Euler(up ? -150f + shake : 15f, 0f, 0f);
+                            case PartRole.ArmR: return Quaternion.Euler(up ? -150f - shake : 15f, 0f, 0f);
+                            case PartRole.ForearmL:
+                            case PartRole.ForearmR: return Quaternion.Euler(up ? -25f : 0f, 0f, 0f);
+                        }
+                    }
                     switch (role)
                     {
                         case PartRole.Wheel: return Quaternion.Euler(s.Stride * Mathf.Rad2Deg, 0f, 0f);

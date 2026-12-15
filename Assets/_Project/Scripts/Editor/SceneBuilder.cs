@@ -276,6 +276,38 @@ namespace BuppaFes.Editor
             wave.rectTransform.anchoredPosition = new Vector2(0f, -36f);
             wave.rectTransform.sizeDelta = new Vector2(400f, 50f);
 
+            // Boss health (top-center, under the wave label; hidden while no boss is on the ground).
+            RectTransform bossRoot = UiRect(root, "BossBar", new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(760f, 24f));
+            CanvasGroup bossGroup = bossRoot.gameObject.AddComponent<CanvasGroup>();
+            bossGroup.alpha = 0f;
+            bossGroup.interactable = bossGroup.blocksRaycasts = false;
+            RectTransform bossShake = UiRect(bossRoot, "Shake", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            Stretch(bossShake);
+            Image bossBack = Img(bossShake, "Back", p.WhiteSprite, new Color(0.05f, 0.02f, 0.1f, 0.7f));
+            Stretch(bossBack.rectTransform, -4f);
+            Image bossGhost = Img(bossShake, "Ghost", p.WhiteSprite, new Color(1f, 0.92f, 0.75f, 0.9f));
+            Stretch(bossGhost.rectTransform);
+            Filled(bossGhost);
+            Image bossFill = Img(bossShake, "Fill", p.WhiteSprite, new Color(1f, 0.3f, 0.25f));
+            Stretch(bossFill.rectTransform);
+            Filled(bossFill);
+            for (int i = 1; i < 4; i++)
+            {
+                Image tick = Img(bossShake, $"Tick{i}", p.WhiteSprite, new Color(0.05f, 0.02f, 0.1f, 0.55f));
+                tick.rectTransform.anchorMin = tick.rectTransform.anchorMax = new Vector2(i / 4f, 0.5f);
+                tick.rectTransform.sizeDelta = new Vector2(3f, 24f);
+            }
+            Text bossLabel = Txt(bossShake, "Label", font, "ボス", 28, TextAnchor.LowerLeft, new Color(1f, 0.55f, 0.45f));
+            bossLabel.rectTransform.anchorMin = bossLabel.rectTransform.anchorMax = new Vector2(0f, 1f);
+            bossLabel.rectTransform.pivot = new Vector2(0f, 0f);
+            bossLabel.rectTransform.anchoredPosition = new Vector2(0f, 6f);
+            bossLabel.rectTransform.sizeDelta = new Vector2(200f, 38f);
+            BossBar bossBar = bossRoot.gameObject.AddComponent<BossBar>();
+            Set(bossBar, "group", bossGroup);
+            Set(bossBar, "shakeRoot", bossShake);
+            Set(bossBar, "fill", bossFill);
+            Set(bossBar, "ghost", bossGhost);
+
             RectTransform bannerRoot = UiRect(root, "WaveBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(1000f, 160f));
             CanvasGroup bannerGroup = bannerRoot.gameObject.AddComponent<CanvasGroup>();
             Text banner = Txt(bannerRoot, "Text", font, "ウェーブ 1", 120, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.3f));

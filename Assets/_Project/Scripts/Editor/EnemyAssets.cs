@@ -70,6 +70,7 @@ namespace BuppaFes.Editor
             }
 
             so.FindProperty("flashMaterial").objectReferenceValue = Flash();
+            so.FindProperty("bossFlashMaterial").objectReferenceValue = BossFlash();
             so.FindProperty("warningMesh").objectReferenceValue = warningQuad;
             so.FindProperty("warningMaterial").objectReferenceValue = Warning(softDot);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -112,6 +113,26 @@ namespace BuppaFes.Editor
             Material m = LoadOrNew("M_Enemy_Flash", "BuppaFes/UnlitGlow");
             m.SetColor("_Color", Color.white);
             m.SetFloat("_Intensity", 2.2f);
+            m.enableInstancing = true;
+            return Save(m);
+        }
+
+        /// <summary>
+        /// The boss's hit flash keeps its painted, lit look and glows red on top. A plain white
+        /// flash on a model that fills half the screen (plus bloom) reads as a blank silhouette,
+        /// especially under the festival bomb's flash.
+        /// </summary>
+        static Material BossFlash()
+        {
+            Material m = LoadOrNew("M_Enemy_BossFlash", "Universal Render Pipeline/Lit");
+            m.SetTexture("_BaseMap", Tex("T_BuppaPalette"));
+            m.SetColor("_BaseColor", new Color(1f, 0.7f, 0.62f));
+            m.SetFloat("_Smoothness", 0.4f);
+            m.SetFloat("_Metallic", 0f);
+            m.SetTexture("_EmissionMap", null); // the whole body, not only the lamps
+            m.SetColor("_EmissionColor", new Color(1.5f, 0.28f, 0.12f, 1f));
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+            m.EnableKeyword("_EMISSION");
             m.enableInstancing = true;
             return Save(m);
         }

@@ -5,6 +5,7 @@ using BuppaFes.Enemies;
 using BuppaFes.Festival;
 using BuppaFes.Music;
 using BuppaFes.Scoring;
+using BuppaFes.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -114,6 +115,43 @@ namespace BuppaFes.Tests
             yield return Bomb();
             Assert.IsFalse(_enemies.Swarm.IsAlive(boss), "a third bomb finishes it");
             Assert.IsTrue(defeated);
+        }
+
+        [UnityTest]
+        public IEnumerator HitFlashRunsOnRealTimeSoAFreezeCannotHoldItWhite()
+        {
+            int boss = -1;
+            yield return LandBoss(id => boss = id);
+            _game.HitStop.Request(0.6f, force: true); // a long freeze, like the bomb's burst
+            yield return null;
+            Assert.Less(Time.timeScale, 0.1f, "frozen");
+            _enemies.ApplyHit(boss, 1f, Vector3.zero, _enemies.Swarm.AimPoint(boss), Vector3.back);
+            Assert.IsTrue(_enemies.IsFlashing(boss), "the hit flashes");
+            float until = Time.realtimeSinceStartup + 0.15f;
+            while (Time.realtimeSinceStartup < until) yield return null;
+            Assert.Less(Time.timeScale, 0.1f, "still frozen");
+            Assert.IsFalse(_enemies.IsFlashing(boss), "but the flash is over: the boss blinks instead of standing there white");
+        }
+
+        [UnityTest]
+        public IEnumerator BossBarShowsWhatTheBombTook()
+        {
+            BossBar bar = Object.FindAnyObjectByType<BossBar>();
+            Assert.IsNotNull(bar, "the HUD has a boss bar");
+            Assert.IsFalse(bar.IsShowing, "hidden without a boss");
+
+            int boss = -1;
+            yield return LandBoss(id => boss = id);
+            yield return null;
+            Assert.IsTrue(bar.IsShowing, "shown once the boss is down");
+            Assert.AreEqual(1f, bar.Health01, 1e-3f);
+
+            yield return Bomb();
+            Assert.AreEqual(1f - _enemies.BossMassDamageFraction, bar.Health01, 0.01f, "the bar follows the boss");
+
+            _enemies.ApplyHit(boss, 10000f, Vector3.zero, _enemies.Swarm.AimPoint(boss), Vector3.back);
+            yield return null;
+            Assert.IsFalse(bar.IsShowing, "and hides when it falls");
         }
 
         [UnityTest]

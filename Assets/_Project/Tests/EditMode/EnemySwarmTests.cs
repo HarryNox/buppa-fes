@@ -232,6 +232,65 @@ namespace BuppaFes.Tests
             Assert.AreEqual(1, swarm.FillAimPoints(aim, ids));
         }
 
+        static int LandBoss(EnemySwarm swarm, Vector3 at, Vector3 player)
+        {
+            int id = swarm.Spawn(at, 0, 0, EnemyKind.Boss);
+            var landed = new List<int>();
+            for (int i = 0; i < 1200 && landed.Count == 0; i++) swarm.Step(1f / 60f, player, null, landed);
+            Assert.AreEqual(EnemyMode.Walk, swarm.Get(id).Mode, "landed");
+            return id;
+        }
+
+        [Test]
+        public void BossRaisesItsArmsBeforeTheSlamAndOnlyHitsWhoStayed()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(4, s);
+            int id = LandBoss(swarm, new Vector3(0f, 0f, 9f), Vector3.zero);
+
+            var contacts = new List<int>();
+            var slams = new List<int>();
+            for (int i = 0; i < 600 && swarm.Get(id).Mode != EnemyMode.Windup; i++) swarm.Step(1f / 60f, Vector3.zero, contacts, null, slams);
+            Assert.AreEqual(EnemyMode.Windup, swarm.Get(id).Mode, "walks up, then the tell starts");
+            Assert.IsEmpty(contacts, "walking up to the player does not hurt");
+            float t = 0f;
+            while (slams.Count == 0 && t < 3f)
+            {
+                Assert.IsEmpty(contacts, "no damage while the arms are up");
+                swarm.Step(1f / 60f, Vector3.zero, contacts, null, slams);
+                t += 1f / 60f;
+            }
+            Assert.That(t, Is.EqualTo(s.BossSlamWindup).Within(2f / 60f), "the slam comes after the wind-up");
+            Assert.LessOrEqual(s.BossSlamReach, s.BossSlamRange, "a player who stands still is always in reach");
+            Assert.Contains(id, contacts, "a player who stayed is hit");
+            Assert.AreEqual(EnemyMode.Recover, swarm.Get(id).Mode);
+
+            // Second boss: the player backs off during the wind-up and the slam misses.
+            var swarm2 = new EnemySwarm(4, s);
+            int id2 = LandBoss(swarm2, new Vector3(0f, 0f, 9f), Vector3.zero);
+            contacts.Clear();
+            slams.Clear();
+            for (int i = 0; i < 600 && swarm2.Get(id2).Mode != EnemyMode.Windup; i++) swarm2.Step(1f / 60f, Vector3.zero, contacts, null, slams);
+            Assert.AreEqual(EnemyMode.Windup, swarm2.Get(id2).Mode);
+            Vector3 away = new Vector3(0f, 0f, -2f); // a couple of steps back
+            for (int i = 0; i < 120 && slams.Count == 0; i++) swarm2.Step(1f / 60f, away, contacts, null, slams);
+            Assert.Contains(id2, slams, "the slam still comes down");
+            Assert.IsEmpty(contacts, "but misses a player who stepped back");
+        }
+
+        [Test]
+        public void BossDoesNotHurtJustByWalkingIntoThePlayer()
+        {
+            SwarmSettings s = Settings;
+            s.BossSlamWindup = 10f; // never finishes in this test
+            var swarm = new EnemySwarm(4, s);
+            int id = LandBoss(swarm, new Vector3(0f, 0f, 9f), Vector3.zero);
+            var contacts = new List<int>();
+            for (int i = 0; i < 600; i++) swarm.Step(1f / 60f, Vector3.zero, contacts);
+            Assert.AreEqual(EnemyMode.Windup, swarm.Get(id).Mode, "it stops to wind up instead");
+            Assert.IsEmpty(contacts);
+        }
+
         [Test]
         public void BigRobotsShoveTheCrowdAside()
         {
@@ -284,6 +343,30 @@ namespace BuppaFes.Tests
             for (int i = 0; i < 600; i++) swarm.Step(1f / 60f, player, contacts);
             Assert.LessOrEqual(new Vector2(swarm.Get(id).Position.x, swarm.Get(id).Position.z).magnitude, s.ArenaRadius + 1e-3f);
             Assert.Less(Vector3.Distance(swarm.Get(id).Position, player), 3f, "then chases the player like everyone else");
+        }
+
+        [Test]
+        public void APlayerOutOnAGatePathIsStillReachable()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(2, s);
+            int behind = swarm.Spawn(new Vector3(0f, 0f, 10f));
+            int aside = swarm.Spawn(new Vector3(20f, 0f, 0f));
+            var contacts = new List<int>();
+            // Up the north gate path, past the robots' fence (stall fronts and gates are at 30-31 m).
+            Vector3 player = new Vector3(0f, 0f, s.ArenaRadius + 4f);
+            bool reached = false;
+            float maxSideOut = 0f;
+            for (int i = 0; i < 900 && !reached; i++)
+            {
+                contacts.Clear();
+                swarm.Step(1f / 60f, player, contacts);
+                reached = contacts.Contains(behind);
+                Vector3 a = swarm.Get(aside).Position;
+                if (new Vector2(a.x, a.z).magnitude > s.ArenaRadius + 1e-3f) maxSideOut = Mathf.Max(maxSideOut, Mathf.Abs(a.x));
+            }
+            Assert.IsTrue(reached, "followed the player up the path");
+            Assert.LessOrEqual(maxSideOut, s.LaneHalfWidth + 1e-3f, "past the fence only on the player's line, never through the stalls");
         }
 
         [Test]

@@ -55,7 +55,9 @@ namespace BuppaFes.Enemies
                 _params[k][s] = new RenderParams(m)
                 {
                     worldBounds = worldBounds,
-                    shadowCastingMode = s < variants.Length ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                    // A lit flash material (the boss's) keeps the shadow while it blinks; the unlit
+                    // white one has no shadow pass, so this costs it nothing.
+                    shadowCastingMode = ShadowCastingMode.On,
                     receiveShadows = true,
                     lightProbeUsage = LightProbeUsage.Off,
                     reflectionProbeUsage = ReflectionProbeUsage.Off,
