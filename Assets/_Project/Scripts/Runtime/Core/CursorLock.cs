@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 namespace BuppaFes.Core
@@ -11,7 +12,14 @@ namespace BuppaFes.Core
         static bool _wantLocked;
         static bool _gotLock;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Cursor.lockState stays Locked after the browser releases the mouse (Esc), so a browser
+        // player would never notice the loss: ask the page (CursorLock.jslib).
+        [DllImport("__Internal")] static extern int BuppaFes_IsPointerLocked();
+        public static bool IsLocked => BuppaFes_IsPointerLocked() != 0;
+#else
         public static bool IsLocked => Cursor.lockState == CursorLockMode.Locked;
+#endif
 
         public static void Acquire()
         {

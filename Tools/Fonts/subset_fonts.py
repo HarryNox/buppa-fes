@@ -8,7 +8,11 @@ all land in the WebGL download. This script scans every string literal in the ga
 (Assets/_Project/Scripts/**/*.cs) for non-ASCII characters, adds printable ASCII and a few
 Japanese punctuation marks, and writes subset copies into Assets/_Project/Fonts/.
 
-Re-run it whenever UI text changes (the EditMode test JapaneseFontTests fails if a string uses a
+It also writes small WOFF copies for the WebGL page (Assets/WebGLTemplates/BuppaFes/TemplateData/
+fonts/), cut to the characters of the page's own text (the loading screen and error messages), so
+the loading screen uses the same lettering as the game before the engine has started.
+
+Re-run it whenever UI text or the WebGL page's text changes (the EditMode test JapaneseFontTests fails if a string uses a
 character the subset font lacks):
 
     python3 Tools/Fonts/subset_fonts.py
@@ -27,6 +31,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "Assets/_Project/Scripts"
 SOURCE = ROOT / "Tools/Fonts/source"
 OUT = ROOT / "Assets/_Project/Fonts"
+TEMPLATE = ROOT / "Assets/WebGLTemplates/BuppaFes"
+TEMPLATE_FONTS = TEMPLATE / "TemplateData/fonts"
 
 FONTS = [
     # (source file, output file, must cover every character). The body font draws all HUD and
@@ -65,6 +71,43 @@ def characters_in_code():
     return chars
 
 
+def characters_in_template():
+    chars = set()
+    for path in TEMPLATE.glob("*.html"):
+        chars.update(ch for ch in path.read_text(encoding="utf-8") if ord(ch) > 0x7E)
+    return chars
+
+
+def subset_options():
+    options = subset.Options()
+    options.name_IDs = ["*"]          # keep copyright + license (OFL) records
+    options.name_languages = ["*"]
+    options.name_legacy = True
+    options.layout_features = ["*"]   # keep vertical/proportional alternates the font defines
+    options.notdef_outline = True
+    options.hinting = False           # Unity rasterises with its own hinting
+    options.desubroutinize = True
+    return options
+
+
+def write_template_fonts():
+    """WOFF (zlib) copies for the WebGL page: the page text plus printable ASCII."""
+    text = "".join(sorted(set(ALWAYS) | characters_in_template()))
+    TEMPLATE_FONTS.mkdir(parents=True, exist_ok=True)
+    for src_name, _, _ in FONTS:
+        src = SOURCE / src_name
+        out = TEMPLATE_FONTS / (src_name.replace("-Regular", "").replace(".ttf", "-Template.woff"))
+        font = TTFont(src)
+        options = subset_options()
+        options.flavor = "woff"
+        sub = subset.Subsetter(options)
+        sub.populate(text=text)
+        sub.subset(font)
+        font.flavor = "woff"
+        font.save(out)
+        print(f"  {out.relative_to(ROOT)}: {out.stat().st_size / 1024:.1f} KB")
+
+
 def main():
     code_chars = characters_in_code()
     wanted = set(ALWAYS) | code_chars
@@ -84,20 +127,13 @@ def main():
             if required:
                 status = 1
 
-        options = subset.Options()
-        options.name_IDs = ["*"]          # keep copyright + license (OFL) records
-        options.name_languages = ["*"]
-        options.name_legacy = True
-        options.layout_features = ["*"]   # keep vertical/proportional alternates the font defines
-        options.notdef_outline = True
-        options.hinting = False           # Unity rasterises with its own hinting
-        options.desubroutinize = True
-        sub = subset.Subsetter(options)
+        sub = subset.Subsetter(subset_options())
         sub.populate(text=text)
         sub.subset(font)
         font.save(out)
         print(f"  {out.relative_to(ROOT)}: {src.stat().st_size / 1024:.0f} KB -> {out.stat().st_size / 1024:.1f} KB")
 
+    write_template_fonts()
     return status
 
 

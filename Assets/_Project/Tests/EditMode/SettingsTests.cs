@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.RegularExpressions;
 using BuppaFes.UI.Menus;
 using NUnit.Framework;
 
@@ -151,5 +153,23 @@ namespace BuppaFes.Tests
             Assert.AreEqual(GraphicsQuality.Medium, QualityPresets.DefaultFor(1440, 900, 220f), "small window on a Retina screen");
             Assert.AreEqual(GraphicsQuality.Medium, QualityPresets.DefaultFor(3840, 2160, 96f), "4K");
         }
-    }
+
+        /// <summary>
+        /// The URP pipeline must start at 中's MSAA. In the macOS player, a pipeline created at 4x and
+        /// then set to 2x (中, the default on Retina screens) drew nothing at all: a black screen.
+        /// Created at 2x, every preset and every switch between them renders.
+        /// </summary>
+        [Test]
+        public void ThePipelineStartsAtTheMediumMsaa()
+        {
+            int medium = QualityPresets.For(GraphicsQuality.Medium, 1920, 1080).Msaa;
+            string asset = File.ReadAllText("Assets/Settings/PC_RPAsset.asset");
+            Assert.AreEqual(medium.ToString(), Regex.Match(asset, @"\n  m_MSAA: (\d+)").Groups[1].Value, "PC_RPAsset MSAA");
+
+            string quality = File.ReadAllText("ProjectSettings/QualitySettings.asset");
+            Match pc = Regex.Match(quality, @"name: PC\n(?:    .*\n)*?    antiAliasing: (\d+)");
+            Assert.IsTrue(pc.Success, "the PC quality level");
+            Assert.AreEqual(medium.ToString(), pc.Groups[1].Value, "PC quality level anti-aliasing");
+        }
+}
 }

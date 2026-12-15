@@ -36,6 +36,7 @@ namespace BuppaFes.Tests
         InputSettings.EditorInputBehaviorInPlayMode _inputBehavior;
         InputSettings.BackgroundBehavior _background;
         Gamepad _pad;
+        Keyboard _keyboard;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
@@ -69,7 +70,9 @@ namespace BuppaFes.Tests
             if (_pad != null)
             {
                 InputSystem.RemoveDevice(_pad);
+                InputSystem.RemoveDevice(_keyboard);
                 _pad = null;
+                _keyboard = null;
                 InputSettings st = InputSystem.settings;
                 st.editorInputBehaviorInPlayMode = _inputBehavior;
                 st.backgroundBehavior = _background;
@@ -289,11 +292,19 @@ namespace BuppaFes.Tests
 
             QualityPreset low = QualityPresets.For(GraphicsQuality.Low, Screen.width, Screen.height);
             Assert.AreEqual(1, SettingsApplier.ActiveMsaa);
+            Assert.AreEqual(0, QualitySettings.antiAliasing, "the back buffer follows (0 = off)");
             Assert.AreEqual(low.RenderScale, SettingsApplier.ActiveRenderScale, 1e-4f);
+
+            // 中 is the one that went black on macOS: 2x MSAA into a back buffer still at 4x.
+            s.SetQuality(GraphicsQuality.Medium);
+            yield return null;
+            Assert.AreEqual(2, SettingsApplier.ActiveMsaa);
+            Assert.AreEqual(2, QualitySettings.antiAliasing, "the back buffer follows the camera's MSAA");
 
             s.SetQuality(GraphicsQuality.High);
             yield return null;
             Assert.AreEqual(4, SettingsApplier.ActiveMsaa);
+            Assert.AreEqual(4, QualitySettings.antiAliasing);
             Assert.AreEqual(1f, SettingsApplier.ActiveRenderScale, 1e-4f);
         }
 
@@ -445,15 +456,20 @@ namespace BuppaFes.Tests
             _background = st.backgroundBehavior;
             st.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             st.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            // Devices of their own, added after the settings change: the editor's keyboard was disabled
+            // when play mode started without focus (batch mode, an unfocused Editor), and switching to
+            // IgnoreFocus afterwards doesn't enable it again, so events queued on it would be dropped.
             _pad = InputSystem.AddDevice<Gamepad>();
+            _keyboard = InputSystem.AddDevice<Keyboard>();
         }
 
-        static IEnumerator Press(Key key)
+        IEnumerator Press(Key key)
         {
-            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key));
+            Assert.IsNotNull(_keyboard, "call UseInjectedInput() first");
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(key));
             yield return null;
             yield return null;
-            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
             yield return null;
             yield return null;
         }

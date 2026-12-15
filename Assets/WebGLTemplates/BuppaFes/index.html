@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>ぶっぱフェス</title>
+  <meta name="description" content="考えるな、撃て。押しっぱなしで撃つだけの、夜祭りのロボット一掃 FPS。">
+  <link rel="icon" href="TemplateData/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="TemplateData/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <div id="loader">
+      <div class="lanterns" aria-hidden="true"></div>
+      <h1 class="logo">ぶっぱフェス</h1>
+      <p class="sub">BUPPA FES</p>
+      <p class="tagline">考えるな、撃て。</p>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p id="status">読み込み中… 0%</p>
+      <p class="hint">クリックでマウスを固定・Esc で一時停止<br>移動 WASD・撃つ 左クリック・祭り爆弾 右クリック・ゲームパッド対応</p>
+    </div>
+
+    <button id="gate" type="button" hidden>
+      <span class="gate-main">▶ クリックして入場</span>
+      <span class="gate-sub">音が出ます</span>
+    </button>
+
+    <div id="error" hidden>
+      <p class="error-title">ゲームを起動できませんでした</p>
+      <p id="error-text"></p>
+      <p class="error-help">PC 版の Chrome・Edge・Firefox・Safari の最新版でお試しください。<br>直らないときはページを再読み込みしてください。</p>
+    </div>
+
+    <button id="fullscreen" type="button" title="全画面" aria-label="全画面" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <div id="notice" role="status" hidden></div>
+    <div id="perf" hidden></div>
+  </div>
+
+  <script>
+    (function () {
+      var stage = document.getElementById("stage");
+      var canvas = document.getElementById("unity-canvas");
+      var loader = document.getElementById("loader");
+      var fill = document.getElementById("bar-fill");
+      var status = document.getElementById("status");
+      var fsButton = document.getElementById("fullscreen");
+
+      // Errors go into the page, never into alert(): a modal dialog freezes the tab (and any
+      // automation driving it) until someone clicks it away.
+      function showError(message) {
+        loader.hidden = true;
+        document.getElementById("error-text").textContent = String(message || "不明なエラー");
+        document.getElementById("error").hidden = false;
+      }
+
+      // Right click fires the festival bomb: keep the browser's menu off the game.
+      canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+      // The game needs WebGL 2. Say so in words instead of failing inside the loader.
+      if (!document.createElement("canvas").getContext("webgl2")) {
+        showError("このブラウザ（または設定）では WebGL 2 が使えません。\nハードウェアアクセラレーションが有効か確かめてください。");
+        return;
+      }
+
+      var buildUrl = "Build";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Warnings (e.g. "configure Content-Encoding") belong in the console, not over the game.
+        showBanner: function (msg, type) {
+          if (type === "error") showError(msg); else console.warn(msg);
+        },
+        // The loader turns every uncaught error and rejected promise on the page into a blocking
+        // alert(). A refused pointer lock is one of those (clicking again right after Esc, a
+        // headless browser, an unfocused window) and is harmless: the game just stays unlocked
+        // until the next click. Anything else is shown as a notice that doesn't stop the game.
+        errorHandler: function (err) {
+          var text = String(err && err.message || err);
+          if (/pointer ?lock|exited the lock/i.test(text)) {
+            console.warn("Pointer lock refused: " + text);
+            return true;
+          }
+          console.error(err);
+          showNotice("エラーが発生しました：" + text);
+          return true;
+        },
+      };
+
+      function showNotice(text) {
+        var notice = document.getElementById("notice");
+        notice.textContent = text;
+        notice.hidden = false;
+        clearTimeout(showNotice.timer);
+        showNotice.timer = setTimeout(function () { notice.hidden = true; }, 8000);
+      }
+
+      // Fullscreen covers the whole stage (canvas plus this button), so the game fills the
+      // screen at its native aspect; the game lays its UI out for any aspect.
+      function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      function toggleFullscreen() {
+        var request = isFullscreen()
+          ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+          : (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
+        // A refusal (e.g. an embedding page that doesn't allow full screen) is not an error.
+        if (request && request.catch) request.catch(function (e) { console.warn("Full screen refused: " + e); });
+        canvas.focus();
+      }
+      fsButton.addEventListener("click", toggleFullscreen);
+      function updateChrome() {
+        // While the mouse is captured the player is playing: keep the screen clean.
+        stage.classList.toggle("playing", !!document.pointerLockElement);
+        stage.classList.toggle("fullscreen", isFullscreen());
+      }
+      document.addEventListener("pointerlockchange", updateChrome);
+      document.addEventListener("fullscreenchange", updateChrome);
+      document.addEventListener("webkitfullscreenchange", updateChrome);
+
+      // ?fps adds a small frame-rate readout (browser frames, measured outside the engine).
+      if (/[?&]fps\b/.test(location.search)) {
+        var perf = document.getElementById("perf");
+        perf.hidden = false;
+        var times = [], last = 0;
+        window.buppaPerf = { fps: 0, p99ms: 0, maxms: 0, frames: 0 };
+        (function tick(now) {
+          if (last) times.push(now - last);
+          last = now;
+          var sum = 0;
+          for (var i = 0; i < times.length; i++) sum += times[i];
+          if (sum >= 1000) {
+            var sorted = times.slice().sort(function (a, b) { return a - b; });
+            var s = window.buppaPerf;
+            s.fps = times.length * 1000 / sum;
+            s.p99ms = sorted[Math.floor(sorted.length * 0.99)];
+            s.maxms = sorted[sorted.length - 1];
+            s.frames = times.length;
+            perf.textContent = s.fps.toFixed(1) + " fps · 99% " + s.p99ms.toFixed(1) + " ms · max " + s.maxms.toFixed(1) + " ms";
+            times.length = 0;
+          }
+          requestAnimationFrame(tick);
+        })(0);
+      }
+
+      // Browsers that block sound until the first click (Safari; Chrome on a site you haven't
+      // played before) would keep the title music silent, and the first click would also start
+      // the game. There, one click on this gate lets the sound in and leaves you on the title.
+      // A throwaway context tells whether this browser lets sound start without a click. Some
+      // browsers report "suspended" for a moment even when allowed, so look again shortly after.
+      var interacted = false;
+      ["pointerdown", "keydown", "touchstart"].forEach(function (type) {
+        window.addEventListener(type, function () { interacted = true; }, true);
+      });
+      function whenAudioBlocked(callback) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        var probe = new AC();
+        setTimeout(function () {
+          var blocked = probe.state === "suspended";
+          if (probe.close) probe.close();
+          if (blocked && !interacted) callback();
+        }, 150);
+      }
+      function showGate() {
+        var gate = document.getElementById("gate");
+        gate.hidden = false;
+        gate.focus();
+        gate.addEventListener("click", function () {
+          gate.hidden = true;
+          canvas.focus();
+        }, { once: true });
+      }
+
+      var script = document.createElement("script");
+      script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      script.onerror = function () { showError("ゲームのファイルを読み込めませんでした。"); };
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          var pct = Math.round(progress * 100);
+          fill.style.width = pct + "%";
+          status.textContent = pct < 100 ? "読み込み中… " + pct + "%" : "準備中…";
+        }).then(function (instance) {
+          window.unityInstance = instance;
+          loader.classList.add("done");
+          setTimeout(function () { loader.hidden = true; }, 400);
+          fsButton.hidden = false;
+          canvas.focus();
+          whenAudioBlocked(showGate);
+        }).catch(showError);
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

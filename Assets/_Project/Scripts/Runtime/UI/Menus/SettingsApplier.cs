@@ -30,6 +30,7 @@ namespace BuppaFes.UI.Menus
         // the original values are put back when play stops.
         static UniversalRenderPipelineAsset s_urp;
         static int s_originalMsaa;
+        static int s_originalAntiAliasing;
         static float s_originalScale;
 
         FpsController _controller;
@@ -128,8 +129,16 @@ namespace BuppaFes.UI.Menus
             if (urp == null) return;
             QualityPreset preset = QualityPresets.For(q, _screenW, _screenH);
             if (urp.msaaSampleCount != preset.Msaa) urp.msaaSampleCount = preset.Msaa;
+            // The URP setter changes only the asset; QualitySettings.antiAliasing (the back buffer's
+            // sample count) is synced only when the pipeline is created, so keep it in step.
+            // The pipeline itself must be created at 中's MSAA (PC_RPAsset: 2), see SettingsTests.
+            int backBuffer = BackBufferSamples(preset.Msaa);
+            if (QualitySettings.antiAliasing != backBuffer) QualitySettings.antiAliasing = backBuffer;
             if (!Mathf.Approximately(urp.renderScale, preset.RenderScale)) urp.renderScale = preset.RenderScale;
         }
+
+        /// <summary>QualitySettings counts "off" as 0 where URP counts it as 1.</summary>
+        public static int BackBufferSamples(int msaa) => msaa > 1 ? msaa : 0;
 
         static UniversalRenderPipelineAsset ActiveUrp()
         {
@@ -137,6 +146,7 @@ namespace BuppaFes.UI.Menus
             s_urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (s_urp == null) return null;
             s_originalMsaa = s_urp.msaaSampleCount;
+            s_originalAntiAliasing = QualitySettings.antiAliasing;
             s_originalScale = s_urp.renderScale;
             if (Application.isEditor) Application.quitting += RestoreUrp;
             return s_urp;
@@ -147,6 +157,7 @@ namespace BuppaFes.UI.Menus
             Application.quitting -= RestoreUrp;
             if (s_urp == null) return;
             s_urp.msaaSampleCount = s_originalMsaa;
+            QualitySettings.antiAliasing = s_originalAntiAliasing;
             s_urp.renderScale = s_originalScale;
             s_urp = null;
         }
