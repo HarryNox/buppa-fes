@@ -69,6 +69,8 @@ namespace BuppaFes.Enemies
         [Tooltip("Replaces every part's material for a moment when hit.")]
         [SerializeField] Material flashMaterial;
         [SerializeField] float flashDuration = 0.07f;
+        [Tooltip("Minimum dark time between two flashes, so a laser or a hail of bullets makes the robot blink instead of turning into a white silhouette.")]
+        [SerializeField] float flashGap = 0.06f;
         [SerializeField] int debrisCapacity = 900;
         [Tooltip("How much of the killing blow's push the wreck keeps (area weapons throw it).")]
         [SerializeField] float killFling = 0.7f;
@@ -402,7 +404,7 @@ namespace BuppaFes.Enemies
 
             if (result == HitResult.Damaged)
             {
-                _flashUntil[id] = Time.time + flashDuration;
+                if (Time.time >= _flashUntil[id] + flashGap) _flashUntil[id] = Time.time + flashDuration;
                 _hitPunch[id] = 1f;
                 if (game != null && _hitFxThisFrame++ < maxHitFxPerFrame)
                 {
