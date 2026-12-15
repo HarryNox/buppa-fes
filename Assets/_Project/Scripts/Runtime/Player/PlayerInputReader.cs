@@ -21,6 +21,8 @@ namespace BuppaFes.Player
         InputAction _confirmOther;
         InputAction _restart;
         InputAction _bomb;
+        InputAction[] _all;
+        InputAction[] _deviceProbe; // actions whose last device decides UsingGamepad
 
         public Vector2 Move { get; private set; }
         /// <summary>Mouse movement this frame, in pixels.</summary>
@@ -84,23 +86,27 @@ namespace BuppaFes.Player
             _bomb = new InputAction("Bomb", InputActionType.Button);
             _bomb.AddBinding("<Mouse>/rightButton");
             _bomb.AddBinding("<Gamepad>/leftTrigger");
+
+            // Built once: a params array or a new[] here would allocate every frame.
+            _all = new[] { _move, _lookPointer, _lookStick, _fire, _jump, _pause, _confirmMouse, _confirmOther, _restart, _bomb };
+            _deviceProbe = new[] { _move, _fire, _lookStick, _lookPointer, _jump };
         }
 
         void OnEnable()
         {
-            foreach (InputAction a in All()) a.Enable();
+            foreach (InputAction a in _all) a.Enable();
         }
 
         void OnDisable()
         {
-            foreach (InputAction a in All()) a.Disable();
+            foreach (InputAction a in _all) a.Disable();
             Move = LookPointerDelta = LookStick = Vector2.zero;
             FireHeld = JumpPressed = JumpHeld = PausePressed = ConfirmPressed = ConfirmFromMouse = RestartPressed = BombPressed = false;
         }
 
         void OnDestroy()
         {
-            foreach (InputAction a in All()) a.Dispose();
+            foreach (InputAction a in _all) a.Dispose();
         }
 
         void Update()
@@ -117,18 +123,18 @@ namespace BuppaFes.Player
             RestartPressed = _restart.WasPressedThisFrame();
             BombPressed = _bomb.WasPressedThisFrame();
 
-            InputDevice last = LastDevice(_move, _fire, _lookStick, _lookPointer, _jump);
+            InputDevice last = LastDevice(_deviceProbe);
             if (last is Gamepad) UsingGamepad = true;
             else if (last is Mouse || last is Keyboard) UsingGamepad = false;
         }
 
-        static InputDevice LastDevice(params InputAction[] actions)
+        static InputDevice LastDevice(InputAction[] actions)
         {
             InputDevice best = null;
             double bestTime = double.NegativeInfinity;
-            foreach (InputAction a in actions)
+            for (int i = 0; i < actions.Length; i++)
             {
-                InputControl c = a.activeControl;
+                InputControl c = actions[i].activeControl;
                 if (c == null || c.device == null) continue;
                 if (c.device.lastUpdateTime > bestTime)
                 {
@@ -138,7 +144,5 @@ namespace BuppaFes.Player
             }
             return best;
         }
-
-        InputAction[] All() => new[] { _move, _lookPointer, _lookStick, _fire, _jump, _pause, _confirmMouse, _confirmOther, _restart, _bomb };
     }
 }

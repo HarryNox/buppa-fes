@@ -63,6 +63,7 @@ namespace BuppaFes.UI
         float _ghost = 1f;
         float _fpsSmoothed = 60f;
         float _fpsRefresh;
+        int _shownHealth = int.MinValue;
         Game _game;
         WeaponArsenal _weapon;
 
@@ -140,7 +141,12 @@ namespace BuppaFes.UI
             if (healthColors != null) healthFill.color = healthColors.Evaluate(hp);
             _ghost = _ghost > hp ? Mathf.MoveTowards(_ghost, hp, dt * 0.6f) : hp;
             if (healthGhost != null) healthGhost.fillAmount = _ghost;
-            if (healthText != null) healthText.text = Mathf.CeilToInt(_game.PlayerHealth.Current).ToString();
+            int shown = Mathf.CeilToInt(_game.PlayerHealth.Current);
+            if (healthText != null && shown != _shownHealth)
+            {
+                _shownHealth = shown;
+                healthText.text = NumberText.Get(shown); // cached: no per-frame string
+            }
 
             _vignette = Mathf.MoveTowards(_vignette, 0f, dt * 1.8f);
             float lowHp = hp < 0.3f && !_game.PlayerHealth.IsDead ? (0.25f + 0.15f * Mathf.Sin(Time.unscaledTime * 6f)) * (1f - hp / 0.3f) : 0f;
