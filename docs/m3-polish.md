@@ -75,7 +75,7 @@ unity command script eval --code 'return BuppaFes.Editor.AspectCapture.LastResul
 
 | 炸裂の直後 | |
 |---|---|
-| ![](screenshots/m3_boss_bomb_hit.png) | 祭り爆弾の炸裂の直後（1600×900）。ボスは赤く光っているが、提灯や車輪の模様が見えている。
+| ![](screenshots/m3_boss_bomb_hit.png) | 祭り爆弾の炸裂の直後（1600×900）。ボスは自分の色と模様（提灯、車輪）のまま見え、腕を振り上げた叩きつけの予備動作と、地面の届く範囲の輪も見える。
 上のバーは、赤い部分が今の体力、その右の淡い部分が今の爆弾で削れた分。 |
 
 ## 3. 毎フレームの GC 確保をなくした
