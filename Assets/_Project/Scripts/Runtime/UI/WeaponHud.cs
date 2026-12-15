@@ -51,11 +51,23 @@ namespace BuppaFes.UI
         {
             if (arsenal == null) arsenal = FindAnyObjectByType<WeaponArsenal>();
             if (arsenal == null) return;
+            WarmFont();
             arsenal.WeaponChanged += OnWeaponChanged;
             arsenal.WarningTick += OnWarningTick;
             if (bannerGroup != null) bannerGroup.alpha = 0f;
             if (countdownGroup != null) countdownGroup.alpha = 0f;
             ShowWeapon(arsenal.Current);
+        }
+
+        /// <summary>Weapon names and "time up" into the font atlas now, not at the first crate.</summary>
+        void WarmFont()
+        {
+            string names = "時間切れ！!";
+            for (int i = 0; i < WeaponKinds.Count; i++) names += WeaponKinds.DisplayName((WeaponKind)i);
+            BuppaFes.Scoring.FontWarmup.Warm(nameText, names);
+            BuppaFes.Scoring.FontWarmup.Warm(bannerText, names);
+            BuppaFes.Scoring.FontWarmup.Warm(secondsText, "0123456789");
+            BuppaFes.Scoring.FontWarmup.Warm(countdownText, "0123456789");
         }
 
         void OnDestroy()

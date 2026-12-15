@@ -416,7 +416,10 @@ namespace BuppaFes.Editor
             Transform oldText = prompt.Find("Text");
             if (oldText != null) Object.DestroyImmediate(oldText.gameObject);
 
-            RectTransform rows = Rect(prompt, "Buttons", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 70f));
+            // The buttons take the prompt's place but not its parent: ResultScreen pulses the
+            // prompt's alpha ("click to retry"), and the menu panel fades itself in when it opens.
+            var promptRect = (RectTransform)prompt;
+            RectTransform rows = Rect(prompt.parent, "Buttons", promptRect.anchorMin, promptRect.anchoredPosition, new Vector2(1100f, 70f));
             CanvasGroup group = rows.gameObject.AddComponent<CanvasGroup>();
             MenuPanel panel = rows.gameObject.AddComponent<MenuPanel>();
             MenuRow again = ButtonRow(rows, MenuDirector.AgainId, "もう一度", new Vector2(0f, 30f), new Vector2(520f, 72f), 44, body, round);

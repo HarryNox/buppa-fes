@@ -43,6 +43,7 @@ namespace BuppaFes.Editor
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
+            if (summary.result == BuildResult.Succeeded) CopyLicenses(location);
             Debug.Log($"[BuildScript] {target}: {summary.result}, {summary.totalSize / (1024f * 1024f):0.0} MB, " +
                       $"{summary.totalErrors} errors, {summary.totalWarnings} warnings, {summary.totalTime.TotalSeconds:0}s -> {location}");
 
@@ -51,6 +52,20 @@ namespace BuppaFes.Editor
                 EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
             else if (summary.result != BuildResult.Succeeded)
                 throw new Exception($"Build {target} failed: {summary.result}");
+        }
+
+        /// <summary>
+        /// The OFL requires the font licence to travel with the fonts: copy every licence file into
+        /// Licenses/ next to the game (inside the WebGL folder; beside the .app / .exe, so the
+        /// signed macOS bundle is left untouched).
+        /// </summary>
+        static void CopyLicenses(string location)
+        {
+            string root = Path.HasExtension(location) ? Path.GetDirectoryName(location) : location;
+            string dest = Path.Combine(root ?? ".", "Licenses");
+            Directory.CreateDirectory(dest);
+            foreach (string file in Directory.GetFiles("Assets/_Project/Fonts", "OFL-*.txt"))
+                File.Copy(file, Path.Combine(dest, Path.GetFileName(file)), true);
         }
     }
 }

@@ -111,6 +111,11 @@ namespace BuppaFes.Festival
         void Start()
         {
             FontWarmup.Warm(this);
+            FontWarmup.Warm(milestoneText, " コンボ！");
+            FontWarmup.Warm(bombBannerText, BombLaunchText + " 体撃破！！");
+            FontWarmup.Warm(readyText, ReadyPrompt);
+            FontWarmup.Warm(hiLabel, HiLabel + NewHiLabel);
+            FontWarmup.Warm(multiplierText, "×");
             _game = Game.Instance;
             if (director == null) director = FestivalDirector.Instance;
             if (director == null) return;

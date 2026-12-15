@@ -17,6 +17,7 @@
 |---|---|---|---|
 | `Assets/_Project/Textures/*.png` | このプロジェクト | `Assets/_Project/Scripts/Editor/AssetFactory.cs` で生成 | プロジェクト自作 |
 | `Assets/_Project/Textures/T_Ring.png`・`T_Sparkle.png`・`T_Beam.png`・`T_CrateBeam.png`（武器の演出・武器箱の光柱） | このプロジェクト | `Assets/_Project/Scripts/Editor/WeaponRigBuilder.cs` で生成 | プロジェクト自作 |
+| `Assets/_Project/Textures/T_UiRound.png`・`T_UiFade.png`（メニューの角丸パネルと下端のぼかし） | このプロジェクト | `Assets/_Project/Scripts/Editor/MenuSceneBuilder.cs` で生成 | プロジェクト自作 |
 | `Assets/_Project/Textures/T_FeverFrame.png`（フィーバー中の画面の縁の光） | このプロジェクト | `Assets/_Project/Scripts/Editor/FestivalSceneBuilder.cs` で生成 | プロジェクト自作 |
 | `Assets/_Project/Art/Arena/Textures/T_Arena_Palette.png`・`T_Arena_Palette_Emission.png`（アリーナの色と発光のパレット） | このプロジェクト | Blender の Python スクリプトで生成（`ArtSource/Arena/README.md`） | プロジェクト自作 |
 | `Assets/_Project/Textures/T_ArenaGroundGlow.png`（提灯と屋台の明かりが床に落ちる光だまり） | このプロジェクト | `Assets/_Project/Scripts/Editor/ArenaSceneBuilder.cs` がアリーナの発光面から計算して生成 | プロジェクト自作 |
@@ -32,9 +33,14 @@
 
 ## フォント
 
-| 用途 | フォント | ライセンス |
-|---|---|---|
-| HUD | Unity 組み込みの LegacyRuntime.ttf | Unity エディタ同梱（Unity の利用規約に従う） |
+| ファイル | 用途 | 作者 | 入手元 | ライセンス |
+|---|---|---|---|---|
+| `Assets/_Project/Fonts/MPLUSRounded1c-ExtraBold-Subset.ttf`（元は `Tools/Fonts/source/MPLUSRounded1c-ExtraBold.ttf`） | HUD・メニュー・リザルトの本文 | The Rounded M+ Project Authors（M PLUS Rounded 1c） | Google Fonts（github.com/google/fonts の `ofl/mplusrounded1c`） | SIL Open Font License 1.1（全文 `Assets/_Project/Fonts/OFL-MPLUSRounded1c.txt`） |
+| `Assets/_Project/Fonts/DelaGothicOne-Subset.ttf`（元は `Tools/Fonts/source/DelaGothicOne-Regular.ttf`） | タイトルロゴ・見出し | The Dela Gothic One Project Authors | Google Fonts（github.com/google/fonts の `ofl/delagothicone`） | SIL Open Font License 1.1（全文 `Assets/_Project/Fonts/OFL-DelaGothicOne.txt`） |
+
+どちらも予約フォント名（Reserved Font Name）はない。ゲームで使う文字だけを残したサブセット（`Tools/Fonts/subset_fonts.py` で作成。名前とライセンスの情報は残す）は OFL の「改変版」にあたり、同じ OFL で配布する。
+UI の文字列を変えたら `python3 Tools/Fonts/subset_fonts.py` を実行し直す（足りない文字は EditMode テスト `JapaneseFontTests` が見つける）。
+ビルドには `BuildScript` が両方のライセンス文を同梱する。
 
 ## エンジン・パッケージ
 
