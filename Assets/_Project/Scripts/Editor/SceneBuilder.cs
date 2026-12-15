@@ -385,23 +385,7 @@ namespace BuppaFes.Editor
 
             var enemiesGo = new GameObject("Enemies");
             EnemySystem enemies = enemiesGo.AddComponent<EnemySystem>();
-            Set(enemies, "robotMesh", p.Robot);
-            Set(enemies, "flashMaterial", p.RobotFlash);
-            string[] names = { "Pink", "Aqua", "Yellow", "Lime" };
-            var so = new SerializedObject(enemies);
-            SerializedProperty variants = so.FindProperty("variants");
-            variants.arraySize = p.RobotVariants.Length;
-            for (int i = 0; i < p.RobotVariants.Length; i++)
-            {
-                SerializedProperty v = variants.GetArrayElementAtIndex(i);
-                v.FindPropertyRelative("Name").stringValue = names[i];
-                v.FindPropertyRelative("DebrisColor").colorValue = p.RobotColors[i];
-                SerializedProperty mats = v.FindPropertyRelative("Materials");
-                mats.arraySize = p.RobotVariants[i].Length;
-                for (int k = 0; k < p.RobotVariants[i].Length; k++)
-                    mats.GetArrayElementAtIndex(k).objectReferenceValue = p.RobotVariants[i][k];
-            }
-            so.ApplyModifiedPropertiesWithoutUndo();
+            EnemyAssets.Configure(enemies, p.FlashQuad, p.SoftDot);
 
             var wavesGo = new GameObject("Waves");
             WaveSpawner spawner = wavesGo.AddComponent<WaveSpawner>();

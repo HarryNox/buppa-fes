@@ -52,7 +52,7 @@ namespace BuppaFes.Tests
             swarm.ApplyDamage(a, 99f, Vector3.zero);
             int b = swarm.Spawn(Vector3.forward * 6f);
             Assert.AreEqual(a, b);
-            Assert.AreEqual(Settings.MaxHp, swarm.Get(b).Hp, "fresh hit points");
+            Assert.AreEqual(Settings.Zako.MaxHp, swarm.Get(b).Hp, "fresh hit points");
         }
 
         [Test]
@@ -151,6 +151,111 @@ namespace BuppaFes.Tests
             double ms = sw.Elapsed.TotalMilliseconds / frames;
             UnityEngine.Debug.Log($"EnemySwarm.Step(300 enemies): {ms:0.000} ms/frame");
             Assert.Less(ms, 2.0, "simulation must leave plenty of a 16.6 ms frame");
+        }
+
+        [Test]
+        public void KindsHaveTheirOwnToughnessAndWeight()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(8, s);
+            int zako = swarm.Spawn(new Vector3(0f, 0f, 10f), 0, 0, EnemyKind.Zako);
+            int deka = swarm.Spawn(new Vector3(5f, 0f, 10f), 0, 0, EnemyKind.Deka);
+            Assert.AreEqual(EnemyKind.Deka, swarm.Get(deka).Kind);
+            Assert.AreEqual(1, swarm.CountOf(EnemyKind.Deka));
+            Assert.Greater(swarm.Get(deka).MaxHp, swarm.Get(zako).MaxHp * 4f, "drum tank is tough");
+
+            swarm.ApplyDamage(zako, 0.5f, Vector3.forward * 10f);
+            swarm.ApplyDamage(deka, 0.5f, Vector3.forward * 10f);
+            Assert.Less(swarm.Get(deka).Knockback.magnitude, swarm.Get(zako).Knockback.magnitude * 0.5f, "and hard to push");
+
+            int boss = swarm.Spawn(new Vector3(-8f, 0f, 10f), 0, 0, EnemyKind.Boss, 1f, 2f);
+            Assert.AreEqual(s.Boss.MaxHp * 2f, swarm.Get(boss).MaxHp, 1e-3f, "hp scale");
+            swarm.ApplyDamage(boss, 1f, Vector3.forward * 50f);
+            Assert.AreEqual(0f, swarm.Get(boss).Knockback.magnitude, 1e-4f, "boss can't be pushed");
+        }
+
+        [Test]
+        public void DashWindsUpThenChargesInAStraightLine()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(4, s);
+            int id = swarm.Spawn(new Vector3(0f, 0f, s.DashTriggerRange - 1f), 0, 0, EnemyKind.Dash);
+
+            bool sawWindup = false, sawCharge = false;
+            float topSpeed = 0f;
+            var contacts = new List<int>();
+            for (int i = 0; i < 400 && contacts.Count == 0; i++)
+            {
+                swarm.Step(1f / 60f, Vector3.zero, contacts);
+                EnemyMode m = swarm.Get(id).Mode;
+                sawWindup |= m == EnemyMode.Windup;
+                if (m == EnemyMode.Charge)
+                {
+                    Assert.IsTrue(sawWindup, "always telegraphs before charging");
+                    sawCharge = true;
+                }
+                topSpeed = Mathf.Max(topSpeed, swarm.Get(id).Velocity.magnitude);
+            }
+            Assert.IsTrue(sawCharge);
+            Assert.That(topSpeed, Is.EqualTo(s.DashSpeed).Within(0.01f), "rams at charge speed");
+            Assert.AreEqual(1, contacts.Count, "the charge lands a body slam");
+            Assert.AreEqual(EnemyMode.Recover, swarm.Get(id).Mode, "and stops to recover");
+        }
+
+        [Test]
+        public void BossDropsFromTheSkyThenLands()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(4, s);
+            int id = swarm.Spawn(new Vector3(0f, 0f, 4f), 0, 0, EnemyKind.Boss);
+            Assert.AreEqual(EnemyMode.Drop, swarm.Get(id).Mode);
+            Assert.AreEqual(s.DropHeight, swarm.Get(id).Lift);
+
+            var aim = new Vector3[4];
+            var ids = new int[4];
+            Assert.AreEqual(0, swarm.FillAimPoints(aim, ids), "auto-aim ignores a boss still in the sky");
+
+            var contacts = new List<int>();
+            var landed = new List<int>();
+            float t = 0f;
+            while (landed.Count == 0 && t < 10f)
+            {
+                swarm.Step(1f / 60f, Vector3.zero, contacts, landed);
+                t += 1f / 60f;
+                Assert.AreEqual(4f, swarm.Get(id).Position.z, 1e-4f, "doesn't drift while falling");
+            }
+            Assert.AreEqual(1, landed.Count);
+            Assert.Greater(t, s.DropWarning, "warning time comes first");
+            Assert.AreEqual(0f, swarm.Get(id).Lift);
+            Assert.AreEqual(EnemyMode.Walk, swarm.Get(id).Mode);
+            Assert.Contains(id, contacts, "landing on top of the player hurts");
+            Assert.AreEqual(1, swarm.FillAimPoints(aim, ids));
+        }
+
+        [Test]
+        public void BigRobotsShoveTheCrowdAside()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(8, s);
+            int deka = swarm.Spawn(new Vector3(0f, 0f, 12f), 0, 0, EnemyKind.Deka);
+            int zako = swarm.Spawn(new Vector3(0.2f, 0f, 12.1f), 0, 0, EnemyKind.Zako);
+            swarm.Step(1f / 60f, new Vector3(0f, 0f, 40f), null);
+            float d = Vector3.Distance(swarm.Get(deka).Position, swarm.Get(zako).Position);
+            Assert.GreaterOrEqual(d, s.Deka.BodyRadius + s.Zako.BodyRadius - 0.05f);
+        }
+
+        [Test]
+        public void RaycastUsesEachKindsHitSphere()
+        {
+            SwarmSettings s = Settings;
+            var swarm = new EnemySwarm(4, s);
+            int boss = swarm.Spawn(new Vector3(0f, 0f, 20f), 0, 0, EnemyKind.Boss);
+            Vector3 eye = new Vector3(0f, 1.5f, 0f);
+            Assert.IsFalse(swarm.Raycast(eye, Vector3.forward, 100f, out _, out _), "boss is still high up");
+            Vector3 sky = swarm.AimPoint(boss) - eye;
+            Assert.IsTrue(swarm.Raycast(eye, sky, 100f, out int hit, out _), "but can be shot up there");
+            Assert.AreEqual(boss, hit);
+            Assert.AreEqual(s.Boss.HitRadius, swarm.HitRadius(boss));
         }
     }
 }
