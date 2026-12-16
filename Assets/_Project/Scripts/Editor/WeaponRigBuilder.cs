@@ -506,13 +506,6 @@ namespace BuppaFes.Editor
             secs.rectTransform.anchoredPosition = new Vector2(0f, -6f);
             secs.rectTransform.sizeDelta = new Vector2(64f, 44f);
 
-            // Pickup / time-up banner (under the crosshair, clear of the wave banner above it).
-            RectTransform bannerRoot = Rect(canvas, "WeaponBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, -190f), new Vector2(1000f, 120f));
-            CanvasGroup bannerGroup = bannerRoot.gameObject.AddComponent<CanvasGroup>();
-            Text banner = Txt(bannerRoot, "Text", font, "", 86, TextAnchor.MiddleCenter, Color.white);
-            Stretch(banner.rectTransform);
-            Outline(banner.gameObject, 4f, new Color(0.3f, 0.05f, 0.2f, 1f));
-
             // 3-2-1 countdown, just below the crosshair.
             RectTransform cdRoot = Rect(canvas, "WeaponCountdown", new Vector2(0.5f, 0.5f), new Vector2(0f, -80f), new Vector2(200f, 110f));
             CanvasGroup cdGroup = cdRoot.gameObject.AddComponent<CanvasGroup>();
@@ -526,8 +519,6 @@ namespace BuppaFes.Editor
             Set(wh, "secondsText", secs);
             Set(wh, "timerBack", back);
             Set(wh, "timerFill", fill);
-            Set(wh, "bannerGroup", bannerGroup);
-            Set(wh, "bannerText", banner);
             Set(wh, "countdownGroup", cdGroup);
             Set(wh, "countdownText", cd);
         }

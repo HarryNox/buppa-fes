@@ -7,6 +7,7 @@ using BuppaFes.Festival;
 using BuppaFes.Music;
 using BuppaFes.Player;
 using BuppaFes.Scoring;
+using BuppaFes.UI;
 using BuppaFes.Waves;
 using NUnit.Framework;
 using UnityEngine;
@@ -153,10 +154,10 @@ namespace BuppaFes.Tests
             yield return null;
 
             Assert.AreEqual(0, tier, "small jingle");
-            Text text = GameObject.Find("FestivalHUD/Milestone/Text").GetComponent<Text>();
-            CanvasGroup group = GameObject.Find("FestivalHUD/Milestone").GetComponent<CanvasGroup>();
-            Assert.AreEqual("10 コンボ！", text.text);
-            Assert.Greater(group.alpha, 0.5f);
+            yield return WaitReal(0.15f);
+            CenterBanners banners = CenterBanners.Instance;
+            Assert.AreEqual("10 コンボ！", banners.BigText.text);
+            Assert.Greater(banners.BigGroup.alpha, 0.5f);
         }
 
         // ------------------------------------------------------------------ matsuri bomb
@@ -349,7 +350,7 @@ namespace BuppaFes.Tests
         public IEnumerator TheFeverABombEarnedTakesTheBannerFromTheBombsKillCount()
         {
             // QA: when the show ends, its fever starts while "N 体撃破！！" is still up, and the two
-            // big banners piled up in the middle of the screen. The kill count now gives way.
+            // big banners piled up in the middle of the screen. The kill count now moves to the small line.
             StartIsolated();
             yield return null;
             Assert.AreEqual(120, _game.Waves.SpawnBurst(120));
@@ -357,11 +358,11 @@ namespace BuppaFes.Tests
             Assert.IsTrue(_director.TryBomb());
             yield return WaitFor(() => _director.Meter.IsFever, 10f);
             Assert.IsTrue(_director.Meter.IsFever, "the bomb's kills earn a fever");
-            CanvasGroup bombBanner = GameObject.Find("BombBanner").GetComponent<CanvasGroup>();
-            CanvasGroup feverBanner = GameObject.Find("FeverBanner").GetComponent<CanvasGroup>();
             yield return WaitReal(0.25f);
-            Assert.AreEqual(0f, bombBanner.alpha, "the kill count has gone");
-            Assert.Greater(feverBanner.alpha, 0.5f, "the fever banner is up");
+            CenterBanners banners = CenterBanners.Instance;
+            Assert.AreEqual("フィーバー！！", banners.BigText.text, "the fever banner has the big line");
+            Assert.Greater(banners.BigGroup.alpha, 0.5f);
+            StringAssert.EndsWith(" 体撃破！！", banners.SmallText.text, "the kill count moved to the small line");
         }
 
         [UnityTest]

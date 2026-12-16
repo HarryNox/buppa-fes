@@ -319,12 +319,6 @@ namespace BuppaFes.Editor
             Set(bossBar, "fill", bossFill);
             Set(bossBar, "ghost", bossGhost);
 
-            RectTransform bannerRoot = UiRect(root, "WaveBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(1000f, 160f));
-            CanvasGroup bannerGroup = bannerRoot.gameObject.AddComponent<CanvasGroup>();
-            Text banner = Txt(bannerRoot, "Text", font, "ウェーブ 1", 120, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.3f));
-            Stretch(banner.rectTransform);
-            AddOutline(banner.gameObject, 4f, new Color(0.45f, 0.08f, 0.25f, 1f));
-
             Text fps = Txt(root, "Fps", font, "", 22, TextAnchor.UpperLeft, new Color(0.8f, 1f, 0.8f));
             fps.rectTransform.anchorMin = fps.rectTransform.anchorMax = new Vector2(0f, 1f);
             fps.rectTransform.pivot = new Vector2(0f, 1f);
@@ -341,8 +335,6 @@ namespace BuppaFes.Editor
             Set(hud, "killsText", killsValue);
             Set(hud, "killsPunch", kills);
             Set(hud, "waveText", wave);
-            Set(hud, "bannerText", banner);
-            Set(hud, "bannerGroup", bannerGroup);
             Set(hud, "fpsText", fps);
 
             var hpGradient = new Gradient();

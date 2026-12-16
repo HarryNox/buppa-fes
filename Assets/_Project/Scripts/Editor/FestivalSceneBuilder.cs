@@ -92,6 +92,7 @@ namespace BuppaFes.Editor
             Font font = UiFonts.Body;
             Sprite frame = BuildFeverFrameSprite();
             BuildHud(p, font, frame, director);
+            BuildCenterBanners(font);
             BuildResult(p, font, director);
         }
 
@@ -294,27 +295,6 @@ namespace BuppaFes.Editor
             Stretch(readyText.rectTransform);
             Outline(readyText.gameObject, 3f, OutlineDark);
 
-            // Milestone "N KILL!" (below the crosshair, clear of the weapon banners).
-            RectTransform milestone = Rect(canvas, "Milestone", new Vector2(0.5f, 0.5f), new Vector2(0f, -200f), new Vector2(1000f, 170f));
-            CanvasGroup milestoneGroup = milestone.gameObject.AddComponent<CanvasGroup>();
-            Text milestoneText = Txt(milestone, "Text", font, "", 100, TextAnchor.MiddleCenter, Color.white);
-            Stretch(milestoneText.rectTransform);
-            Outline(milestoneText.gameObject, 5f, OutlineDark);
-
-            // Fever banner.
-            RectTransform feverBanner = Rect(canvas, "FeverBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1400f, 220f));
-            CanvasGroup feverBannerGroup = feverBanner.gameObject.AddComponent<CanvasGroup>();
-            Text feverText = Txt(feverBanner, "Text", font, "フィーバー！！", 150, TextAnchor.MiddleCenter, Gold);
-            Stretch(feverText.rectTransform);
-            Outline(feverText.gameObject, 7f, new Color(0.55f, 0.15f, 0.02f, 1f));
-
-            // Bomb banner ("MATSURI BOMB!!", then the kill count).
-            RectTransform bombBanner = Rect(canvas, "BombBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), new Vector2(1400f, 180f));
-            CanvasGroup bombBannerGroup = bombBanner.gameObject.AddComponent<CanvasGroup>();
-            Text bombText = Txt(bombBanner, "Text", font, "", 136, TextAnchor.MiddleCenter, Color.white);
-            Stretch(bombText.rectTransform);
-            Outline(bombText.gameObject, 7f, OutlineDark);
-
             Set(hud, "director", director);
             Set(hud, "root", rootGroup);
             Set(hud, "scoreDigits", scoreDigits);
@@ -326,22 +306,50 @@ namespace BuppaFes.Editor
             Set(hud, "comboText", comboValue);
             Set(hud, "multiplierText", mult);
             Set(hud, "comboHold", hold);
-            Set(hud, "milestoneGroup", milestoneGroup);
-            Set(hud, "milestoneText", milestoneText);
             Set(hud, "gaugeRoot", gauge);
             Set(hud, "gaugeFill", gaugeFill);
             Set(hud, "gaugeGlow", gaugeGlow);
             Set(hud, "gaugeLabel", gaugeLabel);
             Set(hud, "readyGroup", readyGroup);
             Set(hud, "readyText", readyText);
-            Set(hud, "feverBannerGroup", feverBannerGroup);
-            Set(hud, "feverBannerText", feverText);
             Set(hud, "feverTagGroup", feverTagGroup);
             Set(hud, "feverTimerFill", feverFill);
             Set(hud, "goldFrame", gold);
             Set(hud, "bombFlash", flash);
-            Set(hud, "bombBannerGroup", bombBannerGroup);
-            Set(hud, "bombBannerText", bombText);
+        }
+
+        // ------------------------------------------------------------------ headlines
+
+        /// <summary>
+        /// The one place headlines go (wave, boss, fever, bomb, combo milestones, weapon pickups):
+        /// a big line above the crosshair and a small one below it, clear of the 3-2-1 countdown.
+        /// </summary>
+        static void BuildCenterBanners(Font font)
+        {
+            RectTransform canvas = Canvas("CenterBanners", 12);
+            BuppaFes.UI.CenterBanners banners = canvas.gameObject.AddComponent<BuppaFes.UI.CenterBanners>();
+
+            RectTransform big = Rect(canvas, "Big", new Vector2(0.5f, 0.5f), new Vector2(0f, 210f), new Vector2(1600f, 220f));
+            CanvasGroup bigGroup = big.gameObject.AddComponent<CanvasGroup>();
+            bigGroup.blocksRaycasts = false;
+            Text bigText = Txt(big, "Text", font, "", 130, TextAnchor.MiddleCenter, Color.white);
+            Stretch(bigText.rectTransform);
+            Outline(bigText.gameObject, 7f, OutlineDark);
+
+            RectTransform small = Rect(canvas, "Small", new Vector2(0.5f, 0.5f), new Vector2(0f, -205f), new Vector2(1600f, 110f));
+            CanvasGroup smallGroup = small.gameObject.AddComponent<CanvasGroup>();
+            smallGroup.blocksRaycasts = false;
+            Text smallText = Txt(small, "Text", font, "", 72, TextAnchor.MiddleCenter, Color.white);
+            Stretch(smallText.rectTransform);
+            Outline(smallText.gameObject, 5f, OutlineDark);
+
+            Set(banners, "area", canvas);
+            Set(banners, "bigGroup", bigGroup);
+            Set(banners, "bigText", bigText);
+            Set(banners, "bigOutline", bigText.GetComponent<UnityEngine.UI.Outline>());
+            Set(banners, "smallGroup", smallGroup);
+            Set(banners, "smallText", smallText);
+            Set(banners, "smallOutline", smallText.GetComponent<UnityEngine.UI.Outline>());
         }
 
         // ------------------------------------------------------------------ result

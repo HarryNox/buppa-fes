@@ -34,7 +34,37 @@ M3 の各ブランチ（磨き込み・メニュー・WebGL・難度）を main 
 | 10 | `Hud.OnWaveStarted` がウェーブごとに文字列を 1 つ作る | 低 | ウェーブの始まりに 1 回だけなので残した（毎フレームの確保ではない） |
 | 11 | イベントの外し忘れ・やり直しで戻らない static | — | 見つからなかった。登録はどれも同じシーンの相手で、`OnDestroy` で外している。static は読み直しのたびに `Game`・`MenuDirector`・`SettingsApplier` が戻している |
 | 12 | デバッグの残り | — | `Debug.Log` は `WebBench`（計測用に残すもの）だけ |
+| 2d | **画面中央の大きな文字が最大 4 つ重なる（受け入れ判定で差し戻し）。** `qa_run1_fever.png` で、「フィーバー！」（大きすぎて左右がはみ出す）・「ウェーブクリア！」・「59 体撃破！！」・「25 コンボ！」が同時に出ていた。見出しを出す仕組みが 5 つ（ウェーブ・祭りゲージ・コンボ・爆弾・武器）に分かれていて、互いを知らなかった。2c の直し方は、そのうちの 1 組にしか効かない | 高 | 仕組みで直した（下の「画面中央の見出し」）。テスト `EverythingAtOnceShowsOneBigHeadlineThatFitsTheScreen` |
 | 13 | 製品の名前・版・アイコン | — | バージョンが 0.1.0、アイコンなしだった。1.0.0 にし、タイトルのロゴからアイコンを作った（下の「配布の設定」） |
+
+## 画面中央の見出し
+
+爆弾・フィーバー・ウェーブクリア・コンボの節目・ボス襲来・武器の取得は、同じ 1 秒に重なることが多い。
+見出しは 1 つの仕組み（`CenterBanners`。決まりは純 C# の `BannerQueue`）だけが出す。
+
+- 同時に出すのは、大きい見出し 1 つ（照準の上）と小さい見出し 1 つ（照準の下）まで。
+- 優先度は、ボス襲来 100、フィーバー 90、爆弾（「祭り爆弾！！」と撃破数）85、ウェーブクリア 60、ウェーブ開始 55、コンボの節目 40〜42、武器 30。
+- 大きい見出しは、優先度が同じか高いものが取る。押し出された方は、残りが 0.35 秒以上あれば小さい見出しに移る（長くても 1.3 秒）。
+- 優先度の低い大きい見出しは、小さい見出しとして出す。たとえば、フィーバー中のウェーブクリアや、大きい見出しが出ている間のコンボの節目。
+- 小さい見出しは、優先度の高いものが取る。低いものは、今の見出しが 0.7 秒出て読めるようになってから取る（今の見出しはそこで短く切る）。それまでは待つ。
+- 待つ時間には上限がある。ウェーブクリア 2.5 秒、ウェーブ開始 1.5 秒、コンボの節目 0.9 秒、武器 0.8 秒。超えたら捨てる（遅れて出ると、もう本当でない知らせになるため）。
+- 5 つが 1 秒に重なる場面では、コンボの節目は捨てられることがある。コンボの数は右の表示に出続けている。
+- 見出しは最初のフレームから不透明で出す（出るときの拡大が入りの合図）。フィーバーと爆弾の虹色は、爆弾の白い光の上でも読めるよう彩度を上げた。
+- 文字は画面の幅（左右 90 ずつの余白を除く）に収まるよう縮める。出るときの拡大と揺れも含めるので、21:9 でも 4:3 でも、はみ出さない。
+- 時間はヒットストップやスローの影響を受けない。ポーズ中は止まり（ポーズ画面が上に重なる）、ゲームオーバーで消える。
+- 前にあった見出し 5 つ（`WaveBanner`・`WeaponBanner`・`Milestone`・`FeverBanner`・`BombBanner`）は、シーン生成から外した。
+
+確かめたこと：
+
+- PlayMode `EverythingAtOnceShowsOneBigHeadlineThatFitsTheScreen` が、爆弾 → フィーバー → ウェーブクリア → コンボの節目 → ボス襲来を 1 秒以内に起こす。そのあと 3 秒、毎フレーム次を確かめる。
+  - 画面の中央で、見出しの大きさ（90 以上）で見えている文字を、シーンの全 `Text` から数え、1 つ以下であること。どの部品の文字かは問わないので、昔の見出しが残っていても見つかる。
+  - 大きい見出しが画面の幅を超えないこと。
+  - フィーバーとボス襲来は大きく、フィーバー中のウェーブクリアは小さく出ること。
+  - コンボの節目は大きく出ないこと。
+- 決まりそのものは EditMode `BannerQueueTests`（10 件）で確かめる。
+- 同じ場面を 16:9 と 4:3 で撮った（`[Explicit]` の `EverythingAtOnceScreenshots`）。4 枚とも目で見て、どの文字も読め、はみ出していないことを確かめた。
+  - `docs/screenshots/banners_fever_16x9.png`・`banners_fever_4x3.png`：大きく「フィーバー！！」、小さく「ウェーブクリア！」。
+  - `docs/screenshots/banners_boss_16x9.png`・`banners_boss_4x3.png`：大きく「！！ボス襲来！！」、小さく「フィーバー！！」。
 
 ## ウェーブ 0 について
 
@@ -182,8 +212,12 @@ M3 で足した毎フレームの処理（瀕死の心音・足音・効果音�
 
 ### テストとコンソール
 
-- EditMode 124 件・PlayMode 90 件がすべて通る（`[Explicit]` の自動プレイと難度ボットは別に回す。自動プレイは上のとおり通った）。
+- EditMode 134 件・PlayMode 92 件がすべて通る（見出しの仕組みを入れたあと）（`[Explicit]` の自動プレイと難度ボットは別に回す。自動プレイは上のとおり通った）。
 - 増えたテスト：`AClosedRunNeverStartsTheFeverABombWasHoldingBack`・`CloseEndsARunningFever`・`HeartbeatFadesInBelowThirtyPercentAndPeaksNearZero`・`TheProjectCarriesTheReleaseNameVersionAndIcon`（EditMode）、`DeathDuringTheBombShowLeavesTheResultScreenAlone`・`TheFeverABombEarnedTakesTheBannerFromTheBombsKillCount`・`TheResultShowsTheWaveTheRunReached`、`SettingsApplyToTheGame` に揺れと反動の確認（PlayMode）。直した不具合のテストは、直す前のコードに戻すと失敗することも確かめた。
+- 見出しの仕組みで増えたテスト：`BannerQueueTests` 10 件（EditMode）、`EverythingAtOnceShowsOneBigHeadlineThatFitsTheScreen`・`HeadlinesAreClearedAtGameOver`（PlayMode）。`TenKillsShowsTheMilestoneBanner`・`TheFeverABombEarnedTakesTheBannerFromTheBombsKillCount` は新しい見出しに合わせて書き直した。
+- 見出しを直したあと、自動プレイ 4 回をもう一度通した。エラー・警告は 0。`qa_*.png` はこのときに撮り直した。
+  - `qa_run1_fever.png`：大きく「フィーバー！！」、小さく「ウェーブクリア！」。武器の「3」はその間に出ていて、重なっていない。
+  - 1 回目の結果：12 分の打ち切りまで、ウェーブ 12、1389 体、ボス 2/3、フィーバー 4、爆弾 5、武器 5 種。
 - コンパイル・テスト・シーンの作り直しのあと、コンソールのエラー 0・警告 0（Windows ビルド中のエンジンの警告は上のとおり）。
 
 ## 残したこと・確かめていないこと

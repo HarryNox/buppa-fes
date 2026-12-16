@@ -2,6 +2,7 @@ using System;
 using BuppaFes.Arena;
 using BuppaFes.Core;
 using BuppaFes.Enemies;
+using BuppaFes.UI;
 using UnityEngine;
 
 namespace BuppaFes.Waves
@@ -62,8 +63,7 @@ namespace BuppaFes.Waves
 
         void Start()
         {
-            Game game = Game.Instance;
-            if (game != null && game.Hud != null) game.Hud.WarmBanner(waveClearText + bossWarningText + "ウェーブ 0123456789");
+            if (CenterBanners.Instance != null) CenterBanners.Instance.Warm(waveClearText + bossWarningText + "ウェーブ 0123456789");
         }
 
         void OnEnable()
@@ -114,16 +114,14 @@ namespace BuppaFes.Waves
             if (enemies == null) return -1;
             int id = enemies.Spawn(EnemyKind.Boss, BossLandingPoint(), 0, tag, false, 1f, hpScale);
             if (id < 0) return -1;
-            Game game = Game.Instance;
-            if (game != null && game.Hud != null) game.Hud.ShowBanner(bossWarningText);
+            if (CenterBanners.Instance != null) CenterBanners.Instance.BossWarning(bossWarningText);
             BossIncoming?.Invoke(Director != null ? Director.Wave : 0);
             return id;
         }
 
         void OnDirectorWaveCleared(int wave)
         {
-            Game game = Game.Instance;
-            if (game != null && game.Hud != null) game.Hud.ShowBanner(waveClearText);
+            if (CenterBanners.Instance != null) CenterBanners.Instance.WaveClear(waveClearText);
             WaveCleared?.Invoke(wave);
         }
 

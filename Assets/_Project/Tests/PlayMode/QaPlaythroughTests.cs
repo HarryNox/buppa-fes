@@ -164,6 +164,7 @@ namespace BuppaFes.Tests
                 if (_festival.Meter.IsFever && !shotFever)
                 {
                     shotFever = true;
+                    yield return WaitFor(() => false, 0.4f); // past the headline's pop-in
                     yield return Shot("fever");
                 }
                 if (_festival.Bomb.IsActive && !shotBomb && _festival.Bomb.State == MatsuriBomb.Phase.Sweeping)
