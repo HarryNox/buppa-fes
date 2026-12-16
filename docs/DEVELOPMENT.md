@@ -28,7 +28,11 @@ Assets/_Project/
   Tests/EditMode/    純ロジックのテスト
   Tests/PlayMode/    Game シーンを読み込む結合テスト
   Shaders/ Materials/ Meshes/ Textures/ Audio/ Settings/ Scenes/
-Tools/Audio/         効果音の合成スクリプト（Python + numpy）
+Tools/Audio/         音量の計測（mix_check.py。--render でミックスを書き出して測る）
+Tools/Fonts/         日本語フォントのサブセット作成（subset_fonts.py）
+Tools/Icon/          アプリアイコンの作成（make_icon.py）
+Tools/Release/       配布物のビルドと公開（build_release.py、publish.py）
+Tools/WebGL/         ブラウザ版のローカル配信（serve.py）
 docs/                企画書、ROADMAP、CREDITS、この規約、スクリーンショット
 ```
 
