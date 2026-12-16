@@ -1,3 +1,4 @@
+using BuppaFes.Core;
 using BuppaFes.Music;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +11,8 @@ namespace BuppaFes.UI.Menus
     /// the start press cuts the camera to the player's eyes (guns aim and fire from the camera, so
     /// it must be there the moment the run is live) and the logo blows up and fades over
     /// <see cref="fadeOutTime"/>. Input is handled by <see cref="MenuDirector"/>.
+    /// The desktop players also show "ゲーム終了" (Esc / B); the browser build has no quit button,
+    /// so there Esc opens the settings as before.
     /// </summary>
     [DefaultExecutionOrder(1000)] // after CameraShake moves the camera's parent
     public sealed class TitleScreen : MonoBehaviour
@@ -20,6 +23,9 @@ namespace BuppaFes.UI.Menus
         [SerializeField] CanvasGroup promptGroup;
         [SerializeField] Text highScoreText;
         [SerializeField] RectTransform settingsButton;
+        [SerializeField] Text settingsLabel;
+        [Tooltip("Shown only where the game can close itself (not in the browser).")]
+        [SerializeField] RectTransform quitButton;
         [Tooltip("HUD canvases hidden while the title is up.")]
         [SerializeField] Canvas[] hud;
 
@@ -46,7 +52,11 @@ namespace BuppaFes.UI.Menus
         int _originalMask;
         MusicPlayer _music;
 
+        public const string SettingsLabelWithQuit = "設定　Tab／Y";
+        public const string SettingsLabelNoQuit = "設定　Esc／Y";
+
         public bool IsShowing => _phase == Phase.Showing;
+        public bool HasQuitButton => quitButton != null && quitButton.gameObject.activeSelf;
         public bool IsLeaving => _phase == Phase.Leaving;
 
         void Awake()
@@ -66,6 +76,9 @@ namespace BuppaFes.UI.Menus
             SetAlpha(1f);
             if (highScoreText != null)
                 highScoreText.text = highScore > 0 ? "ハイスコア  " + highScore.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : "ハイスコア  ─";
+            bool quit = AppQuit.Available;
+            if (quitButton != null) quitButton.gameObject.SetActive(quit);
+            if (settingsLabel != null) settingsLabel.text = quit ? SettingsLabelWithQuit : SettingsLabelNoQuit;
             SetHud(false);
             if (viewCamera != null)
             {
@@ -91,12 +104,16 @@ namespace BuppaFes.UI.Menus
             SetHud(true);
         }
 
-        /// <summary>Settings opened over the title: fade the logo back.</summary>
+        /// <summary>Settings or the quit question opened over the title: fade the logo back.</summary>
         public void SetDimmed(bool dimmed) => _dim = dimmed ? 1f : 0f;
 
         public bool IsOverSettings(Vector2 screenPoint) =>
             _phase == Phase.Showing && settingsButton != null &&
             RectTransformUtility.RectangleContainsScreenPoint(settingsButton, screenPoint, null);
+
+        public bool IsOverQuit(Vector2 screenPoint) =>
+            _phase == Phase.Showing && HasQuitButton &&
+            RectTransformUtility.RectangleContainsScreenPoint(quitButton, screenPoint, null);
 
         void SetHud(bool on)
         {

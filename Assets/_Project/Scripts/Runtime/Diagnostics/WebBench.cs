@@ -73,7 +73,7 @@ namespace BuppaFes.Diagnostics
         /// Points the main camera, HUD included, at a texture for a couple of ordinary frames (so URP
         /// draws it the usual way, post-processing and all) and saves the result as PNG.
         /// </summary>
-        System.Collections.IEnumerator CaptureOffscreen(string path)
+        internal static System.Collections.IEnumerator CaptureOffscreen(string path)
         {
             Camera cam = Camera.main;
             if (cam == null) yield break;

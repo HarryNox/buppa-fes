@@ -15,8 +15,8 @@ namespace BuppaFes.Editor
 {
     /// <summary>
     /// The M2 way in and out of a run, added to the generated scene after the festival layer: title
-    /// screen, first-run controls card, pause menu, settings screen, the result screen's
-    /// "again / title" buttons, and the menu director with its sounds and the settings applier.
+    /// screen (with "ゲーム終了" and its yes/no question), first-run controls card, pause menu,
+    /// settings screen, the result screen's "again / title" buttons, and the menu director with its sounds and the settings applier.
     /// Kept in its own file so menu work doesn't touch the other builders. Called by
     /// <see cref="SceneBuilder.Build"/>.
     /// </summary>
@@ -33,6 +33,7 @@ namespace BuppaFes.Editor
         const int HowToOrder = 12;
         const int PauseOrder = 30;
         const int SettingsOrder = 31;
+        const int QuitOrder = 32;
 
         public static void Build(AssetFactory.Palette p)
         {
@@ -56,6 +57,7 @@ namespace BuppaFes.Editor
             HowToPlay howTo = BuildHowToPlay(body, round);
             MenuPanel pause = BuildPause(p, body, display, round);
             MenuPanel settings = BuildSettings(p, body, display, round);
+            MenuPanel quit = BuildQuitConfirm(p, body, display, round);
             ResultScreen result = Object.FindAnyObjectByType<ResultScreen>();
             if (result == null) throw new InvalidOperationException("MenuSceneBuilder needs the result screen built first");
             MenuPanel resultPanel = BuildResultButtons(result, body, round);
@@ -66,6 +68,7 @@ namespace BuppaFes.Editor
             Set(director, "pausePanel", pause);
             Set(director, "settings", settingsMenu);
             Set(director, "resultPanel", resultPanel);
+            Set(director, "quitPanel", quit);
             Set(director, "resultScreen", result);
             Set(director, "howToPlay", howTo);
             Set(director, "sounds", sounds);
@@ -140,8 +143,16 @@ namespace BuppaFes.Editor
             Image sBack = Img(settingsButton, "Back", round, new Color(0.05f, 0.02f, 0.12f, 0.7f));
             Sliced(sBack);
             Inset(sBack.rectTransform, 0f);
-            Text sText = Txt(settingsButton, "Text", body, "設定　Esc／Y", 34, TextAnchor.MiddleCenter, Color.white);
+            Text sText = Txt(settingsButton, "Text", body, TitleScreen.SettingsLabelWithQuit, 34, TextAnchor.MiddleCenter, Color.white);
             Stretch(sText.rectTransform);
+
+            // Above the settings button; TitleScreen hides it in the browser build (no quitting a tab).
+            RectTransform quitButton = Rect(canvas, "QuitButton", new Vector2(1f, 0f), new Vector2(-48f, 130f), new Vector2(330f, 70f), new Vector2(1f, 0f));
+            Image qBack = Img(quitButton, "Back", round, new Color(0.05f, 0.02f, 0.12f, 0.7f));
+            Sliced(qBack);
+            Inset(qBack.rectTransform, 0f);
+            Text qText = Txt(quitButton, "Text", body, "ゲーム終了　Esc／B", 34, TextAnchor.MiddleCenter, Color.white);
+            Stretch(qText.rectTransform);
 
             Text controls = Txt(canvas, "Controls", body, "移動 WASD・左スティック　　撃つ 左クリック・RT　　祭り爆弾 右クリック・LT", 26, TextAnchor.MiddleLeft, Soft);
             controls.rectTransform.anchorMin = controls.rectTransform.anchorMax = new Vector2(0f, 0f);
@@ -163,6 +174,8 @@ namespace BuppaFes.Editor
             Set(title, "promptGroup", promptGroup);
             Set(title, "highScoreText", hi);
             Set(title, "settingsButton", settingsButton);
+            Set(title, "settingsLabel", sText);
+            Set(title, "quitButton", quitButton);
             SetArray(title, "hud", hud.Where(h => h != null).Cast<Object>().ToArray());
             Set(title, "viewCamera", cam);
             return title;
@@ -247,6 +260,45 @@ namespace BuppaFes.Editor
 
             Text hint = Txt(box, "Hint", body, "Esc／Start で再開", 28, TextAnchor.MiddleCenter, Soft);
             Place(hint.rectTransform, new Vector2(0f, -280f), new Vector2(680f, 44f));
+
+            Set(panel, "group", group);
+            Set(panel, "canvas", c);
+            Set(panel, "body", box);
+            SetArray(panel, "rows", rows.Cast<Object>().ToArray());
+            group.alpha = 0f;
+            c.enabled = false;
+            return panel;
+        }
+
+        // ------------------------------------------------------------------ quit
+
+        static MenuPanel BuildQuitConfirm(AssetFactory.Palette p, Font body, Font display, Sprite round)
+        {
+            RectTransform canvas = Canvas("QuitUI", QuitOrder, out Canvas c);
+            CanvasGroup group = canvas.gameObject.AddComponent<CanvasGroup>();
+            MenuPanel panel = canvas.gameObject.AddComponent<MenuPanel>();
+
+            Image dim = Img(canvas, "Dim", p.WhiteSprite, DimColor);
+            Stretch(dim.rectTransform);
+
+            RectTransform box = Rect(canvas, "Box", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 470f));
+            Image back = Img(box, "Back", round, PanelColor);
+            Sliced(back);
+            Inset(back.rectTransform, 0f);
+
+            Text head = Txt(box, "Title", body, "ゲームを終了しますか？", 56, TextAnchor.MiddleCenter, Gold);
+            head.fontStyle = FontStyle.Normal;
+            Place(head.rectTransform, new Vector2(0f, 150f), new Vector2(740f, 90f));
+            Outline(head.gameObject, 4f, DeepRed);
+
+            string[] ids = { MenuDirector.QuitId, MenuDirector.StayId };
+            string[] labels = { "終了する", "やめる" };
+            var rows = new MenuRow[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+                rows[i] = ButtonRow(box, ids[i], labels[i], new Vector2(0f, 30f - i * 92f), new Vector2(520f, 80f), 46, body, round);
+
+            Text hint = Txt(box, "Hint", body, "Esc／B でもどる", 28, TextAnchor.MiddleCenter, Soft);
+            Place(hint.rectTransform, new Vector2(0f, -190f), new Vector2(740f, 44f));
 
             Set(panel, "group", group);
             Set(panel, "canvas", c);

@@ -178,7 +178,7 @@ namespace BuppaFes.Tests
         {
             Assert.AreEqual("HarryNox", UnityEditor.PlayerSettings.companyName);
             Assert.AreEqual("BuppaFes", UnityEditor.PlayerSettings.productName);
-            Assert.AreEqual("1.0.0", UnityEditor.PlayerSettings.bundleVersion);
+            Assert.AreEqual("1.0.1", UnityEditor.PlayerSettings.bundleVersion);
             UnityEngine.Texture2D[] icons = UnityEditor.PlayerSettings.GetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, UnityEditor.IconKind.Any);
             Assert.AreEqual(1, icons.Length, "one default icon");
             Assert.AreEqual("Assets/_Project/Art/Icon/AppIcon.png", UnityEditor.AssetDatabase.GetAssetPath(icons[0]));

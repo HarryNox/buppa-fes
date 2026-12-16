@@ -17,7 +17,8 @@ namespace BuppaFes.Tests
     /// <summary>
     /// The way in and out of a run against the real Game scene: title → play, every pause-menu
     /// item, the settings screen (applied, saved, still there after a reload), the result screen's
-    /// buttons, the first-run controls card, and that nothing fires or moves while a menu is up.
+    /// buttons, the first-run controls card, quitting from the title (desktop only), and that nothing
+    /// fires or moves while a menu is up.
     /// </summary>
     public class MenuTests
     {
@@ -37,6 +38,7 @@ namespace BuppaFes.Tests
         InputSettings.BackgroundBehavior _background;
         Gamepad _pad;
         Keyboard _keyboard;
+        int _quits;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
@@ -45,6 +47,8 @@ namespace BuppaFes.Tests
             SettingsApplier.StorageOverride = _settingsDisk;
             SettingsApplier.ResetSession();
             FestivalDirector.StorageOverride = new ScoreMemory();
+            _quits = 0;
+            AppQuit.QuitOverride = () => _quits++;
             yield return Load();
         }
 
@@ -82,6 +86,8 @@ namespace BuppaFes.Tests
             SettingsApplier.StorageOverride = null;
             SettingsApplier.ResetSession();
             FestivalDirector.StorageOverride = null;
+            AppQuit.QuitOverride = null;
+            AppQuit.AvailableOverride = null;
         }
 
         static IEnumerator WaitFor(System.Func<bool> condition, float realSeconds)
@@ -229,6 +235,85 @@ namespace BuppaFes.Tests
             Assert.AreEqual(GameState.Paused, _game.State);
             yield return Press(Key.Escape);
             Assert.AreEqual(GameState.Playing, _game.State, "Esc resumes");
+        }
+
+        // ------------------------------------------------------------------ quitting
+
+        [UnityTest]
+        public IEnumerator EscOnTheTitleAsksBeforeQuitting()
+        {
+            UseInjectedInput();
+            yield return new WaitForSecondsRealtime(0.3f); // past the double-click guard
+            Assert.IsTrue(_menus.Title.HasQuitButton, "the desktop title shows ゲーム終了");
+
+            yield return Press(Key.Escape);
+            Assert.AreEqual(MenuDirector.Screen.QuitConfirm, _menus.Current);
+            Assert.AreEqual(MenuDirector.StayId, _menus.QuitPanel.SelectedRow.Id, "やめる is selected first");
+            yield return Press(Key.Enter);
+            Assert.AreEqual(MenuDirector.Screen.Title, _menus.Current, "やめる goes back to the title");
+            Assert.AreEqual(GameState.Ready, _game.State, "and doesn't start a run");
+            Assert.AreEqual(0, _quits);
+
+            yield return Press(Key.Escape);
+            yield return Press(Key.Escape);
+            Assert.AreEqual(MenuDirector.Screen.Title, _menus.Current, "Esc backs out of the question");
+            Assert.AreEqual(0, _quits);
+
+            yield return Press(Key.Tab);
+            Assert.AreEqual(MenuDirector.Screen.Settings, _menus.Current, "Tab still opens settings");
+            yield return Press(Key.Escape);
+            Assert.AreEqual(MenuDirector.Screen.Title, _menus.Current);
+
+            yield return Press(Key.Escape);
+            yield return Press(Key.UpArrow);
+            Assert.AreEqual(MenuDirector.QuitId, _menus.QuitPanel.SelectedRow.Id);
+            yield return Press(Key.Enter);
+            Assert.AreEqual(1, _quits, "終了する quits");
+        }
+
+        [UnityTest]
+        public IEnumerator AGamepadGoesFromPlayThroughPauseAndTitleToQuit()
+        {
+            UseInjectedInput();
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Press(GamepadButton.South);
+            Assert.AreEqual(GameState.Playing, _game.State, "A starts");
+
+            yield return Press(GamepadButton.Start);
+            Assert.AreEqual(GameState.Paused, _game.State, "Start pauses");
+            for (int i = 0; i < 3; i++) yield return Press(GamepadButton.DpadDown);
+            Assert.AreEqual(MenuDirector.TitleId, _menus.PausePanel.SelectedRow.Id);
+            yield return Press(GamepadButton.South);
+            yield return WaitForReload();
+            Assert.AreEqual(MenuDirector.Screen.Title, _menus.Current, "タイトルへ");
+
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Press(GamepadButton.East);
+            Assert.AreEqual(MenuDirector.Screen.QuitConfirm, _menus.Current, "B asks whether to quit");
+            yield return Press(GamepadButton.DpadUp);
+            Assert.AreEqual(MenuDirector.QuitId, _menus.QuitPanel.SelectedRow.Id);
+            yield return Press(GamepadButton.South);
+            Assert.AreEqual(1, _quits);
+        }
+
+        [UnityTest]
+        public IEnumerator TheBrowserBuildHasNoQuitAndEscOpensSettings()
+        {
+            AppQuit.AvailableOverride = false;
+            yield return Load();
+            UseInjectedInput();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.IsFalse(_menus.Title.HasQuitButton);
+
+            _menus.OpenQuitConfirm();
+            Assert.AreEqual(MenuDirector.Screen.Title, _menus.Current, "no quit question in the browser");
+            yield return Press(Key.Escape);
+            Assert.AreEqual(MenuDirector.Screen.Settings, _menus.Current, "Esc opens settings as in 1.0.0");
+            yield return Press(Key.Escape);
+            yield return Press(GamepadButton.East);
+            Assert.AreEqual(MenuDirector.Screen.Settings, _menus.Current, "so does B");
+            AppQuit.Quit();
+            Assert.AreEqual(0, _quits);
         }
 
         // ------------------------------------------------------------------ no firing in menus
@@ -485,6 +570,17 @@ namespace BuppaFes.Tests
             yield return null;
             yield return null;
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return null;
+            yield return null;
+        }
+
+        IEnumerator Press(GamepadButton button)
+        {
+            Assert.IsNotNull(_pad, "call UseInjectedInput() first");
+            InputSystem.QueueStateEvent(_pad, new GamepadState().WithButton(button));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(_pad, new GamepadState());
             yield return null;
             yield return null;
         }

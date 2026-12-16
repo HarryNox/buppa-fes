@@ -10,11 +10,14 @@ namespace BuppaFes.UI.Menus
     /// <summary>
     /// The way in and out of a run: title → play, pause menu (resume / retry / settings / title),
     /// the settings screen (from the title or the pause menu), the result screen's "again / title",
-    /// and the first run's controls card. Owns the input of every state but Playing
-    /// (the game itself only listens for pause during play), and stops all game audio, music included, while paused.
+    /// "ゲーム終了" on the title (desktop players only, with a yes/no question) and the first run's
+    /// controls card. Owns the input of every state but Playing (the game itself only listens for
+    /// pause during play), and stops all game audio, music included, while paused.
     ///
     /// Controls: keyboard and mouse or gamepad everywhere. Title: click / Enter / Space / A / Start /
-    /// RT starts, Esc / Tab / Y (or clicking "設定") opens settings. Pause: Esc / P / Start / B
+    /// RT starts, Tab / Y (or clicking "設定") opens settings, Esc / B (or clicking "ゲーム終了") asks
+    /// whether to quit; in the browser, where there is no quit, Esc / B opens settings instead.
+    /// Quit question: up/down + Enter / A / click, Esc / B goes back. Pause: Esc / P / Start / B
     /// resumes. Result: A / Enter / click / R / Start plays again, Esc / B returns to the title.
     /// </summary>
     [DefaultExecutionOrder(10)]
@@ -25,11 +28,14 @@ namespace BuppaFes.UI.Menus
         public const string SettingsId = "settings";
         public const string TitleId = "title";
         public const string AgainId = "again";
+        public const string QuitId = "quit";
+        public const string StayId = "stay";
 
         [SerializeField] TitleScreen title;
         [SerializeField] MenuPanel pausePanel;
         [SerializeField] SettingsMenu settings;
         [SerializeField] MenuPanel resultPanel;
+        [SerializeField] MenuPanel quitPanel;
         [SerializeField] ResultScreen resultScreen;
         [SerializeField] HowToPlay howToPlay;
         [SerializeField] MenuSounds sounds;
@@ -39,7 +45,7 @@ namespace BuppaFes.UI.Menus
         [SerializeField] float titleInputDelay = 0.25f;
         [SerializeField] float titleMusicFade = 0.6f;
 
-        public enum Screen { None, Title, Pause, Settings, Result }
+        public enum Screen { None, Title, Pause, Settings, Result, QuitConfirm }
 
         Game _game;
         MenuInput _input;
@@ -55,6 +61,7 @@ namespace BuppaFes.UI.Menus
         public MenuPanel PausePanel => pausePanel;
         public SettingsMenu Settings => settings;
         public MenuPanel ResultPanel => resultPanel;
+        public MenuPanel QuitPanel => quitPanel;
         public HowToPlay HowToPlay => howToPlay;
         /// <summary>Real seconds from the start press to the Playing state (−1 before a start).</summary>
         public float LastStartSeconds { get; private set; } = -1f;
@@ -85,6 +92,11 @@ namespace BuppaFes.UI.Menus
                 resultPanel.Chosen += OnResultChosen;
                 if (sounds != null) resultPanel.Moved += sounds.Cursor;
             }
+            if (quitPanel != null)
+            {
+                quitPanel.Chosen += OnQuitChosen;
+                if (sounds != null) quitPanel.Moved += sounds.Cursor;
+            }
 
             // A retry already started the run in Game.Start.
             if (_game.State == GameState.Ready) ShowTitle();
@@ -107,6 +119,11 @@ namespace BuppaFes.UI.Menus
             {
                 resultPanel.Chosen -= OnResultChosen;
                 if (sounds != null) resultPanel.Moved -= sounds.Cursor;
+            }
+            if (quitPanel != null)
+            {
+                quitPanel.Chosen -= OnQuitChosen;
+                if (sounds != null) quitPanel.Moved -= sounds.Cursor;
             }
             _input.Dispose();
             AudioListener.pause = false;
@@ -182,6 +199,9 @@ namespace BuppaFes.UI.Menus
                 case Screen.Result:
                     if (!sameFrame) UpdateResult();
                     break;
+                case Screen.QuitConfirm:
+                    UpdateQuitConfirm();
+                    break;
             }
         }
 
@@ -190,7 +210,13 @@ namespace BuppaFes.UI.Menus
             if (title == null || !title.IsShowing) return;
             if (Time.realtimeSinceStartup - _loadedAt < titleInputDelay) return;
 
-            if (_input.Cancel || _input.Other || (_input.Click && title.IsOverSettings(_input.MousePosition)))
+            bool canQuit = AppQuit.Available;
+            if ((canQuit && _input.Cancel) || (_input.Click && title.IsOverQuit(_input.MousePosition)))
+            {
+                OpenQuitConfirm();
+                return;
+            }
+            if ((!canQuit && _input.Cancel) || _input.Other || (_input.Click && title.IsOverSettings(_input.MousePosition)))
             {
                 OpenSettings(Screen.Title);
                 return;
@@ -275,6 +301,48 @@ namespace BuppaFes.UI.Menus
             _stateFrame = Time.frameCount; // the Esc that closed settings must not also resume
             if (_screen == Screen.Title && title != null) title.SetDimmed(false);
             if (_screen == Screen.Pause && pausePanel != null) pausePanel.Open(pausePanel.IndexOf(SettingsId));
+        }
+
+        // ------------------------------------------------------------------ quit (desktop players)
+
+        /// <summary>Title → "ゲームを終了しますか？" with "やめる" selected (no quitting by a double press).</summary>
+        public void OpenQuitConfirm()
+        {
+            if (quitPanel == null || !AppQuit.Available || _screen != Screen.Title) return;
+            _screen = Screen.QuitConfirm;
+            _input.ResetRepeat();
+            if (title != null) title.SetDimmed(true);
+            if (sounds != null) sounds.Select();
+            quitPanel.Open(Mathf.Max(0, quitPanel.IndexOf(StayId)));
+        }
+
+        void CloseQuitConfirm()
+        {
+            if (sounds != null) sounds.Back();
+            quitPanel.Close();
+            _screen = Screen.Title;
+            _input.ResetRepeat();
+            if (title != null) title.SetDimmed(false);
+        }
+
+        void UpdateQuitConfirm()
+        {
+            if (_input.Cancel)
+            {
+                CloseQuitConfirm();
+                return;
+            }
+            quitPanel.HandleInput(_input);
+        }
+
+        void OnQuitChosen(MenuRow row) => ChooseQuit(row.Id);
+
+        /// <summary>Act on the quit question (also used by tests).</summary>
+        public void ChooseQuit(string id)
+        {
+            if (_screen != Screen.QuitConfirm) return;
+            if (id == QuitId) AppQuit.Quit();
+            else if (id == StayId) CloseQuitConfirm();
         }
 
         void UpdateResult()
