@@ -34,7 +34,7 @@ namespace BuppaFes.Combat
 
         [Header("Audio / feel")]
         [SerializeField] AudioSource loop;
-        [SerializeField] float loopVolume = 0.9f;
+        [SerializeField] float loopVolume = 0.5f;
         [SerializeField] float shakePerSecond = 0.6f;
         [SerializeField] WeaponFx fx;
         [SerializeField] WeaponAudio audioSet;

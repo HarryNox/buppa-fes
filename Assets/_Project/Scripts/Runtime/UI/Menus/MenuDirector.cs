@@ -11,7 +11,7 @@ namespace BuppaFes.UI.Menus
     /// The way in and out of a run: title → play, pause menu (resume / retry / settings / title),
     /// the settings screen (from the title or the pause menu), the result screen's "again / title",
     /// and the first run's controls card. Owns the input of every state but Playing
-    /// (<see cref="Game.MenusHandleInput"/>), and stops all game audio, music included, while paused.
+    /// (the game itself only listens for pause during play), and stops all game audio, music included, while paused.
     ///
     /// Controls: keyboard and mouse or gamepad everywhere. Title: click / Enter / Space / A / Start /
     /// RT starts, Esc / Tab / Y (or clicking "設定") opens settings. Pause: Esc / P / Start / B
@@ -73,7 +73,6 @@ namespace BuppaFes.UI.Menus
             AudioListener.pause = false;
             if (_game == null) return;
 
-            _game.MenusHandleInput = true;
             _game.StateChanged += OnState;
 
             if (pausePanel != null)
@@ -98,7 +97,6 @@ namespace BuppaFes.UI.Menus
             if (_game != null)
             {
                 _game.StateChanged -= OnState;
-                _game.MenusHandleInput = false;
             }
             if (pausePanel != null)
             {

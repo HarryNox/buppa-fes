@@ -32,7 +32,7 @@ namespace BuppaFes.Core
         [Tooltip("Time scale while the game-over screen is up (slow-mo finish).")]
         [SerializeField] float gameOverTimeScale = 0.25f;
 
-        [Tooltip("Real seconds the game-over screen ignores the restart button.")]
+        [Tooltip("Real seconds the result screen ignores the retry button (a held trigger must not skip it).")]
         [SerializeField] float restartDelay = 1.2f;
 
         float _stateSince;
@@ -58,13 +58,6 @@ namespace BuppaFes.Core
         public CameraShake Shake { get; private set; }
         public HitStopController HitStop { get; private set; }
         public Hud Hud { get; private set; }
-
-        /// <summary>
-        /// Set by the menus (title / pause / result screens in UI/Menus): they then handle the input
-        /// of every state but Playing and call <see cref="BeginPlay"/>, <see cref="Resume"/>,
-        /// <see cref="Restart"/> and <see cref="ReturnToTitle"/> themselves.
-        /// </summary>
-        public bool MenusHandleInput { get; set; }
 
         public event Action<GameState> StateChanged;
         public event Action<int> KillsChanged;
@@ -94,7 +87,16 @@ namespace BuppaFes.Core
                 PlayerHealth.Hurt += OnPlayerHurt;
             }
             if (Enemies != null) Enemies.EnemyKilled += OnEnemyKilled;
-            if (Waves != null) Waves.WaveStarted += OnWaveStarted;
+            if (Waves != null)
+            {
+                Waves.WaveStarted += OnWaveStarted;
+                Waves.BossIncoming += OnBossIncoming;
+            }
+            if (PlayerController != null)
+            {
+                PlayerController.Jumped += OnJumped;
+                PlayerController.Landed += OnLanded;
+            }
 
             StateChanged?.Invoke(State);
             bool retry = s_retryPending;
@@ -111,7 +113,16 @@ namespace BuppaFes.Core
                 PlayerHealth.Hurt -= OnPlayerHurt;
             }
             if (Enemies != null) Enemies.EnemyKilled -= OnEnemyKilled;
-            if (Waves != null) Waves.WaveStarted -= OnWaveStarted;
+            if (Waves != null)
+            {
+                Waves.WaveStarted -= OnWaveStarted;
+                Waves.BossIncoming -= OnBossIncoming;
+            }
+            if (PlayerController != null)
+            {
+                PlayerController.Jumped -= OnJumped;
+                PlayerController.Landed -= OnLanded;
+            }
             if (Instance == this) Instance = null;
             Time.timeScale = 1f;
         }
@@ -169,43 +180,17 @@ namespace BuppaFes.Core
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        /// <summary>
+        /// In play: Esc / P / Start (or the browser taking the mouse back) pauses, and a click
+        /// re-locks the cursor. The title, pause and result screens (UI/Menus/MenuDirector) handle
+        /// the input of every other state and call <see cref="BeginPlay"/>, <see cref="Resume"/>,
+        /// <see cref="Restart"/> and <see cref="ReturnToTitle"/>.
+        /// </summary>
         void HandleMetaInput()
         {
-            if (Input == null) return;
-            if (MenusHandleInput && State != GameState.Playing) return;
-
-            switch (State)
-            {
-                case GameState.Ready:
-                    if (Input.ConfirmPressed)
-                    {
-                        if (Input.ConfirmFromMouse) CursorLock.Acquire();
-                        BeginPlay();
-                    }
-                    break;
-
-                case GameState.Playing:
-                    if (Input.PausePressed || CursorLock.WasLostOutsideEditor()) Pause();
-                    else if (Input.ConfirmFromMouse && !CursorLock.IsLocked) CursorLock.Acquire();
-                    break;
-
-                case GameState.Paused:
-                    if (Input.ConfirmPressed || Input.PausePressed)
-                    {
-                        if (Input.ConfirmFromMouse) CursorLock.Acquire();
-                        Resume();
-                    }
-                    break;
-
-                case GameState.GameOver:
-                    // Short grace period so a held trigger doesn't skip the result screen.
-                    if (CanRestart && Input.RestartPressed)
-                    {
-                        if (Input.ConfirmFromMouse) CursorLock.Acquire(); // the click is the user gesture WebGL needs
-                        Restart();
-                    }
-                    break;
-            }
+            if (Input == null || State != GameState.Playing) return;
+            if (Input.PausePressed || CursorLock.WasLostOutsideEditor()) Pause();
+            else if (Input.ConfirmFromMouse && !CursorLock.IsLocked) CursorLock.Acquire();
         }
 
         void OnEnemyKilled(EnemyKilledInfo info)
@@ -225,6 +210,21 @@ namespace BuppaFes.Core
         void OnWaveStarted(int wave)
         {
             if (Sfx != null) Sfx.PlayWaveStart();
+        }
+
+        void OnBossIncoming(int wave)
+        {
+            if (Sfx != null && State == GameState.Playing) Sfx.PlayBossAppear();
+        }
+
+        void OnJumped()
+        {
+            if (Sfx != null) Sfx.PlayJump();
+        }
+
+        void OnLanded(float impactSpeed)
+        {
+            if (Sfx != null) Sfx.PlayLand(impactSpeed);
         }
 
         void OnPlayerDied()

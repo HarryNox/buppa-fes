@@ -41,7 +41,6 @@ namespace BuppaFes.Editor
             Sprite round = BuildRoundSprite();
             Sprite fade = BuildFadeSprite();
 
-            RemoveOldMessageOverlay();
             UseFontWeightInsteadOfBold(body);
 
             var root = new GameObject("Menus");
@@ -71,14 +70,6 @@ namespace BuppaFes.Editor
             Set(director, "howToPlay", howTo);
             Set(director, "sounds", sounds);
             Set(director, "music", Object.FindAnyObjectByType<MusicPlayer>());
-        }
-
-        /// <summary>The M0 HUD's start / pause text is replaced by the title and the pause menu.</summary>
-        static void RemoveOldMessageOverlay()
-        {
-            Hud hud = Object.FindAnyObjectByType<Hud>();
-            Transform msg = hud != null ? hud.transform.Find("Message") : null;
-            if (msg != null) Object.DestroyImmediate(msg.gameObject);
         }
 
         /// <summary>

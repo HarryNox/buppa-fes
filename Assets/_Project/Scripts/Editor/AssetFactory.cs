@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -9,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 namespace BuppaFes.Editor
 {
     /// <summary>
-    /// Generates the M0 placeholder art (textures, materials, meshes, post-processing profile)
+    /// Generates the procedural effect art (textures, particle materials, the flash quad, post-processing profile)
     /// procedurally, so the look is fully reproducible from code and carries no third-party license.
     /// All generation is deterministic: re-running it produces identical files.
     /// </summary>
@@ -27,14 +26,10 @@ namespace BuppaFes.Editor
             public Texture2D SoftDot, Star, Vignette;
             public Sprite WhiteSprite, VignetteSprite;
 
-            public Material[][] RobotVariants;
-            public Color[] RobotColors;
-            public Material RobotFlash;
-
-            public Material GunBody, GunDark, GunAccent, MuzzleFlash;
+            public Material MuzzleFlash;
             public Material FxAdditive, FxAlpha, FxLit;
 
-            public Mesh Robot, FlashQuad;
+            public Mesh FlashQuad;
             public VolumeProfile Volume;
         }
 
@@ -48,7 +43,6 @@ namespace BuppaFes.Editor
             var p = new Palette();
             BuildTextures(p);
             BuildMaterials(p);
-            p.Robot = BuildRobotMesh();
             p.FlashQuad = BuildFlashQuad();
             p.Volume = BuildVolumeProfile();
             AssetDatabase.SaveAssets();
@@ -140,28 +134,6 @@ namespace BuppaFes.Editor
 
         static void BuildMaterials(Palette p)
         {
-            p.RobotColors = new[]
-            {
-                new Color(1f, 0.38f, 0.62f),
-                new Color(0.2f, 0.78f, 0.86f),
-                new Color(1f, 0.8f, 0.22f),
-                new Color(0.52f, 0.86f, 0.3f),
-            };
-            string[] names = { "Pink", "Aqua", "Yellow", "Lime" };
-            Material dark = Lit("M_RobotDark", new Color(0.17f, 0.18f, 0.26f), 0.35f);
-            Material eyes = Glow("M_RobotEyes", new Color(0.55f, 1f, 1f), 4f);
-            p.RobotVariants = new Material[p.RobotColors.Length][];
-            for (int i = 0; i < p.RobotColors.Length; i++)
-            {
-                Material body = Lit($"M_RobotBody_{names[i]}", p.RobotColors[i], 0.6f);
-                p.RobotVariants[i] = new[] { body, dark, eyes };
-            }
-            p.RobotFlash = Glow("M_RobotFlash", Color.white, 2.2f);
-
-            p.GunBody = Lit("M_GunBody", new Color(1f, 0.52f, 0.14f), 0.55f);
-            p.GunDark = Lit("M_GunDark", new Color(0.14f, 0.15f, 0.2f), 0.5f);
-            p.GunAccent = Lit("M_GunAccent", new Color(0.18f, 0.78f, 0.85f), 0.6f);
-
             p.MuzzleFlash = Particle("M_MuzzleFlash", "BuppaFes/ParticleAdditive", p.Star, 3.2f);
             p.FxAdditive = Particle("M_FxAdditive", "BuppaFes/ParticleAdditive", p.SoftDot, 2.6f);
             p.FxAlpha = Particle("M_FxAlpha", "BuppaFes/ParticleAlpha", p.SoftDot, 1f);
@@ -172,29 +144,6 @@ namespace BuppaFes.Editor
             p.FxLit.SetFloat("_Smoothness", 0.5f);
             p.FxLit.enableInstancing = true;
             Persist(p.FxLit);
-        }
-
-        static Material Lit(string name, Color color, float smoothness)
-        {
-            Material m = LoadOrCreate(name, "Universal Render Pipeline/Lit");
-            m.SetColor("_BaseColor", color);
-            m.SetFloat("_Smoothness", smoothness);
-            m.SetFloat("_Metallic", 0f);
-            m.SetTexture("_BaseMap", null);
-            m.DisableKeyword("_EMISSION");
-            m.SetColor("_EmissionColor", Color.black);
-            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
-            m.enableInstancing = false; // SRP Batcher handles these
-            return Persist(m);
-        }
-
-        /// <summary>Self-lit HDR color for glowing parts (see BuppaFes/UnlitGlow).</summary>
-        static Material Glow(string name, Color color, float intensity)
-        {
-            Material m = LoadOrCreate(name, "BuppaFes/UnlitGlow");
-            m.SetColor("_Color", color);
-            m.SetFloat("_Intensity", intensity);
-            return Persist(m);
         }
 
         static Material Particle(string name, string shader, Texture2D tex, float intensity)
@@ -236,72 +185,6 @@ namespace BuppaFes.Editor
         }
 
         // ------------------------------------------------------------------ meshes
-
-        /// <summary>
-        /// Chunky toy robot built from cubes, merged into one mesh with three sub-meshes
-        /// (0 = body color, 1 = dark parts, 2 = glowing eyes) so each enemy is one renderer.
-        /// Pivot at the feet, facing +Z.
-        /// </summary>
-        static Mesh BuildRobotMesh()
-        {
-            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            Mesh cyl = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
-            Mesh sphere = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-
-            var body = new List<CombineInstance>();
-            var dark = new List<CombineInstance>();
-            var glow = new List<CombineInstance>();
-
-            void Add(List<CombineInstance> list, Mesh m, Vector3 pos, Vector3 scale, Vector3 euler = default) =>
-                list.Add(new CombineInstance { mesh = m, transform = Matrix4x4.TRS(pos, Quaternion.Euler(euler), scale) });
-
-            // Torso + head.
-            Add(body, cube, new Vector3(0f, 0.64f, 0f), new Vector3(0.8f, 0.62f, 0.6f));
-            Add(body, cube, new Vector3(0f, 1.18f, 0.02f), new Vector3(0.64f, 0.44f, 0.54f));
-            // Hands.
-            Add(body, cube, new Vector3(0.48f, 0.4f, 0.08f), new Vector3(0.2f, 0.17f, 0.24f));
-            Add(body, cube, new Vector3(-0.48f, 0.4f, 0.08f), new Vector3(0.2f, 0.17f, 0.24f));
-
-            // Visor, chest plate, arms, legs, feet, antenna stalk.
-            Add(dark, cube, new Vector3(0f, 1.2f, 0.27f), new Vector3(0.52f, 0.26f, 0.05f));
-            Add(dark, cube, new Vector3(0f, 0.66f, 0.3f), new Vector3(0.44f, 0.3f, 0.03f));
-            Add(dark, cube, new Vector3(0.48f, 0.68f, 0.02f), new Vector3(0.16f, 0.42f, 0.2f), new Vector3(-12f, 0f, 0f));
-            Add(dark, cube, new Vector3(-0.48f, 0.68f, 0.02f), new Vector3(0.16f, 0.42f, 0.2f), new Vector3(-12f, 0f, 0f));
-            Add(dark, cube, new Vector3(0.2f, 0.18f, 0f), new Vector3(0.22f, 0.34f, 0.3f));
-            Add(dark, cube, new Vector3(-0.2f, 0.18f, 0f), new Vector3(0.22f, 0.34f, 0.3f));
-            Add(dark, cube, new Vector3(0.2f, 0.04f, 0.07f), new Vector3(0.27f, 0.08f, 0.42f));
-            Add(dark, cube, new Vector3(-0.2f, 0.04f, 0.07f), new Vector3(0.27f, 0.08f, 0.42f));
-            Add(dark, cyl, new Vector3(0f, 1.52f, 0f), new Vector3(0.045f, 0.12f, 0.045f));
-
-            // Glowing eyes, chest light, antenna ball.
-            Add(glow, cube, new Vector3(0.13f, 1.21f, 0.3f), new Vector3(0.13f, 0.11f, 0.02f));
-            Add(glow, cube, new Vector3(-0.13f, 1.21f, 0.3f), new Vector3(0.13f, 0.11f, 0.02f));
-            Add(glow, cube, new Vector3(0f, 0.7f, 0.32f), new Vector3(0.13f, 0.13f, 0.02f));
-            Add(glow, sphere, new Vector3(0f, 1.68f, 0f), new Vector3(0.14f, 0.14f, 0.14f));
-
-            Mesh Merge(List<CombineInstance> parts)
-            {
-                var m = new Mesh();
-                m.CombineMeshes(parts.ToArray(), true, true);
-                return m;
-            }
-
-            Mesh mb = Merge(body), md = Merge(dark), mg = Merge(glow);
-            var robot = new Mesh { name = "RobotGrunt" };
-            robot.CombineMeshes(new[]
-            {
-                new CombineInstance { mesh = mb, transform = Matrix4x4.identity },
-                new CombineInstance { mesh = md, transform = Matrix4x4.identity },
-                new CombineInstance { mesh = mg, transform = Matrix4x4.identity },
-            }, false, true);
-            robot.RecalculateBounds();
-            robot.Optimize();
-            UnityEngine.Object.DestroyImmediate(mb);
-            UnityEngine.Object.DestroyImmediate(md);
-            UnityEngine.Object.DestroyImmediate(mg);
-
-            return SaveMesh(robot, "RobotGrunt");
-        }
 
         /// <summary>Quad with explicit white vertex colors (the particle shaders multiply by them).</summary>
         static Mesh BuildFlashQuad()

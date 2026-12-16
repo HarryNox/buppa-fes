@@ -26,9 +26,11 @@ namespace BuppaFes.Festival
         public AudioClip Confirm;
 
         [Header("Volumes")]
-        [Range(0f, 1f)] public float ComboVolume = 0.55f;
+        [Range(0f, 1f)] public float ComboVolume = 0.8f;
         [Range(0f, 1f)] public float JingleVolume = 0.85f;
         [Range(0f, 1f)] public float EventVolume = 1f;
+        [Tooltip("The matsuri bomb's launch-and-burst clip (the loudest sound in the game).")]
+        [Range(0f, 1f)] public float BombVolume = 0.5f;
         [Range(0f, 1f)] public float UiVolume = 0.6f;
 
         AudioSource[] _sources;
@@ -67,7 +69,7 @@ namespace BuppaFes.Festival
         }
 
         public void PlayGaugeFull() => Play(GaugeFull, EventVolume);
-        public void PlayBomb() => Play(Bomb, EventVolume);
+        public void PlayBomb() => Play(Bomb, BombVolume);
         public void PlayFeverStart() => Play(FeverStart, EventVolume);
         public void PlayHighScore() => Play(HighScore, EventVolume);
         public void PlayDeny() => Play(Deny, UiVolume);

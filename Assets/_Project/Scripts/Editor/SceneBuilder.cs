@@ -73,7 +73,9 @@ namespace BuppaFes.Editor
                 var urp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AssetDatabase.GUIDToAssetPath(guid));
                 if (urp == null) continue;
                 urp.supportsHDR = true;
-                urp.msaaSampleCount = 4;
+                // The medium preset's MSAA (2x), never more: a pipeline created at 4x and lowered to
+                // 2x while running draws nothing in the macOS player (CLAUDE.md, ThePipelineStartsAtTheMediumMsaa).
+                urp.msaaSampleCount = BuppaFes.UI.Menus.QualityPresets.For(BuppaFes.UI.Menus.GraphicsQuality.Medium, 1920, 1080).Msaa;
                 urp.shadowDistance = 45f;
                 urp.useSRPBatcher = true;
                 EditorUtility.SetDirty(urp);
@@ -167,16 +169,25 @@ namespace BuppaFes.Editor
 
             var audioGo = new GameObject("Audio");
             SfxPlayer sfx = audioGo.AddComponent<SfxPlayer>();
-            sfx.Shot.Clips = Clips("Library/sfx_weapon_mg_01", "Library/sfx_weapon_mg_02", "Library/sfx_weapon_mg_03", "Library/sfx_weapon_mg_04", "Library/sfx_weapon_mg_05");
-            sfx.Shot.Volume = 0.8f;
-            sfx.Hit.Clips = Clips("sfx_hit_0", "sfx_hit_1", "sfx_hit_2");
-            sfx.Explode.Clips = Clips("sfx_explode_0", "sfx_explode_1", "sfx_explode_2");
-            sfx.KillPop.Clips = Clips("sfx_kill_pop");
-            sfx.Shell.Clips = Clips("Library/sfx_shell_01", "Library/sfx_shell_02", "Library/sfx_shell_03", "Library/sfx_shell_04");
+            sfx.Shot.Clips = Clips("sfx_weapon_mg_01", "sfx_weapon_mg_02", "sfx_weapon_mg_03", "sfx_weapon_mg_04", "sfx_weapon_mg_05");
+            sfx.Shot.Volume = 0.36f;
+            sfx.Hit.Clips = Clips("sfx_hit_01", "sfx_hit_02", "sfx_hit_03", "sfx_hit_04");
+            sfx.HitHeavy.Clips = Clips("sfx_hit_heavy_01", "sfx_hit_heavy_02");
+            sfx.Explode.Clips = Clips("sfx_explosion_small_01", "sfx_explosion_small_02", "sfx_explosion_small_03");
+            sfx.ExplodeBig.Clips = Clips("sfx_explosion_medium_01", "sfx_explosion_medium_02");
+            sfx.ExplodeHuge.Clips = Clips("sfx_explosion_large_01", "sfx_explosion_large_02");
+            sfx.Debris.Clips = Clips("sfx_debris_01", "sfx_debris_02", "sfx_debris_03");
+            sfx.Shell.Clips = Clips("sfx_shell_01", "sfx_shell_02", "sfx_shell_03", "sfx_shell_04");
             sfx.Shell.Volume = 0.45f;
-            sfx.Hurt.Clips = Clips("sfx_hurt");
-            sfx.WaveStart.Clips = Clips("sfx_wave_start");
-            sfx.GameOver.Clips = Clips("Library/sfx_event_gameover_01");
+            sfx.Hurt.Clips = Clips("sfx_player_hurt_01", "sfx_player_hurt_02", "sfx_player_hurt_03");
+            sfx.WaveStart.Clips = Clips("sfx_event_wave_start_01");
+            sfx.BossAppear.Clips = Clips("sfx_event_boss_appear_01");
+            sfx.GameOver.Clips = Clips("sfx_event_gameover_01");
+            sfx.Jump.Clips = Clips("sfx_player_jump_01");
+            sfx.Land.Clips = Clips("sfx_player_land_01", "sfx_player_land_02");
+            sfx.Footstep.Clips = Clips("sfx_player_footstep_01", "sfx_player_footstep_02", "sfx_player_footstep_03",
+                "sfx_player_footstep_04", "sfx_player_footstep_05", "sfx_player_footstep_06");
+            sfx.LowHealthLoop = Clips("sfx_player_lowhealth_loop_01")[0];
             EditorUtility.SetDirty(sfx);
         }
 
@@ -184,9 +195,9 @@ namespace BuppaFes.Editor
         {
             return names.Select(n =>
             {
-                string path = $"{AssetFactory.AudioDir}/{n}.wav";
+                string path = $"{AssetFactory.AudioDir}/Library/{n}.wav";
                 AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-                if (clip == null) throw new InvalidOperationException($"Missing audio clip {path}. Run Tools/Audio/generate_sfx.py.");
+                if (clip == null) throw new InvalidOperationException($"Missing audio clip {path} (see docs/audio-list.md).");
                 return clip;
             }).ToArray();
         }
@@ -314,21 +325,6 @@ namespace BuppaFes.Editor
             Stretch(banner.rectTransform);
             AddOutline(banner.gameObject, 4f, new Color(0.45f, 0.08f, 0.25f, 1f));
 
-            // Message overlay (start / pause / game over).
-            RectTransform msg = UiRect(root, "Message", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            Stretch(msg);
-            CanvasGroup msgGroup = msg.gameObject.AddComponent<CanvasGroup>();
-            Image dim = Img(msg, "Dim", p.WhiteSprite, new Color(0.05f, 0.02f, 0.12f, 0.6f));
-            Stretch(dim.rectTransform);
-            Text title = Txt(msg, "Title", font, "ぶっぱフェス", 150, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.3f));
-            title.rectTransform.sizeDelta = new Vector2(1600f, 200f);
-            title.rectTransform.anchoredPosition = new Vector2(0f, 110f);
-            AddOutline(title.gameObject, 5f, new Color(0.55f, 0.1f, 0.3f, 1f));
-            Text body = Txt(msg, "Body", font, "", 34, TextAnchor.UpperCenter, Color.white);
-            body.rectTransform.sizeDelta = new Vector2(1600f, 300f);
-            body.rectTransform.anchoredPosition = new Vector2(0f, -110f);
-            body.lineSpacing = 1.15f;
-
             Text fps = Txt(root, "Fps", font, "", 22, TextAnchor.UpperLeft, new Color(0.8f, 1f, 0.8f));
             fps.rectTransform.anchorMin = fps.rectTransform.anchorMax = new Vector2(0f, 1f);
             fps.rectTransform.pivot = new Vector2(0f, 1f);
@@ -347,9 +343,6 @@ namespace BuppaFes.Editor
             Set(hud, "waveText", wave);
             Set(hud, "bannerText", banner);
             Set(hud, "bannerGroup", bannerGroup);
-            Set(hud, "messageGroup", msgGroup);
-            Set(hud, "messageTitle", title);
-            Set(hud, "messageBody", body);
             Set(hud, "fpsText", fps);
 
             var hpGradient = new Gradient();

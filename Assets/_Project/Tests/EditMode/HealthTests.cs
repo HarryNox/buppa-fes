@@ -1,5 +1,6 @@
 using System;
 using BuppaFes.Combat;
+using BuppaFes.Feedback;
 using NUnit.Framework;
 
 namespace BuppaFes.Tests
@@ -74,6 +75,17 @@ namespace BuppaFes.Tests
             Assert.AreEqual(20f, h.Current);
             Assert.IsFalse(h.IsDead);
             Assert.Throws<ArgumentOutOfRangeException>(() => h.Reset(0f));
+        }
+
+        [Test]
+        public void HeartbeatFadesInBelowThirtyPercentAndPeaksNearZero()
+        {
+            Assert.AreEqual(0f, SfxPlayer.LowHealthLevel(1f, 0.3f));
+            Assert.AreEqual(0f, SfxPlayer.LowHealthLevel(0.3f, 0.3f), "silent at the threshold");
+            Assert.AreEqual(0.4f, SfxPlayer.LowHealthLevel(0.2999f, 0.3f), 0.01f, "starts audible, not from silence");
+            Assert.AreEqual(1f, SfxPlayer.LowHealthLevel(0f, 0.3f), 1e-5f);
+            Assert.Less(SfxPlayer.LowHealthLevel(0.2f, 0.3f), SfxPlayer.LowHealthLevel(0.1f, 0.3f), "louder as health drops");
+            Assert.AreEqual(0f, SfxPlayer.LowHealthLevel(0.1f, 0f), "off when the threshold is 0");
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using BuppaFes.Core;
 using UnityEngine;
 
 namespace BuppaFes.Feedback
@@ -19,9 +20,20 @@ namespace BuppaFes.Feedback
         [NonSerialized] public int LastClip = -1;
     }
 
+    /// <summary>How big a blast sounds.</summary>
+    public enum BlastSize
+    {
+        Small,
+        Big,
+        Huge,
+    }
+
     /// <summary>
     /// Pooled one-shot audio with per-group voice limits and rate limits, so a hundred
     /// simultaneous explosions stay loud and clear instead of clipping into noise.
+    /// Group volumes are set from the mix measurement in docs/m3-review.md
+    /// (<c>python3 Tools/Audio/mix_check.py --render</c>): the densest scenes peak under −1 dBTP and
+    /// the music sits 4–7 LU under the effects in a fight.
     /// </summary>
     public sealed class SfxPlayer : MonoBehaviour
     {
@@ -30,28 +42,46 @@ namespace BuppaFes.Feedback
         [Header("Groups")]
         public SfxGroup Shot = new SfxGroup { Volume = 0.55f, Pitch = new Vector2(0.94f, 1.06f), MinInterval = 0.03f, MaxVoices = 4 };
         public SfxGroup Hit = new SfxGroup { Volume = 0.5f, Pitch = new Vector2(0.9f, 1.15f), MinInterval = 0.025f, MaxVoices = 4 };
-        public SfxGroup Explode = new SfxGroup { Volume = 0.8f, Pitch = new Vector2(0.85f, 1.15f), MinInterval = 0.04f, MaxVoices = 6, SpatialBlend = 0.5f };
-        public SfxGroup KillPop = new SfxGroup { Volume = 0.42f, Pitch = new Vector2(1f, 1f), MinInterval = 0.04f, MaxVoices = 4 };
+        [Tooltip("Hits on the big robots (deka, boss).")]
+        public SfxGroup HitHeavy = new SfxGroup { Volume = 0.5f, Pitch = new Vector2(0.92f, 1.08f), MinInterval = 0.05f, MaxVoices = 3 };
+        [Tooltip("A small robot (zako, dash) blowing up.")]
+        public SfxGroup Explode = new SfxGroup { Volume = 0.3f, Pitch = new Vector2(0.9f, 1.1f), MinInterval = 0.04f, MaxVoices = 6, SpatialBlend = 0.5f };
+        [Tooltip("Deka kills and blasts, the boss's slam.")]
+        public SfxGroup ExplodeBig = new SfxGroup { Volume = 0.3f, Pitch = new Vector2(0.92f, 1.08f), MinInterval = 0.06f, MaxVoices = 4, SpatialBlend = 0.4f };
+        [Tooltip("The boss landing and falling apart.")]
+        public SfxGroup ExplodeHuge = new SfxGroup { Volume = 0.4f, Pitch = new Vector2(0.95f, 1.05f), MinInterval = 0.1f, MaxVoices = 3, SpatialBlend = 0.3f };
+        [Tooltip("Scrap rattling down after a kill.")]
+        public SfxGroup Debris = new SfxGroup { Volume = 0.35f, Pitch = new Vector2(0.9f, 1.1f), MinInterval = 0.09f, MaxVoices = 3, SpatialBlend = 0.5f };
         public SfxGroup Shell = new SfxGroup { Volume = 0.16f, Pitch = new Vector2(0.9f, 1.2f), MinInterval = 0.05f, MaxVoices = 3 };
         public SfxGroup Hurt = new SfxGroup { Volume = 0.8f, Pitch = new Vector2(0.95f, 1.05f), MinInterval = 0.1f, MaxVoices = 2 };
-        public SfxGroup WaveStart = new SfxGroup { Volume = 0.6f, Pitch = new Vector2(1f, 1f), MinInterval = 0.5f, MaxVoices = 1 };
+        public SfxGroup WaveStart = new SfxGroup { Volume = 0.7f, Pitch = new Vector2(1f, 1f), MinInterval = 0.5f, MaxVoices = 1 };
+        public SfxGroup BossAppear = new SfxGroup { Volume = 0.7f, Pitch = new Vector2(1f, 1f), MinInterval = 1f, MaxVoices = 1 };
         public SfxGroup GameOver = new SfxGroup { Volume = 0.8f, Pitch = new Vector2(1f, 1f), MinInterval = 1f, MaxVoices = 1 };
+        public SfxGroup Jump = new SfxGroup { Volume = 0.8f, Pitch = new Vector2(0.96f, 1.04f), MinInterval = 0.15f, MaxVoices = 1 };
+        public SfxGroup Land = new SfxGroup { Volume = 0.6f, Pitch = new Vector2(0.95f, 1.05f), MinInterval = 0.15f, MaxVoices = 1 };
+        public SfxGroup Footstep = new SfxGroup { Volume = 0.6f, Pitch = new Vector2(0.92f, 1.08f), MinInterval = 0.12f, MaxVoices = 2 };
 
-        [Header("Kill streak pitch")]
-        [Tooltip("Kills within this many seconds of each other raise the kill 'pop' pitch.")]
-        [SerializeField] float streakWindow = 0.7f;
-        [SerializeField] int streakMaxSteps = 12;
+        [Header("Low health")]
+        [Tooltip("Heartbeat loop under the low-health vignette.")]
+        public AudioClip LowHealthLoop;
+        [Range(0f, 1f)] public float LowHealthVolume = 1f;
+        [Tooltip("Health fraction below which the heartbeat fades in (full at 0).")]
+        [SerializeField] float lowHealthBelow = 0.3f;
+
+        [Header("Footsteps")]
+        [Tooltip("Metres walked on the ground between two footsteps.")]
+        [SerializeField] float strideLength = 2.3f;
+        [Tooltip("Landing speed (m/s) below which no landing thud plays (stepping off a kerb).")]
+        [SerializeField] float minLandSpeed = 4f;
 
         AudioSource[] _sources;
         SfxGroup[] _owner;
         float[] _busyUntil;
         readonly float[] _pendingShells = new float[16];
         int _pendingShellCount;
-        int _streak;
-        float _lastKillTime = -10f;
-
-        // Major pentatonic steps in semitones: rising streaks always sound "festive".
-        static readonly int[] Pentatonic = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28 };
+        AudioSource _lowHealth;
+        float _lowHealthLevel;
+        float _stride;
 
         void Awake()
         {
@@ -70,6 +100,17 @@ namespace BuppaFes.Feedback
                 src.dopplerLevel = 0f;
                 _sources[i] = src;
             }
+
+            if (LowHealthLoop != null)
+            {
+                _lowHealth = gameObject.AddComponent<AudioSource>();
+                _lowHealth.playOnAwake = false;
+                _lowHealth.loop = true;
+                _lowHealth.clip = LowHealthLoop;
+                _lowHealth.volume = 0f;
+                _lowHealth.spatialBlend = 0f;
+                _lowHealth.priority = 32;
+            }
         }
 
         void Update()
@@ -81,10 +122,45 @@ namespace BuppaFes.Feedback
                 Play(Shell, null);
                 _pendingShells[i] = _pendingShells[--_pendingShellCount];
             }
+            UpdateLowHealth();
+            UpdateFootsteps();
         }
 
+        void UpdateFootsteps()
+        {
+            Game game = Game.Instance;
+            if (game == null || game.State != GameState.Playing || game.PlayerController == null) return;
+            if (!game.PlayerController.IsGrounded) return;
+            Vector3 v = game.PlayerController.Velocity;
+            AddStride(new Vector2(v.x, v.z).magnitude * Time.deltaTime);
+        }
+
+        /// <summary>Heartbeat that fades in as health drops below <see cref="lowHealthBelow"/>; silent once dead.</summary>
+        void UpdateLowHealth()
+        {
+            if (_lowHealth == null) return;
+            Game game = Game.Instance;
+            float target = 0f;
+            if (game != null && game.State == GameState.Playing && game.PlayerHealth != null && !game.PlayerHealth.IsDead)
+                target = LowHealthLevel(game.PlayerHealth.Current / Mathf.Max(1f, game.PlayerHealth.Max), lowHealthBelow);
+            _lowHealthLevel = Mathf.MoveTowards(_lowHealthLevel, target, Time.unscaledDeltaTime * 2f);
+            _lowHealth.volume = _lowHealthLevel * LowHealthVolume;
+            if (_lowHealthLevel > 0f && !_lowHealth.isPlaying) _lowHealth.Play();
+            else if (_lowHealthLevel <= 0f && _lowHealth.isPlaying) _lowHealth.Stop();
+        }
+
+        /// <summary>0 at or above <paramref name="below"/> of full health, rising to 1 at 0 (at least 0.4 once it starts).</summary>
+        public static float LowHealthLevel(float health01, float below)
+        {
+            if (below <= 0f || health01 >= below) return 0f;
+            return Mathf.Lerp(0.4f, 1f, 1f - Mathf.Clamp01(health01 / below));
+        }
+
+        /// <summary>The heartbeat's current loudness (0..1 before the group volume), for tests.</summary>
+        public float LowHealthLevelNow => _lowHealthLevel;
+
         public void PlayShot() => Play(Shot, null);
-        public void PlayHit(Vector3 at) => Play(Hit, at);
+        public void PlayHit(Vector3 at, bool heavy = false) => Play(heavy ? HitHeavy : Hit, at);
         /// <summary>Casing clink, delayed so it lands after the shot like a real casing hitting the floor.</summary>
         public void PlayShellDelayed(float delay)
         {
@@ -93,17 +169,34 @@ namespace BuppaFes.Feedback
         }
         public void PlayHurt() => Play(Hurt, null);
         public void PlayWaveStart() => Play(WaveStart, null);
+        public void PlayBossAppear() => Play(BossAppear, null);
         public void PlayGameOver() => Play(GameOver, null);
+        public void PlayJump() => Play(Jump, null);
 
-        public void PlayKill(Vector3 at)
+        public void PlayLand(float impactSpeed)
         {
-            Play(Explode, at);
+            if (impactSpeed >= minLandSpeed) Play(Land, null);
+        }
 
-            float now = Time.unscaledTime;
-            _streak = now - _lastKillTime <= streakWindow ? Mathf.Min(_streak + 1, streakMaxSteps) : 0;
-            _lastKillTime = now;
-            int semis = Pentatonic[Mathf.Min(_streak, Pentatonic.Length - 1)];
-            Play(KillPop, null, Mathf.Pow(2f, semis / 12f));
+        /// <summary>Distance walked on the ground this frame; a footstep every <see cref="strideLength"/> metres.</summary>
+        public void AddStride(float metres)
+        {
+            _stride += metres;
+            if (_stride < strideLength) return;
+            _stride -= strideLength;
+            Play(Footstep, null);
+        }
+
+        /// <summary>A robot destroyed: a blast sized to the robot, with scrap rattling after it.</summary>
+        public void PlayKill(Vector3 at, BlastSize size = BlastSize.Small)
+        {
+            switch (size)
+            {
+                case BlastSize.Huge: Play(ExplodeHuge, at); break;
+                case BlastSize.Big: Play(ExplodeBig, at); break;
+                default: Play(Explode, at); break;
+            }
+            Play(Debris, at);
         }
 
         /// <returns>True if a voice was started.</returns>

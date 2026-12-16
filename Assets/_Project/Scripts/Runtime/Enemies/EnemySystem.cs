@@ -416,7 +416,7 @@ namespace BuppaFes.Enemies
                 if (game != null && _hitFxThisFrame++ < maxHitFxPerFrame)
                 {
                     if (game.Fx != null) game.Fx.EnemyHit(point, normal);
-                    if (game.Sfx != null) game.Sfx.PlayHit(point);
+                    if (game.Sfx != null) game.Sfx.PlayHit(point, EnemyKinds.IsBig(before.Kind));
                 }
             }
             else if (result == HitResult.Killed)
@@ -476,7 +476,7 @@ namespace BuppaFes.Enemies
                     game.Fx.EnemyHit(point, normal);
                     game.Fx.Explosion(center, color, fxScale, cubeDebris: false);
                 }
-                if (game.Sfx != null) game.Sfx.PlayKill(center);
+                if (game.Sfx != null) game.Sfx.PlayKill(center, before.Kind == EnemyKind.Boss ? BlastSize.Huge : EnemyKinds.IsBig(before.Kind) ? BlastSize.Big : BlastSize.Small);
                 if (game.HitStop != null)
                 {
                     if (before.Kind == EnemyKind.Boss) game.HitStop.Request(0.28f, force: true);
@@ -538,7 +538,7 @@ namespace BuppaFes.Enemies
                 if (game != null)
                 {
                     if (game.Fx != null) game.Fx.Explosion(b.Center, b.Color, b.FxScale);
-                    if (game.Sfx != null) game.Sfx.Play(game.Sfx.Explode, b.Center, 0.7f);
+                    if (game.Sfx != null) game.Sfx.Play(b.FxScale >= 4f ? game.Sfx.ExplodeHuge : game.Sfx.ExplodeBig, b.Center);
                     if (game.HitStop != null && b.Radius > 0f) game.HitStop.Request(0.05f);
                     AddShake(game, b.Center, b.Radius > 0f ? 0.45f : 0.3f);
                 }
@@ -561,7 +561,7 @@ namespace BuppaFes.Enemies
                     game.Fx.SpawnPuff(front + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 1.4f);
                 }
             }
-            if (game.Sfx != null) game.Sfx.Play(game.Sfx.Explode, front, 0.55f);
+            if (game.Sfx != null) game.Sfx.Play(game.Sfx.ExplodeBig, front, 0.8f);
             AddShake(game, front, 0.55f);
         }
 
@@ -582,11 +582,7 @@ namespace BuppaFes.Enemies
                         game.Fx.SpawnPuff(feet + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 4.2f);
                     }
                 }
-                if (game.Sfx != null)
-                {
-                    game.Sfx.Play(game.Sfx.Explode, feet, 0.5f);
-                    game.Sfx.Play(game.Sfx.Explode, feet, 0.62f);
-                }
+                if (game.Sfx != null) game.Sfx.Play(game.Sfx.ExplodeHuge, feet, 0.85f);
                 if (game.HitStop != null) game.HitStop.Request(0.12f, force: true);
                 AddShake(game, feet, 1f);
             }

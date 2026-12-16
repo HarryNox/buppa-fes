@@ -59,7 +59,7 @@ namespace BuppaFes.Music
         [SerializeField] MusicTrack result = new MusicTrack { Bpm = 100f };
 
         [Header("Mix")]
-        [Range(0f, 1f)] public float MasterVolume = 0.5f;
+        [Range(0f, 1f)] public float MasterVolume = 0.6f;
         [Tooltip("Every start is scheduled this far ahead so the audio thread never misses it.")]
         [SerializeField] float scheduleLead = 0.1f;
         [Tooltip("Old track fade after a tempo switch (seconds).")]
@@ -280,6 +280,9 @@ namespace BuppaFes.Music
 
         /// <summary>Lower the music (1 = full) while paused or under a big blast.</summary>
         public void Duck(float level) => _duckTarget = Mathf.Clamp01(level);
+
+        /// <summary>The level <see cref="Duck"/> is easing towards (1 = not ducked).</summary>
+        public float DuckTarget => _duckTarget;
 
         /// <summary>Drop to <paramref name="level"/> at once; it eases back when <see cref="Duck"/> goes to 1.</summary>
         public void DuckNow(float level)

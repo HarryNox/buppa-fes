@@ -67,6 +67,8 @@ namespace BuppaFes.Player
 
         /// <summary>Raised on landing with the downward speed at impact.</summary>
         public event System.Action<float> Landed;
+        /// <summary>Raised when a jump leaves the ground.</summary>
+        public event System.Action Jumped;
 
         void Awake()
         {
@@ -170,6 +172,7 @@ namespace BuppaFes.Player
                 vertical = Mathf.Sqrt(2f * gravity * jumpHeight);
                 _lastGroundedTime = -10f;
                 _lastJumpPressTime = -10f;
+                Jumped?.Invoke();
             }
 
             vertical -= gravity * dt;

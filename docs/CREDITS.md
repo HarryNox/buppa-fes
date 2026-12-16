@@ -7,9 +7,7 @@
 
 | ファイル | 作者 | 入手元 | ライセンス |
 |---|---|---|---|
-| `Assets/_Project/Audio/sfx_*.wav`（全 16 ファイル） | このプロジェクト | `Tools/Audio/generate_sfx.py` でサイン波とノイズから合成 | プロジェクト自作（第三者の権利なし） |
-| `Assets/_Project/Audio/Library/sfx_weapon_*.wav`・`sfx_shell_*.wav`・`sfx_explosion_*.wav`（武器 5 種・薬莢・爆発・武器箱の取得と時間切れ。一覧は `docs/audio-list.md`） | このプロジェクト | `AudioSource/build.py` で合成 | プロジェクト自作（第三者の権利なし） |
-| `Assets/_Project/Audio/Library/bgm_*.ogg`・`sfx_combo_step_*`・`sfx_jingle_kill_*`・`sfx_gauge_full_01`・`sfx_bomb_matsuri_01`・`sfx_fever_start_01`・`sfx_event_highscore_01`・`sfx_event_gameover_01`・`sfx_ui_*`（BGM 5 曲と祭り・リザルトの効果音。一覧は `docs/audio-list.md`） | このプロジェクト | `AudioSource/build.py` で合成 | プロジェクト自作（第三者の権利なし） |
+| `Assets/_Project/Audio/Library/*`（BGM 5 曲と効果音 79 ファイルすべて。一覧は `docs/audio-list.md`） | このプロジェクト | `AudioSource/build.py` で合成 | プロジェクト自作（第三者の権利なし） |
 
 ## 画像・テクスチャ
 
@@ -26,7 +24,7 @@
 
 | ファイル | 作者 | 入手元 | ライセンス |
 |---|---|---|---|
-| `Assets/_Project/Meshes/*.asset` | このプロジェクト | `AssetFactory.cs` で Unity 組み込みプリミティブを合成 | プロジェクト自作 |
+| `Assets/_Project/Meshes/FlashQuad.asset`（演出用の板ポリゴン） | このプロジェクト | `AssetFactory.cs` で生成 | プロジェクト自作 |
 | `Assets/_Project/Art/Weapons/Weapon_*.fbx`（武器 5 種のビューモデル。パレット `T_BuppaPalette` を含む） | このプロジェクト | Blender の Python スクリプトで生成（`ArtSource/Characters/README.md`） | プロジェクト自作 |
 | `Assets/_Project/Art/Arena/Models/SM_Arena_Full.fbx`・`SM_Arena_Collision.fbx`・`Parts/*.fbx`（夜祭りの円形広場：屋台・提灯・やぐら・鳥居・夜空と遠景、当たり判定、配置マーカー） | このプロジェクト | Blender の Python スクリプトで生成（`ArtSource/Arena/README.md`） | プロジェクト自作 |
 | 武器箱（ギフトボックス） | このプロジェクト | `WeaponRigBuilder.cs` が Unity 組み込みプリミティブで組み立て | プロジェクト自作 |

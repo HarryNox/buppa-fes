@@ -10,14 +10,14 @@ namespace BuppaFes.Feedback
     /// </summary>
     public sealed class WeaponAudio : MonoBehaviour
     {
-        public SfxGroup ShotgunShot = new SfxGroup { Volume = 0.7f, Pitch = new Vector2(0.96f, 1.04f), MinInterval = 0.05f, MaxVoices = 2 };
-        public SfxGroup ShotgunPump = new SfxGroup { Volume = 1f, Pitch = new Vector2(0.97f, 1.03f), MinInterval = 0.1f, MaxVoices = 1 };
-        public SfxGroup RocketLaunch = new SfxGroup { Volume = 0.7f, Pitch = new Vector2(0.95f, 1.05f), MinInterval = 0.05f, MaxVoices = 3 };
-        public SfxGroup RocketBlast = new SfxGroup { Volume = 1f, Pitch = new Vector2(0.9f, 1.05f), MinInterval = 0.06f, MaxVoices = 4, SpatialBlend = 0.35f };
-        public SfxGroup LaserStart = new SfxGroup { Volume = 0.85f, Pitch = new Vector2(0.97f, 1.03f), MinInterval = 0.08f, MaxVoices = 2 };
-        public SfxGroup HanabiLaunch = new SfxGroup { Volume = 0.9f, Pitch = new Vector2(0.95f, 1.06f), MinInterval = 0.05f, MaxVoices = 3 };
-        public SfxGroup HanabiBurst = new SfxGroup { Volume = 0.85f, Pitch = new Vector2(0.92f, 1.08f), MinInterval = 0.05f, MaxVoices = 4, SpatialBlend = 0.35f };
-        public SfxGroup StarPop = new SfxGroup { Volume = 0.3f, Pitch = new Vector2(1.5f, 1.9f), MinInterval = 0.04f, MaxVoices = 3, SpatialBlend = 0.35f };
+        public SfxGroup ShotgunShot = new SfxGroup { Volume = 0.45f, Pitch = new Vector2(0.96f, 1.04f), MinInterval = 0.05f, MaxVoices = 2 };
+        public SfxGroup ShotgunPump = new SfxGroup { Volume = 0.7f, Pitch = new Vector2(0.97f, 1.03f), MinInterval = 0.1f, MaxVoices = 1 };
+        public SfxGroup RocketLaunch = new SfxGroup { Volume = 0.45f, Pitch = new Vector2(0.95f, 1.05f), MinInterval = 0.05f, MaxVoices = 3 };
+        public SfxGroup RocketBlast = new SfxGroup { Volume = 0.42f, Pitch = new Vector2(0.9f, 1.05f), MinInterval = 0.06f, MaxVoices = 4, SpatialBlend = 0.35f };
+        public SfxGroup LaserStart = new SfxGroup { Volume = 0.5f, Pitch = new Vector2(0.97f, 1.03f), MinInterval = 0.08f, MaxVoices = 2 };
+        public SfxGroup HanabiLaunch = new SfxGroup { Volume = 0.55f, Pitch = new Vector2(0.95f, 1.06f), MinInterval = 0.05f, MaxVoices = 3 };
+        public SfxGroup HanabiBurst = new SfxGroup { Volume = 0.5f, Pitch = new Vector2(0.92f, 1.08f), MinInterval = 0.05f, MaxVoices = 4, SpatialBlend = 0.35f };
+        public SfxGroup StarPop = new SfxGroup { Volume = 0.2f, Pitch = new Vector2(1.5f, 1.9f), MinInterval = 0.04f, MaxVoices = 3, SpatialBlend = 0.35f };
         public SfxGroup Pickup = new SfxGroup { Volume = 1f, Pitch = new Vector2(1f, 1f), MinInterval = 0.1f, MaxVoices = 1 };
         public SfxGroup Expire = new SfxGroup { Volume = 1f, Pitch = new Vector2(1f, 1f), MinInterval = 0.2f, MaxVoices = 1 };
         public SfxGroup ExpireWarn = new SfxGroup { Volume = 1f, Pitch = new Vector2(1f, 1f), MinInterval = 0.2f, MaxVoices = 2 };
