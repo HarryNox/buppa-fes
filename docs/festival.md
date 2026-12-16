@@ -103,7 +103,7 @@ fever track drift after the switch: 0.00 ms
 
 ## 性能
 
-README の「性能」を参照（敵 170 体＋フィーバー＋祭り爆弾）。祭り関係のスクリプト（`FestivalDirector`、`FestivalHud`、`MatsuriBomb`、`FestivalFx`、`MusicPlayer`）はプレイ中のヒープ確保 0。数字の文字列は読み込み時に 0〜9999 を作っておく（`NumberText.Warm`）。HUD の文字はフォントのテクスチャに読み込み時に載せておく（`FontWarmup`）。
+[PERFORMANCE.md](PERFORMANCE.md) を参照（敵 170 体＋フィーバー＋祭り爆弾）。祭り関係のスクリプト（`FestivalDirector`、`FestivalHud`、`MatsuriBomb`、`FestivalFx`、`MusicPlayer`）はプレイ中のヒープ確保 0。数字の文字列は読み込み時に 0〜9999 を作っておく（`NumberText.Warm`）。HUD の文字はフォントのテクスチャに読み込み時に載せておく（`FontWarmup`）。
 
 ## スクリーンショット
 
