@@ -290,6 +290,21 @@ namespace BuppaFes.Tests
             Assert.AreEqual(0.3f, _game.Shake.Intensity, 1e-5f);
             Assert.IsTrue(_game.Hud.ShowFps);
 
+            // 揺れ 0% also keeps the recoil kick (guns, the bomb's launch) from moving the view.
+            s.Shake = 0f;
+            yield return null;
+            _game.Shake.Kick(3f);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0f, _game.Shake.KickAngle, 1e-5f, "no kick at 0% shake");
+            s.Shake = 1f;
+            yield return null;
+            _game.Shake.Kick(3f);
+            yield return null;
+            yield return null;
+            Assert.Greater(_game.Shake.KickAngle, 0.1f, "the kick is back at 100%");
+            s.Shake = 0.3f;
+
             QualityPreset low = QualityPresets.For(GraphicsQuality.Low, Screen.width, Screen.height);
             Assert.AreEqual(1, SettingsApplier.ActiveMsaa);
             Assert.AreEqual(0, QualitySettings.antiAliasing, "the back buffer follows (0 = off)");

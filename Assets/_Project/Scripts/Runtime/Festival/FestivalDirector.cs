@@ -79,6 +79,7 @@ namespace BuppaFes.Festival
         bool _musicStarted;
         int _bombs;
         int _bossesUp;
+        bool _bombDucking; // between the bomb's burst and the end of its sweep
 
         /// <summary>Bosses launched and not yet destroyed (their theme plays meanwhile).</summary>
         public int BossesUp => _bossesUp;
@@ -207,7 +208,7 @@ namespace BuppaFes.Festival
                         _musicStarted = true;
                         music.Play(MusicCue.Battle);
                     }
-                    if (music != null) music.Duck(1f);
+                    if (music != null) music.Duck(_bombDucking ? bombDuck : 1f);
                     if (festivalAudio != null) festivalAudio.SetPaused(false);
                     break;
 
@@ -218,7 +219,11 @@ namespace BuppaFes.Festival
 
                 case GameState.GameOver:
                     if (festivalAudio != null) festivalAudio.SetPaused(false);
-                    Meter.EndFever();
+                    // A bomb still on screen finishes its show, but its fever never starts and
+                    // its duck must not hold the result theme down.
+                    Meter.Close();
+                    _bombDucking = false;
+                    if (music != null) music.Duck(1f);
                     // Battle music fades under the game-over sting; the result theme comes in
                     // as the result panel lands.
                     if (music != null) music.Play(MusicCue.Result, resultFadeIn, resultDelay, gameOverFade);
@@ -307,19 +312,28 @@ namespace BuppaFes.Festival
 
         void OnBombBurst()
         {
-            if (music != null) music.Duck(bombDuck);
+            if (_game.State == GameState.GameOver) return;
+            _bombDucking = true;
+            if (music != null && _game.State == GameState.Playing) music.Duck(bombDuck);
         }
 
         void OnBombSwept(int kills)
         {
-            if (music != null && _game.State == GameState.Playing) music.Duck(1f);
-            if (kills > 0 && festivalAudio != null) festivalAudio.PlayJingle(2);
+            EndBombDuck();
+            if (kills > 0 && festivalAudio != null && _game.State != GameState.GameOver) festivalAudio.PlayJingle(2);
         }
 
         void OnBombFinished()
         {
-            if (music != null && _game.State == GameState.Playing) music.Duck(1f);
+            EndBombDuck();
             Meter.FinishBomb();
+        }
+
+        void EndBombDuck()
+        {
+            if (!_bombDucking) return;
+            _bombDucking = false;
+            if (music != null && _game.State == GameState.Playing) music.Duck(1f);
         }
     }
 }

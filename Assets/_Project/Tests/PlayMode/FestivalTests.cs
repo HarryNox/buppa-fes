@@ -7,6 +7,7 @@ using BuppaFes.Festival;
 using BuppaFes.Music;
 using BuppaFes.Player;
 using BuppaFes.Scoring;
+using BuppaFes.Waves;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -310,6 +311,95 @@ namespace BuppaFes.Tests
             Assert.AreEqual(MusicCue.Result, _director.Music.Current, "the result theme takes over from the battle music");
             yield return WaitFor(() => _director.Music.IsSourcePlaying && _director.Music.PositionSamples > 0, 4f);
             Assert.IsTrue(_director.Music.IsSourcePlaying, "the result theme is audible");
+        }
+
+        [UnityTest]
+        public IEnumerator DeathDuringTheBombShowLeavesTheResultScreenAlone()
+        {
+            // The bomb's kills earn a fever that waits for the show to end; the player falls
+            // right after the burst. The show finishes behind the result screen, but its fever
+            // must not start (no fire-rate boost, gold grade or fever music over the result) and
+            // its music duck must not hold the result theme down.
+            StartIsolated();
+            yield return null;
+            Assert.AreEqual(120, _game.Waves.SpawnBurst(120));
+            _director.Meter.FillGauge();
+            Assert.IsTrue(_director.TryBomb());
+            yield return WaitFor(() => _director.Bomb.State == MatsuriBomb.Phase.Sweeping &&
+                                       _director.Meter.Combo >= _director.Meter.NextFeverAt, 4f);
+            Assert.AreEqual(MatsuriBomb.Phase.Sweeping, _director.Bomb.State);
+            Assert.GreaterOrEqual(_director.Meter.Combo, _director.Meter.NextFeverAt, "the sweep's kills have earned a fever");
+            Assert.IsFalse(_director.Meter.IsFever, "held back until the show ends");
+            Assert.Less(_director.Music.DuckTarget, 1f, "the burst ducks the music");
+
+            _game.PlayerHealth.Health.TakeDamage(9999f);
+            Assert.AreEqual(GameState.GameOver, _game.State);
+            Assert.AreEqual(1f, _director.Music.DuckTarget, "the result theme is not ducked");
+
+            yield return WaitFor(() => _director.Bomb.State == MatsuriBomb.Phase.Idle, 8f);
+            Assert.AreEqual(MatsuriBomb.Phase.Idle, _director.Bomb.State, "the show still finishes");
+            Assert.IsFalse(_director.Meter.IsFever, "no fever after the run is over");
+            Assert.AreEqual(1f, _arsenal.FireRateMultiplier);
+            Assert.IsFalse(Object.FindAnyObjectByType<FeverLook>().Active);
+            Assert.AreEqual(MusicCue.Result, _director.Music.Current);
+            Assert.AreEqual(1f, _director.Music.DuckTarget);
+        }
+
+        [UnityTest]
+        public IEnumerator TheFeverABombEarnedTakesTheBannerFromTheBombsKillCount()
+        {
+            // QA: when the show ends, its fever starts while "N 体撃破！！" is still up, and the two
+            // big banners piled up in the middle of the screen. The kill count now gives way.
+            StartIsolated();
+            yield return null;
+            Assert.AreEqual(120, _game.Waves.SpawnBurst(120));
+            _director.Meter.FillGauge();
+            Assert.IsTrue(_director.TryBomb());
+            yield return WaitFor(() => _director.Meter.IsFever, 10f);
+            Assert.IsTrue(_director.Meter.IsFever, "the bomb's kills earn a fever");
+            CanvasGroup bombBanner = GameObject.Find("BombBanner").GetComponent<CanvasGroup>();
+            CanvasGroup feverBanner = GameObject.Find("FeverBanner").GetComponent<CanvasGroup>();
+            yield return WaitReal(0.25f);
+            Assert.AreEqual(0f, bombBanner.alpha, "the kill count has gone");
+            Assert.Greater(feverBanner.alpha, 0.5f, "the fever banner is up");
+        }
+
+        [UnityTest]
+        public IEnumerator TheResultShowsTheWaveTheRunReached()
+        {
+            // M3 screenshots showed "ウェーブ 0": they were staged with the waves stopped before
+            // wave 1. A real run starts wave 1 after the first intermission and the result shows it.
+            _game.BeginPlay();
+            yield return null;
+            WaveDirector waves = _game.Waves.Director;
+            Assert.AreEqual(0, waves.Wave, "the first intermission");
+            yield return WaitFor(() => waves.Wave == 1, waves.Settings.Intermission + 2f);
+            Assert.AreEqual(1, waves.Wave);
+            // Jump ahead to wave 3 the way a run gets there: clear the waves.
+            for (int target = 2; target <= 3; target++)
+            {
+                _enemies.ClearAll();
+                while (waves.Wave < target)
+                {
+                    waves.Tick(10f, 0);
+                    while (waves.SpawnedThisWave > waves.KilledThisWave) waves.NotifyKilled();
+                }
+            }
+            Assert.AreEqual(3, waves.Wave);
+
+            _game.PlayerHealth.Health.TakeDamage(9999f);
+            Assert.AreEqual(3, _director.LastResult.Wave);
+            ResultScreen screen = Object.FindAnyObjectByType<ResultScreen>();
+            yield return WaitFor(() => screen.VisibleFor > 0.3f, 3f);
+            Text waveValue = FindText(screen.transform, "3");
+            Assert.IsNotNull(waveValue, "the result screen prints the wave reached");
+        }
+
+        static Text FindText(Transform root, string text)
+        {
+            foreach (Text t in root.GetComponentsInChildren<Text>(true))
+                if (t.text == text) return t;
+            return null;
         }
 
         [UnityTest]

@@ -18,7 +18,7 @@ namespace BuppaFes.Feedback
         [SerializeField] float kickStiffness = 320f;
         [SerializeField] float kickDamping = 26f;
 
-        [Tooltip("Global multiplier (accessibility option later).")]
+        [Tooltip("The player's 画面の揺れ setting: scales the shake and the recoil kick alike.")]
         [Range(0f, 2f)] public float Intensity = 1f;
 
         public float Trauma { get; private set; }
@@ -37,11 +37,15 @@ namespace BuppaFes.Feedback
             Trauma = Mathf.Clamp01(Trauma + amount);
         }
 
-        /// <summary>Recoil: pitches the view up by roughly <paramref name="degrees"/> then springs back.</summary>
+        /// <summary>Recoil: pitches the view up by roughly <paramref name="degrees"/> then springs back
+        /// (scaled by <see cref="Intensity"/>, so 揺れ 0% keeps the view still).</summary>
         public void Kick(float degrees)
         {
-            _kickVel += degrees * 30f;
+            _kickVel += degrees * 30f * Intensity;
         }
+
+        /// <summary>Degrees the recoil kick is pitching the view up right now.</summary>
+        public float KickAngle => _kick;
 
         void LateUpdate()
         {

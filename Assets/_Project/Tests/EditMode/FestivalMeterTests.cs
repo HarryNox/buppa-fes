@@ -283,6 +283,38 @@ namespace BuppaFes.Tests
         }
 
         [Test]
+        public void AClosedRunNeverStartsTheFeverABombWasHoldingBack()
+        {
+            // Game over in the middle of the bomb's show: its kills had earned a fever that was
+            // waiting for the show to end. The show still finishes behind the result screen.
+            FestivalMeter m = NewMeter();
+            int started = 0;
+            m.FeverStarted += () => started++;
+            m.FillGauge();
+            Assert.IsTrue(m.TryUseBomb());
+            Kill(m, 30, bomb: true);
+            m.Close();
+            m.FinishBomb();
+            Kill(m, 30);
+            Assert.IsFalse(m.IsFever);
+            Assert.AreEqual(0, started);
+        }
+
+        [Test]
+        public void CloseEndsARunningFever()
+        {
+            FestivalMeter m = NewMeter();
+            int ended = 0;
+            m.FeverEnded += () => ended++;
+            Kill(m, 20);
+            Assert.IsTrue(m.IsFever);
+            m.Close();
+            Assert.IsFalse(m.IsFever);
+            Assert.AreEqual(1, ended);
+            Assert.IsTrue(m.IsClosed);
+        }
+
+        [Test]
         public void ResetClearsEverything()
         {
             FestivalMeter m = NewMeter();

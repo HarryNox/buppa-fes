@@ -120,8 +120,20 @@ namespace BuppaFes.Festival
             NextFeverAt = Mathf.Max(1, Settings.FeverThreshold);
             SinceLastKill = 0f;
             FeverCount = 0;
+            IsClosed = false;
             _milestoneReached = 0;
             _drain = 0f;
+        }
+
+        /// <summary>The run is over: fever stops and no new one can start (not even one a bomb
+        /// still on screen was holding back).</summary>
+        public bool IsClosed { get; private set; }
+
+        /// <summary>End the run (game over): stop the fever and never start another.</summary>
+        public void Close()
+        {
+            EndFever();
+            IsClosed = true;
         }
 
         /// <summary>One enemy destroyed. Bomb kills count for the combo but not for the gauge,
@@ -239,7 +251,7 @@ namespace BuppaFes.Festival
 
         void TryStartFever()
         {
-            if (IsFever || BombActive || Combo < NextFeverAt) return;
+            if (IsClosed || IsFever || BombActive || Combo < NextFeverAt) return;
             IsFever = true;
             FeverCount++;
             FeverRemaining = Settings.FeverDuration;

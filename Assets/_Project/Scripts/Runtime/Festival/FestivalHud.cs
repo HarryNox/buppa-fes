@@ -330,7 +330,16 @@ namespace BuppaFes.Festival
         {
             _feverBanner = 1.9f;
             _framePulse = 1f;
+            // A fever the bomb earned starts as its show ends, while "N 体撃破！！" is still up in
+            // the same place: let that one fade out quickly instead of the two piling up.
+            if (_bombBanner > BannerHandOver)
+            {
+                _bombBanner = BannerHandOver;
+                _bombBannerLength = BannerHandOver / 0.2f; // enters the last 20%: the fade-out
+            }
         }
+
+        const float BannerHandOver = 0.15f;
 
         void OnBeat(long beat)
         {
