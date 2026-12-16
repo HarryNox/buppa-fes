@@ -65,6 +65,7 @@ python3 Tools/Release/publish.py github --push   # リリース v<v> を作り�
 1. `main` を最新にし、テストが全部 green であることを確かめる
 2. `tako queue python3 Tools/Release/build_release.py`
 3. 出来たものを起動して確かめる（macOS の zip を展開して起動、ブラウザ版を上の手順で）
+   - 画面がロック中・ウィンドウにフォーカスがないときは OS のキーがアプリに届かない。`-qa-keys` で入力をプレイヤーの中に入れて撮る（書式は `Diagnostics/QaKeys.cs`）。例：`BuppaFes.app/Contents/MacOS/BuppaFes -qa-keys "wait 6; key Enter; wait 3; key Escape; shot /tmp/pause.png"`
 4. `python3 Tools/Release/publish.py pages --push`
 5. `python3 Tools/Release/publish.py github --push`
 6. <https://harrynox.github.io/buppa-fes/> と <https://github.com/HarryNox/buppa-fes/releases/latest> を開いて確かめる

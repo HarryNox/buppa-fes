@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import os
 import pathlib
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -135,6 +136,10 @@ def package_mac(version: str, commit: str, stage: pathlib.Path, out: pathlib.Pat
     apps = sorted((BUILDS / "macOS").glob("*.app"))
     if len(apps) != 1:
         sys.exit(f"expected one .app in Builds/macOS, found {apps}")
+    # BuildScript.Version stamps every player; it must match the release being packaged.
+    built = plistlib.loads((apps[0] / "Contents/Info.plist").read_bytes()).get("CFBundleShortVersionString")
+    if built != version:
+        sys.exit(f"{apps[0].name} says version {built}, the release is {version}: update BuildScript.Version")
     folder = stage / f"{GAME_SLUG}-{version}-mac"
     folder.mkdir(parents=True)
     subprocess.run(["ditto", str(apps[0]), str(folder / apps[0].name)], check=True)

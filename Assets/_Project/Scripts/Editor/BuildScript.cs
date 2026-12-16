@@ -33,7 +33,7 @@ namespace BuppaFes.Editor
         public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Builds/Windows/BuppaFes.exe");
 
         /// <summary>The release every build is stamped with (window title, the .app's Info.plist, the .exe's properties, the WebGL loader).</summary>
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
         public const string ProductName = "BuppaFes"; // also the .app / .exe name in the README; saves live under company + product
         public const string CompanyName = "HarryNox";
         /// <summary>Made from the title logo by <c>Tools/Icon/make_icon.py</c>.</summary>

@@ -120,6 +120,7 @@
 4. **配布用ビルドと公開**：WebGL（itch.io か GitHub Pages）、Windows（zip）、macOS（.app／署名の扱いを決める）。README に遊び方とダウンロード先。
    - 途中（2026-12-16）：WebGL の配布用ページ（タイトル・読み込み画面・全画面・16:9・音の入場ゲート・エラー表示）と設定の固定（gzip＋Fallback・WebGL 2・品質 PC）。ブラウザでタイトル → プレイ → 一時停止 → 死亡 → リザルト → リトライ → 再読み込みでハイスコア・設定が残ることを確認。残り：公開先の決定とアップロード、Windows / macOS の配布形式。
    - 仕組みとリハーサルは完了（2026-12-16）：`Tools/Release/build_release.py` が 3 環境をビルドしてバージョン入りの zip 3 つと GitHub Pages 用のサイトを作り、`publish.py` が `--push` のときだけ gh-pages と GitHub Releases に出す（手順と記録は [RELEASE.md](RELEASE.md)）。バージョンは 1.0.0、アプリのアイコンはタイトルのロゴから作った（[m3-review.md](m3-review.md)）。**公開済み（2026-12-16）**：ブラウザ版 https://harrynox.github.io/buppa-fes/ 、ダウンロード版 https://github.com/HarryNox/buppa-fes/releases/tag/v1.0.0 （mac・windows・webgl の zip と SHA256SUMS）。
+   - 1.0.1（2026-12-16）：遊んだ人から「ゲームをやめるボタンがない」。1.0.0 にはアプリを閉じる経路がなかった（Esc の一時停止 →「タイトルへ」の先、タイトルの Esc は設定を開くだけ）。タイトルに「ゲーム終了」（Esc／B／クリック →「ゲームを終了しますか？」）を足し、ブラウザ版には出さない。Mac 版を `-qa-keys` でキーボードとゲームパッドから通しで操作して終了まで確認（[画面](screenshots/v101_mac_quit_confirm.png)）、ブラウザ版はローカルの Pages 相当で終了ボタンなし・Esc で一時停止を確認（[画面](screenshots/v101_web_title_no_quit.png)）。
 5. **バグ取り**：既知の不具合ゼロ。長時間プレイ（30 分）でメモリが増え続けない。
    - 途中（2026-12-16）：結合レビューと最終 QA（[m3-review.md](m3-review.md)）。祭り爆弾の演出中の死亡・爆弾とフィーバーの文字の重なり・画面揺れの設定・シーン生成の MSAA を直し、入力の注入だけで 4 回通して遊んでエラー・警告 0。残り：30 分の長時間プレイでのメモリ。
 
