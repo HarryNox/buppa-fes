@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -31,8 +32,47 @@ namespace BuppaFes.Editor
         [MenuItem("BuppaFes/Build/Windows")]
         public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Builds/Windows/BuppaFes.exe");
 
+        /// <summary>The release every build is stamped with (window title, the .app's Info.plist, the .exe's properties, the WebGL loader).</summary>
+        public const string Version = "1.0.0";
+        public const string ProductName = "BuppaFes"; // also the .app / .exe name in the README; saves live under company + product
+        public const string CompanyName = "HarryNox";
+        /// <summary>Made from the title logo by <c>Tools/Icon/make_icon.py</c>.</summary>
+        public const string IconPath = "Assets/_Project/Art/Icon/AppIcon.png";
+
+        /// <summary>
+        /// Name, version and icon, set here so every build carries them whatever the settings
+        /// window says. The icon is the default for all platforms (the Dock / the taskbar and the
+        /// .exe). Uncompressed so its edges stay clean when the OS scales it down.
+        /// </summary>
+        [MenuItem("BuppaFes/Build/Apply Name, Version And Icon")]
+        public static void ApplyIdentity()
+        {
+            PlayerSettings.companyName = CompanyName;
+            PlayerSettings.productName = ProductName;
+            PlayerSettings.bundleVersion = Version;
+
+            if (AssetImporter.GetAtPath(IconPath) is TextureImporter importer &&
+                (importer.mipmapEnabled || importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                 !importer.alphaIsTransparency || importer.npotScale != TextureImporterNPOTScale.None))
+            {
+                importer.mipmapEnabled = false;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.alphaIsTransparency = true;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.maxTextureSize = 1024;
+                importer.SaveAndReimport();
+            }
+            Texture2D icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+            if (icon == null) throw new Exception($"App icon missing: {IconPath} (python3 Tools/Icon/make_icon.py)");
+            Texture2D[] current = PlayerSettings.GetIcons(NamedBuildTarget.Unknown, IconKind.Any);
+            if (current.Length != 1 || current[0] != icon)
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            AssetDatabase.SaveAssets();
+        }
+
         static void Build(BuildTarget target, BuildTargetGroup group, string location)
         {
+            ApplyIdentity();
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0) scenes = new[] { SceneBuilder.ScenePath };
 

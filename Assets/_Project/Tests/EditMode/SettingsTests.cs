@@ -171,5 +171,17 @@ namespace BuppaFes.Tests
             Assert.IsTrue(pc.Success, "the PC quality level");
             Assert.AreEqual(medium.ToString(), pc.Groups[1].Value, "PC quality level anti-aliasing");
         }
+
+        /// <summary>The release stamp BuildScript.ApplyIdentity sets (and every build re-applies).</summary>
+        [Test]
+        public void TheProjectCarriesTheReleaseNameVersionAndIcon()
+        {
+            Assert.AreEqual("HarryNox", UnityEditor.PlayerSettings.companyName);
+            Assert.AreEqual("BuppaFes", UnityEditor.PlayerSettings.productName);
+            Assert.AreEqual("1.0.0", UnityEditor.PlayerSettings.bundleVersion);
+            UnityEngine.Texture2D[] icons = UnityEditor.PlayerSettings.GetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, UnityEditor.IconKind.Any);
+            Assert.AreEqual(1, icons.Length, "one default icon");
+            Assert.AreEqual("Assets/_Project/Art/Icon/AppIcon.png", UnityEditor.AssetDatabase.GetAssetPath(icons[0]));
+        }
 }
 }
